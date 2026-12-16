@@ -79,8 +79,16 @@ code { font-family:var(--mono) }
 #inputs { font-size:clamp(18px,1.5vw,24px); max-width:100% }
 #total { margin-top:8px }
 .links { display:grid; justify-items:start; gap:2px }
-.square { display:grid; grid-template-columns:1fr .4fr 1fr; align-items:center; text-align:center; font:26px/1.25 var(--serif); color:var(--blue); max-width:310px; margin:24px auto }
+.square { display:grid; grid-template-columns:1fr 32px 1fr; align-items:center; text-align:center; font:clamp(17px,4.3vw,22px)/1.4 var(--serif); color:var(--blue); margin:24px auto }
+.square div { display:grid; gap:3px }
+.square small { color:var(--quiet); font:11px var(--mono); text-transform:uppercase }
 .square span { color:var(--hot) }
+.square .mid { animation:arrive .45s .2s both }
+.square .meet { animation:arrive .45s .8s both }
+@media (max-width:360px) {
+ .square { font-size:15px; grid-template-columns:1fr 24px 1fr }
+}
+@keyframes arrive { from { opacity:0; transform:translateY(-8px) } to { opacity:1; transform:none } }
 .explain { color:var(--blue); text-decoration:underline; text-underline-offset:4px; font-size:15px; min-height:38px }
 .sheet .formula { font:22px/1.4 var(--serif) }
 
@@ -131,7 +139,7 @@ dialog { border:none; background:var(--paper); color:inherit; padding:0; width:m
 dialog::backdrop { background:#15203960; backdrop-filter:blur(3px) }
 .sheet { padding:36px; position:relative }
 #close { position:absolute; top:12px; right:12px; height:44px; width:44px; font-size:26px }
-.sheet h2 { font-size:42px; margin-bottom:22px }
+.sheet h2 { font-size:42px; margin-bottom:22px; padding-right:22px }
 .sheet pre { font-size:14px; padding:16px 0; border-block:1px solid var(--rule); margin:14px 0 }
 .sheet p { font:16px/1.5 var(--sans) }
 .sheet a { display:block; padding:10px 0; text-decoration:none; border-bottom:1px solid var(--rule) }

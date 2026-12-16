@@ -319,20 +319,44 @@
   function open(title,body) {
     stop();
     $("panelTitle").textContent=title;
-    $("panel").innerHTML=body;drawer.showModal();
+    $("panel").innerHTML=body;
+    drawer.showModal();
+    drawer.scrollTop=0;
   }
   $("close").onclick=()=>drawer.close();
   drawer.onclick=e=>{ if (e.target===drawer) drawer.close(); };
-  $("algebra").onclick=()=>open("A square that still commutes",`
-    <p>Give me two trees, <i>P</i> and <i>Q</i>. I can join them under a new plus sign and run the interpreter. Or I can run it on each tree and add the two answers.</p>
-    <div class="square" aria-label="Join and then evaluate, or evaluate both and then add">
-      <i>P , Q</i><span>→</span><i>P + Q</i>
+  function runSquare(i) {
+    press("pair",i);
+    const t=trees[i], inputs=sample("lost");
+    // Top route: evaluate the joined tree in the integer model.
+    // Bottom route: use the browser's binary64 addition on the two subtrees.
+    const top=evaluate(i,inputs).value;
+    const fold=n=>n.left ? fold(n.left)+fold(n.right) : Number(inputs[n.first]);
+    const p=fold(t.left),q=fold(t.right);
+    const print=n=>Figure.small(BigInt(n),inputs[0]);
+    const show=n=>expression(n,["x",1,1,1]);
+    $("square").innerHTML=`
+      <div><small>Two trees</small>${show(t.left)} , ${show(t.right)}</div>
+      <span>→</span>
+      <div class="mid"><small>Join</small>${show(t)}</div>
       <span>↓</span><span></span><span>↓</span>
-      <i>p , q</i><span>→</span><i>p ⊕ q</i>
-    </div>
-    <p>Write ⊕ for rounded addition. The paths agree because that’s exactly how we defined evaluation. Give me the values of the leaves and the operation at a fork, and every answer in the tree is forced.</p>
-    <p>The pentagon asks a different question. May we change the tree itself? To forget all the parentheses we would need associativity. Our square never asked for it.</p>
-    ${reference("../free-algebra.md","Read the proof of the universal property")}`);
+      <div class="mid"><small>Evaluate each</small>${print(p)} , ${print(q)}</div>
+      <span>→</span>
+      <div class="meet"><small>Both routes</small>${print(top)} = ${print(p+q)}</div>`;
+  }
+  $("algebra").onclick=()=>{
+    open("A square that still commutes",`
+      <p>Give me two trees. I can join them under a plus sign and run the interpreter. Or I can evaluate each tree first and add the two answers. Let <i>x</i> = 2<sup>53</sup>.</p>
+      <div class="choice" id="pair">
+        <button data-value="0">Build A</button><button data-value="3">Build D</button>
+      </div>
+      <div class="square" id="square" aria-live="polite"></div>
+      <p>Change the tree. The answer changes. Yet the two routes around each square agree, even with rounding. That’s exactly how we defined evaluation.</p>
+      <p>The pentagon asks a different question. May we forget all the parentheses? That would require associativity. Our square never asked for it.</p>
+      ${reference("../free-algebra.md","Read the proof of the universal property")}`);
+    all("#pair button").forEach(b=>b.onclick=()=>runSquare(+b.dataset.value));
+    runSquare(0);
+  };
   $("geometry").onclick=()=>open("Which ones survived?",`
     <p>With more leaves we can ask how many separate regions of exact answers there are. Begin with two large opposite numbers, <i>M</i> and −<i>M</i>. Take <i>M</i> = 2<sup>110</sup> in binary64.</p>
     <p class="formula">(M + (−M)) + 1 = 1<br>M + ((−M) + 1) = 0</p>
