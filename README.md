@@ -10,6 +10,8 @@ What would the Kaleidoscope tutorial look like if we wrote it today?
 
 This project is an attempt to find out.
 
+[Our vision](docs/vision.md) · [The Craft of Kaleidoscope](docs/craft.md)
+
 ## What we'll build
 
 We'll start with a familiar little program.
