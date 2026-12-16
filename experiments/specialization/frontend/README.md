@@ -33,7 +33,9 @@ the call graph is compatible with a finite tree for each body.
 - Write one or more definitions of the form `def name(arg) expression;`.
   The first function is the entry point. Every function takes one argument.
   A bare name refers to the current argument. A call resolves a function
-  name, including forward and recursive references.
+  name, including forward and recursive references. The host supplies
+  the input. The standalone call `fib(10);` in the book's opening example
+  is outside this grammar.
 - Identifiers use ASCII letters, underscores and digits, with no leading
   digit. The words `def`, `if`, `then` and `else` are reserved. A `#`
   starts a comment that runs to the next line feed or end of input.
@@ -46,6 +48,11 @@ the call graph is compatible with a finite tree for each body.
   `if condition then yes else no` consumes the full expression after
   `else`. Use parentheses around the conditional to combine its result
   with another operation.
+- The [evaluator](../engine.mojo) uses binary64 values throughout.
+  `<` returns 1 or 0. A condition succeeds when its value differs from zero.
+  Both signs of zero are false and a NaN is true. Evaluate the condition,
+  then only the selected arm. A call evaluates its argument in the caller
+  before binding the result in the callee.
 
 This prototype assumes small trusted sources. Nesting consumes stack,
 function lookup scans the declaration list, and the parser imposes no

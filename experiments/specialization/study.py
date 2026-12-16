@@ -15,7 +15,19 @@ def run(*cmd, timeout=90, **options):
 
 
 def build(source, target, *extra, emit="exe", opt=3, contract="off"):
-    run(*MOJO, "build", *FLAGS, "--fp-mode", f"contract={contract}", f"-O{opt}", "--emit", emit, *extra,
-        source, "-o", target)
+    run(
+        *MOJO,
+        "build",
+        *FLAGS,
+        "--fp-mode",
+        f"contract={contract}",
+        f"-O{opt}",
+        "--emit",
+        emit,
+        *extra,
+        source,
+        "-o",
+        target,
+    )
     if not target.stat().st_size:
         raise RuntimeError(f"Empty output: {target}")

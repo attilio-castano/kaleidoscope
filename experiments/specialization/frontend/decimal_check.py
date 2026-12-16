@@ -1,9 +1,9 @@
 """Check decimal parsing at both stages against exact integer arithmetic."""
 
-from pathlib import Path
 import random
 import struct
 import subprocess
+from pathlib import Path
 
 LAB = Path(__file__).resolve().parents[1]
 ROOT = LAB.parents[1]
@@ -101,9 +101,27 @@ def main():
     src.write_text(DRIVER.format(checks=checks))
     data.write_text("\n".join(texts) + "\n")
     subprocess.run(
-        ["uv", "run", "--locked", "--offline", "mojo", "build", "-j", "2", "-O3",
-         "--fp-mode", "contract=off", "-I", LAB, src, "-o", exe],
-        cwd=ROOT, check=True, timeout=120,
+        [
+            "uv",
+            "run",
+            "--locked",
+            "--offline",
+            "mojo",
+            "build",
+            "-j",
+            "2",
+            "-O3",
+            "--fp-mode",
+            "contract=off",
+            "-I",
+            LAB,
+            src,
+            "-o",
+            exe,
+        ],
+        cwd=ROOT,
+        check=True,
+        timeout=120,
     )
     lines = subprocess.check_output([exe, data], text=True, timeout=60).splitlines()
     for s, actual in zip(texts, lines, strict=True):
@@ -111,7 +129,9 @@ def main():
         python = struct.unpack(">Q", struct.pack(">d", float(s)))[0]
         if want != python or int(actual) != want:
             raise AssertionError((s, hex(want), hex(python), hex(int(actual))))
-    print(f"Decimal literals passed at compile time ({len(hard)}) and runtime ({len(texts)}).")
+    print(
+        f"Decimal literals passed at compile time ({len(hard)}) and runtime ({len(texts)})."
+    )
 
 
 if __name__ == "__main__":

@@ -2,13 +2,13 @@
 
 import ctypes as c
 import math
-from pathlib import Path
 import platform
 import random
 import re
 import struct
 import subprocess
 import sys
+from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -26,7 +26,13 @@ CASES = {
     "poly": (POLY, lambda x: x * x + 2.0 * x + 1.0),
 }
 VARIANTS = (
-    "hand", "dynamic", "dynamic_unroll", "ordinary", "unroll", "staged", "inline"
+    "hand",
+    "dynamic",
+    "dynamic_unroll",
+    "ordinary",
+    "unroll",
+    "staged",
+    "inline",
 )
 WITNESS = -1.0 - 5 * 2.0**-29
 
@@ -36,11 +42,27 @@ def build(name, kind, *options, contraction="off"):
     target = OUT / f"{name}.{suffix}"
     subprocess.run(
         [
-            "uv", "run", "--locked", "--offline", "mojo", "build", "-j", "2", "-O3",
-            "--fp-mode", f"contract={contraction}", *options, "--emit", kind,
-            HERE / "kernels.mojo", "-o", target,
+            "uv",
+            "run",
+            "--locked",
+            "--offline",
+            "mojo",
+            "build",
+            "-j",
+            "2",
+            "-O3",
+            "--fp-mode",
+            f"contract={contraction}",
+            *options,
+            "--emit",
+            kind,
+            HERE / "kernels.mojo",
+            "-o",
+            target,
         ],
-        cwd=ROOT, check=True, timeout=120,
+        cwd=ROOT,
+        check=True,
+        timeout=120,
     )
     return target
 
@@ -48,9 +70,22 @@ def build(name, kind, *options, contraction="off"):
 def arguments():
     rng = random.Random(12345)
     yield from [
-        0.0, -0.0, 1.0, -1.0, 3.0, -17.25, WITNESS, math.nextafter(-1, 0),
-        math.ulp(0.0), -math.ulp(0.0), sys.float_info.min, sys.float_info.max,
-        -sys.float_info.max, math.inf, -math.inf, math.nan,
+        0.0,
+        -0.0,
+        1.0,
+        -1.0,
+        3.0,
+        -17.25,
+        WITNESS,
+        math.nextafter(-1, 0),
+        math.ulp(0.0),
+        -math.ulp(0.0),
+        sys.float_info.min,
+        sys.float_info.max,
+        -sys.float_info.max,
+        math.inf,
+        -math.inf,
+        math.nan,
     ]
     for _ in range(1024):
         yield struct.unpack(">d", rng.randbytes(8))[0]
@@ -90,7 +125,7 @@ def check_values(library):
 
 def llvm_bodies(path):
     pattern = r"^define [^\n]*@straight_(\w+)\(.*?\n(.*?)^}"
-    return dict(re.findall(pattern, path.read_text(), re.M | re.S))
+    return dict(re.findall(pattern, path.read_text(), re.MULTILINE | re.DOTALL))
 
 
 def apple_bodies(path):
@@ -99,8 +134,8 @@ def apple_bodies(path):
     path.with_suffix(".disasm").write_text(text)
     bodies = {}
     pattern = r"^_straight_(\w+):\n(.*?)(?=^_|\Z)"
-    for name, body in re.findall(pattern, text, re.M | re.S):
-        bodies[name] = re.findall(r"^[\da-f]+\s+(.+)$", body, re.M)
+    for name, body in re.findall(pattern, text, re.MULTILINE | re.DOTALL):
+        bodies[name] = re.findall(r"^[\da-f]+\s+(.+)$", body, re.MULTILINE)
     return bodies
 
 
@@ -112,9 +147,11 @@ def compare(bodies, matched):
         if isinstance(group["hand"], list):
             print(case, "instruction counts", {k: len(v) for k, v in group.items()})
             opcodes = [line.split()[0] for line in group["hand"]]
-            want = ["fmul", "ret"] if case == "square" else [
-                "fmul", "fadd", "fadd", "fmov", "fadd", "ret"
-            ]
+            want = (
+                ["fmul", "ret"]
+                if case == "square"
+                else ["fmul", "fadd", "fadd", "fmov", "fadd", "ret"]
+            )
             if opcodes != want:
                 raise AssertionError(f"review handwritten {case}: {opcodes}")
         same = {v for v, body in group.items() if body == group["hand"]}
@@ -128,7 +165,9 @@ def compare(bodies, matched):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     if not APPLE_ARM:
-        print("Reported code shapes and contraction results only checked on Apple arm64.")
+        print(
+            "Reported code shapes and contraction results only checked on Apple arm64."
+        )
     expected = {"hand", "staged", "inline", "unroll"}
     policies = [("forced", []), ("automatic", ["-D", "FORCE_INLINE=false"])]
     for name, options in policies:
