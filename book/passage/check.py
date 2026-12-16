@@ -1,6 +1,7 @@
 """Check the browser model against the research code and a built interpreter."""
 
 import json
+import math
 from pathlib import Path
 import subprocess
 import sys
@@ -26,6 +27,15 @@ def main():
         assert mojo(f"{fib} fib({i});") == value
     nodes = 0
     programs = set()
+    for probe in payload["probes"]:
+        x, d = int(probe["x"]), probe["offset"]
+        assert x == 2**probe["e"]
+        assert x - math.nextafter(x, -math.inf) == probe["left"]
+        assert math.nextafter(x, math.inf) - x == probe["right"]
+        assert int(probe["exact"]) == x + d
+        assert int(probe["value"]) == float(x + d)
+        op = "+" if d >= 0 else "-"
+        programs.add((f"{x} {op} {abs(d)};", int(probe["value"])))
     for case in payload["data"]:
         precision = case["p"]
         values = list(map(int, case["leaves"]))
@@ -50,7 +60,8 @@ def main():
             programs.add((f"{fib} {values[0]} + fib(4);", int(case["results"][3]["value"])))
     for source, answer in sorted(programs):
         assert mojo(source) == answer, source
-    print(f"{nodes} additions at 50 precisions, {len(programs) + 4} Mojo programs checked.")
+    print(f"{nodes} additions at 50 precisions, {len(payload['probes'])} integer probes,"
+          f" {len(programs) + 4} Mojo programs checked.")
 
 
 if __name__ == "__main__":

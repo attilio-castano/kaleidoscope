@@ -1,6 +1,7 @@
 // node book/passage/check.cjs emits the arithmetic for the independent replay.
 const assert = require("node:assert/strict");
-const {shapes, trees, moves, sample, evaluate, events, start, expression} = require("./sums.js");
+const {shapes, trees, moves, sample, evaluate, events, start, expression,
+  powers, neighbourhood} = require("./sums.js");
 assert.equal(start, 3);
 assert.deepEqual(events.map(({call, returning}) => returning ? -call.value : call.n),
   [4, 3, 2, -1, 1, -1, -2, 2, -1, -3]);
@@ -24,4 +25,19 @@ for (let p = 4; p <= 53; p++) {
     data.push({p, kind, leaves, results});
   }
 }
-console.log(JSON.stringify({shapes, data}, (_, x) => typeof x === "bigint" ? String(x) : x));
+const probes = [];
+for (const e of powers) {
+  for (let d=-4; d<=4; d++) {
+    const n = neighbourhood(e, d);
+    assert.equal(n.exact, n.x + BigInt(d));
+    const gap = d < 0 ? n.left : n.right;
+    assert.equal(n.value === n.exact, d % gap === 0);
+    if (n.value !== n.exact) {
+      assert(n.lower < d && d < n.upper);
+      assert.equal(n.upper - n.lower, gap);
+      assert.equal(n.tie, 2*d === n.lower + n.upper);
+    }
+    probes.push(n);
+  }
+}
+console.log(JSON.stringify({shapes, data, probes}, (_, x) => typeof x === "bigint" ? String(x) : x));

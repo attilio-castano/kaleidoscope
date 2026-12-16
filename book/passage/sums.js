@@ -50,6 +50,19 @@ const Sums = (() => {
     return {lo, hi, tie, value, error: value - n};
   }
 
+  // At 2^e, consecutive Float64 values are separated by 2^(e-52)
+  // on the right, half that on the left. Only the small displacements
+  // use Number. Adding them to x in Number would erase the missing ones.
+  const powers = [50, 51, 52, 53, 54];
+  function neighbourhood(e, offset) {
+    const x = 1n << BigInt(e);
+    const right = 2 ** (e - 52), left = right / 2;
+    const exact = x + BigInt(offset);
+    const {lo, hi, value, tie} = round(exact, 53);
+    return {e, x, left, right, offset, exact, value, tie,
+      lower: Number(lo - x), upper: value === exact ? offset : Number(hi - x)};
+  }
+
   function evaluate(i, leaves, bits = 53) {
     const steps = [];
     function visit(t) {
@@ -97,6 +110,7 @@ const Sums = (() => {
   }
   const root = fib(4);
   const start = shapes.findIndex(t => JSON.stringify(t) === JSON.stringify([0, root.shape]));
-  return {names, shapes, trees, expression, moves, round, evaluate, sample, calls, events, start};
+  return {names, shapes, trees, expression, moves, round, evaluate, sample,
+    powers, neighbourhood, calls, events, start};
 })();
 if (typeof module !== "undefined") module.exports = Sums;
