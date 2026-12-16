@@ -48,7 +48,8 @@ uv run --locked mojo run -I src tests/test_resolution.mojo
 uv run --locked mojo run --fp-mode contract=off -I src tests/test_interpreter.mojo
 ```
 
-Expect 25 passing tests across the five clients. Mojo resolves the import during compilation.
+Expect 27 passing tests across the five clients. Mojo resolves the import
+during compilation.
 If it can't find `kaleidoscope`, check the working directory and the
 `-I src` argument. The executable uses `std.testing.TestSuite` to discover
 and run the tests in the file. The [language reference](../book/language.md)

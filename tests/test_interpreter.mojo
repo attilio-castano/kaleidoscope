@@ -57,6 +57,15 @@ def test_floating_point_conditions() raises:
     assert_equal(_run("1 / 0;"), Float64(FloatLiteral.infinity))
 
 
+def test_separate_rounding() raises:
+    # For x = -1 - 5 * 2^-29, a fused x*x + 2*x would select the other arm.
+    # See experiments/specialization/straight for the rounding argument.
+    assert_equal(
+        _run("def f(x) if x*x + 2*x + 1 then 7 else 9; f(0-1-5/536870912);"),
+        9.0,
+    )
+
+
 def test_host_calls() raises:
     var p = resolve(parse("def square(x) x*x;"))
     assert_equal(call(p, "square", [Float64(3)]), 9.0)

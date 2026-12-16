@@ -237,10 +237,13 @@ before comparing the two compilers.
 
 Follow these ideas in the [lexer](../../book/01-lexer.md),
 [parser](../../book/02-parser.md) and [interpreter](../../book/03-interpreter.md).
+The [parser tests](../../tests/test_parser.mojo) retain the boundary at
+the least subnormal value. The [interpreter tests](../../tests/test_interpreter.mojo)
+take the polynomial above and check the branch selected by separate rounding.
 This experiment retains its own unary grammar and staged evaluator so that
-its measurements can still be reproduced. A useful next comparison would give the explicit compiler the
-same resolved program, inputs and rounding policy, then ask how each
-compiler chooses which function bodies to share.
+its measurements can still be reproduced. A useful next comparison would
+give the explicit compiler the same resolved program, inputs and rounding
+policy, then ask how each compiler chooses which function bodies to share.
 
 ## Repeat the checks
 

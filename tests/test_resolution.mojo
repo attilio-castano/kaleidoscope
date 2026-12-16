@@ -41,6 +41,10 @@ def test_bad_references() raises:
     _check["def f(a b) a; f(1);"](
         "at byte 14: expected 2 arguments for 'f', got 1"
     )
+    _check["def f(a) a; f();"]("at byte 12: expected 1 argument for 'f', got 0")
+    _check["def f() 0; f(2);"](
+        "at byte 11: expected 0 arguments for 'f', got 1"
+    )
 
 
 def test_invalid_tree() raises:

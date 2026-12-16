@@ -77,6 +77,26 @@ def test_literal_rounding() raises:
     )
 
 
+def _literal_bits(source: StringSpan) -> Optional[UInt64]:
+    try:
+        var p = parse(source)
+        if case .number(x) = p.nodes[0]:
+            return x.to_bits[.uint64]()
+    except:
+        return None
+    return None
+
+
+def test_subnormal_literals() raises:
+    # 5e-324 rounds to the least positive subnormal. 5e-325 rounds to zero.
+    comptime for i in range(2):
+        comptime text = String("0.") + "0" * (323 + i) + "5;"
+        comptime early = _literal_bits(text)
+        var expected = Optional[UInt64](UInt64(1 - i))
+        assert_equal(materialize[early](), expected)
+        assert_equal(_literal_bits(materialize[text]()), expected)
+
+
 def test_construct_without_source() raises:
     var p = Program()
     var a = p.append(.number(1))

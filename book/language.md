@@ -89,6 +89,11 @@ tree order, with the same rule. Arithmetic may produce infinities or NaNs.
 In particular `0 / 0` produces NaN. Preserve signed zeros. We do not
 observe NaN payloads or floating-point exception flags.
 
+You can inspect the boundary between zero and the least positive number
+in the [parser tests](../tests/test_parser.mojo). For a case where a single
+rounding decision changes a branch, compare the [interpreter test](../tests/test_interpreter.mojo)
+`test_separate_rounding` with the [calculation](../experiments/specialization/straight/README.md#a-difference-that-changes-the-answer).
+
 Evaluate both operands from left to right. Ordered `<` returns `1` or `0`
 and is false for unordered operands. A condition succeeds if its value
 differs from zero. Both signed zeros are false and NaN is true. Evaluate

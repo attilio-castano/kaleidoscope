@@ -1,6 +1,6 @@
 """Evaluate a resolved program by following its numbered expressions."""
 
-from .resolution import Resolved, lookup
+from .resolution import Resolved, arity_error, lookup
 from .syntax import Operator
 
 
@@ -55,7 +55,5 @@ def call(
         raise Error("undefined function '", name, "'")
     ref f = p.program.functions[id]
     if len(values) != len(f.parameters):
-        raise Error(
-            "expected ", len(f.parameters), " arguments for '", name, "'"
-        )
+        raise Error(arity_error(name, len(f.parameters), len(values)))
     return _eval(p, f.body, values)

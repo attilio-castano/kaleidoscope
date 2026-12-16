@@ -23,6 +23,18 @@ def lookup(program: Program, name: StringSpan) -> Optional[Int]:
     return None
 
 
+def arity_error(name: StringSpan, expected: Int, actual: Int) -> String:
+    """Explain a wrong argument count to a caller in either language."""
+    return String(
+        "expected ",
+        expected,
+        " argument for '" if expected == 1 else " arguments for '",
+        name,
+        "', got ",
+        actual,
+    )
+
+
 def _parameter(parameters: List[Name], name: Name) raises Diagnostic -> Int:
     for i in range(len(parameters)):
         if parameters[i].text == name.text:
@@ -70,14 +82,7 @@ def _body(
                 if len(arguments) != count:
                     raise Diagnostic(
                         name.start,
-                        String(
-                            "expected ",
-                            count,
-                            " arguments for '",
-                            name,
-                            "', got ",
-                            len(arguments),
-                        ),
+                        arity_error(name.text, count, len(arguments)),
                     )
                 for child in arguments:
                     _check_child(first, i, child)
