@@ -112,3 +112,39 @@ For the exact script revision in a checkout use
 
 These are mathematical arguments under investigation. They have not been
 formally verified or externally peer reviewed. Priority is open.
+
+## Check the geometry
+
+Run two more independent checks with the same Python environment.
+
+```sh
+python3 experiments/reassociation/collapse.py --through 9
+python3 experiments/reassociation/bands.py
+```
+
+[The collapse checker](collapse.py) starts with binary trees and removes
+brackets to form the face lattice. It computes visibility from ancestor cuts
+and propagates intersections and unions from the vertices. It verifies
+freeness of every pair in the proposed order on the full lattice for each
+pivot, then checks that the matching restricts to every permitted constraint
+by comparing visibility sets. A subcomplex retaining both partners or
+neither inherits freeness. This avoids repeating the same removals for
+equivalent constraints. It also checks the seven-leaf obstruction to lifting.
+
+Through nine leaves there are 495,228 feasible choices of decorations and
+constraints in total, starting at two leaves. Omit `--through 9` to stop at
+seven leaves (24,396 cases).
+
+[The band checker](bands.py) uses a different calculation. It partitions
+each interval into the children of a possible root, counts the resulting
+faces by dimension and computes their extremal numerical values using
+binary64 addition. This uses monotonicity and independent refinements of
+disjoint children. It never calls the visibility rule. For thirteen leaves
+it counts 13,648,869 nonempty faces. Restricting to results 1 through 3
+leaves 4,021,396 faces of Euler characteristic two. This checks a numerical
+consequence of the sphere theorem. Euler characteristic alone cannot
+identify the homotopy type.
+
+[Context and open questions](context.md) separates the proposed results
+from existing work on summation order, algebraic identities, graph
+contraction and associahedral maps.
