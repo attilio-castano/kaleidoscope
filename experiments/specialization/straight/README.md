@@ -81,6 +81,51 @@ The explicit MLIR multiplication used Mojo's internal `_mlir_value` and
 `pop.mul` operation. Ordinary multiplication obtained the same code without
 that dependency.
 
+## How much MLIR can we write inline?
+
+The `inline` variant uses one operation. Here `a` and `b` are raw values
+obtained from the two Mojo operands with `._mlir_value`.
+
+```mojo
+var t = __mlir_op[`pop.mul %{a}, %{b} : %{type_of(a)}`]
+```
+
+Ordinary floating-point multiplication and this spelling gave us the same
+instructions. A clue appears in the
+[Mojo implementation of multiplication](https://github.com/modular/modular/blob/0f0d62da9d2f3c75bf7e7841d7909cdb281eb62d/Mojo/stdlib/std/simd.mojo#L1290-L1292),
+which already calls `pop.mul`.
+
+Can we ask the parser to construct a string of MLIR and pass it to this
+interface? Run [five small probes](../inline.py) from the repository root.
+
+```sh
+uv run --locked --offline python experiments/specialization/inline.py
+```
+
+| Form tried on the locked CPU compiler | Observation |
+| --- | --- |
+| One backtick template with `pop.mul` | `fmul`, return |
+| Use its result in a second template with `pop.add` | `fmul`, `fadd`, return |
+| Bind the same template text to a `comptime` name and supply the name | Requires a backtick string |
+| Write both operations inside one template | Expects exactly one operation |
+| Try `arith.mulf` | Compiler reports the `arith` dialect is unregistered on this target |
+
+The two-operation rejection repeats the multiply so that each operation
+has valid operands by itself. The output directory
+`build/specialization/inline/` contains the precise inputs and diagnostics.
+
+The [template parser](https://github.com/modular/modular/blob/0f0d62da9d2f3c75bf7e7841d7909cdb281eb62d/Mojo/lib/MojoParser/ExprNodes.cpp#L3179-L3224)
+and [operation count check](https://github.com/modular/modular/blob/0f0d62da9d2f3c75bf7e7841d7909cdb281eb62d/Mojo/lib/ToolCommon/MLIROpFString.cpp#L317-L331)
+help explain the first two restrictions. These source links point to a
+separate Modular checkout at `0f0d62d`. The observations come from the
+locked binary `14506857`. Dialect availability and syntax may change.
+
+So we can choose and compose individual operations while specializing a
+Mojo function. Generating the text of a complete MLIR module and handing
+it to a compiler is a separate experiment. The [algebra example](../algebra/README.md)
+shows where a *computed* string does work. We can give it to our own
+Kaleidoscope parser.
+
 ## A difference that changes the answer
 
 With contraction disabled, each variant passed 1,040 inputs per program
