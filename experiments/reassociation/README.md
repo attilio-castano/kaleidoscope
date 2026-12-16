@@ -98,3 +98,17 @@ of $M$ above for precisions 4 through 18 and three examples at precision 53.
 Observed on Apple silicon with CPython 3.13.5, starting from `b406eaa`.
 For the exact script revision in a checkout use
 `git log -1 --format=%H -- experiments/reassociation/sums.py`.
+
+## Read the arguments
+
+1. [Visibility and the rotation graph](visibility.md) derives the decoration
+   from floating-point masking, classifies equal-answer components and
+   determines the edges between them. The universal property is a coequalizer.
+2. [Visibility on associahedra](topology.md) gives two proofs for arbitrary
+   cut colors. A local adjunction explains contractibility and an explicit
+   collapse strengthens it. For the masked sums a left cofinal map to cube
+   faces and a simultaneous deformation retraction determine the topology
+   of numerical error bands.
+
+These are mathematical arguments under investigation. They have not been
+formally verified or externally peer reviewed. Priority is open.
