@@ -30,9 +30,9 @@ async function walkthrough(browser, width, height, motion) {
   async function next(id, number) {
     await pick("#"+id+" .next");
     await at(number);
-    // Wait for the destination text to reach the top of its reading column.
+    // Both halves of section 5 share one figure number.
     await page.waitForFunction(id => {
-      const target = document.getElementById(id).nextElementSibling;
+      const target = document.querySelector(document.querySelector("#"+id+" .next").hash);
       return Math.abs(target.getBoundingClientRect().top - parseFloat(getComputedStyle(target).scrollMarginTop)) < 2;
     }, id);
   }
@@ -64,6 +64,42 @@ async function walkthrough(browser, width, height, motion) {
   const power = e => `#powers [data-value="${e}"]`;
   const probe = d => `[data-key="probe-${4+d}"]`;
   const selected = async s => assert.equal(await page.locator(s).getAttribute("aria-pressed"), "true");
+  const atGrid = async t => {
+    await page.waitForFunction(t=>document.querySelector("#stretch").value===String(t) &&
+      document.querySelector("#stretch").getAttribute("aria-valuetext").includes("spacing"),t);
+  };
+  const movingGrid = () => page.locator("#flights circle").evaluateAll(nodes =>
+    nodes.slice(0,9).map(p=>p.cx.baseVal.value));
+  await selected('[data-key="point-3"]');
+  assert.match(await caption(), /1\.011₂ × 23 = 11/);
+  const base=await movingGrid();
+  assert.equal(base.length,9);
+  await pick("#double");
+  await atGrid(100);
+  assert.deepEqual(await movingGrid(),base.map(x=>300+2*(x-300)));
+  assert.match(await caption(), /1\.011₂ × 24 = 22/);
+  await pick("#double");
+  await atGrid(200);
+  assert.deepEqual(await movingGrid(),base.map(x=>300+4*(x-300)));
+  assert.match(await caption(), /1\.011₂ × 25 = 44/);
+  await pick("#halve");
+  await atGrid(100);
+  await pick('[data-key="point-6"]');
+  await page.locator('[data-key="point-6"]').focus();
+  await page.keyboard.press("ArrowRight");
+  await selected('[data-key="point-7"]');
+  assert.match(await caption(), /1\.111₂ × 24 = 30/);
+  await pick("#symmetry");
+  assert.match(await page.locator("#panel").innerText(), /15 → 30 → 60/);
+  await pick("#close");
+  await pick("#source");
+  assert.match(await page.locator("#snippet").innerText(), /twice\(twice\(15\)\)/);
+  await pick("#close");
+  await pick("#reset");
+  await atGrid(0);
+  await pick("#play");
+  await atGrid(200);
+  await next("doubling", 5);
   await selected(power(53));
   await selected(probe(1));
   assert.match(await caption(), /x \+ 1 is halfway between x and x \+ 2/);
@@ -112,7 +148,7 @@ async function walkthrough(browser, width, height, motion) {
   await pick("#reset");
   await selected(power(53));
   await selected(probe(1));
-  await next("spacing", 6);
+  await next("float64", 6);
   assert.match(await caption(), /x \+ 1 rounds to x/);
   await page.waitForFunction(() => document.querySelector("#lens").getAttribute("opacity") === "1");
   await pick('[data-value="3"]');

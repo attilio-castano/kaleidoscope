@@ -2,7 +2,7 @@
   const $ = id => document.getElementById(id);
   const all = query => [...document.querySelectorAll(query)];
   const sections = all("section");
-  const titles = ["Call tree","From calls to sums","Rotation","The associahedron","Float64 spacing","Rounding","Two paths","Local errors"];
+  const titles = ["Call tree","From calls to sums","Rotation","The associahedron","Multiplicative symmetry","Rounding","Two paths","Local errors"];
   const {evaluate,trees,names,sample,expression,events,start} = Sums;
   const action = {
     play:'<path d="M7 4 20 12 7 20Z" fill="currentColor"/>',
@@ -18,6 +18,7 @@
   let visited=new Set([turn]), trail=[start], kind="small", step=0, side=0;
   let event=0, phase=1, bits=4, ledger=2, route="", stops=[0];
   let exponent=53, probe=1;
+  let ruler=false, point=3, stretch=0, drawGrid;
   const fraction = el => el.style.setProperty("--frac",100*(+el.value - +el.min)/(el.max-el.min)+"%");
   const press = (id,value) => all("#"+id+" button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.value===String(value)));
   let lastCaption="";
@@ -145,6 +146,59 @@
     trail=trail.concat(goal).slice(-6);
     showPentagon(goal);
   }
+  function showGrid(t) {
+    stretch=t;
+    drawGrid(t);
+    const {digits,values}=Sums.doubling(point);
+    const r=Math.floor(t), exact=Number.isInteger(t);
+    const line=exact?`${digits}₂ × 2<sup>${r+3}</sup> = <b>${values[r]}</b>`:
+      `${digits}₂ × 2<sup>${r+3}</sup> → ${digits}₂ × 2<sup>${r+4}</sup>`;
+    const gap=Sums.miniature[r].gap;
+    caption(line,exact?`Gap of ${gap} · Pick any solid point on the bottom row.`:"The same eight points stretch to twice the width.");
+    const bar=$("stretch");
+    bar.value=Math.round(t*100);
+    fraction(bar);
+    bar.setAttribute("aria-valuetext",exact?`${values[r]}, spacing ${gap}`:`From ${values[r]} to ${values[r+1]}`);
+    $("halve").disabled=t===0;
+    $("double").disabled=t===2;
+  }
+  function moveGrid(to) {
+    cancelAnimationFrame(morph);
+    if (Figure.reduced()) return showGrid(to);
+    const from=stretch, start=performance.now();
+    function tick(now) {
+      const t=Math.max(0,Math.min(1,(now-start)/1150));
+      showGrid(t===1?to:from+(to-from)*t*t*(3-2*t));
+      if (t<1) morph=requestAnimationFrame(tick);
+    }
+    morph=requestAnimationFrame(tick);
+  }
+  function gridTools() {
+    $("tools").innerHTML=`<div class="controls">${btn("play","play","Play")}
+      <button id="halve" aria-label="Halve the grid">÷ 2</button>
+      <input id="stretch" type="range" min="0" max="200" aria-label="Stretch the grid">
+      <button id="double" aria-label="Double the grid">× 2</button></div>`;
+    const next=()=>Math.min(2,Math.floor(stretch)+1);
+    const prev=()=>Math.max(0,Math.ceil(stretch)-1);
+    $("halve").onclick=()=>{stop();moveGrid(prev())};
+    $("double").onclick=()=>{stop();moveGrid(next())};
+    $("stretch").oninput=e=>{stop();showGrid(+e.target.value/100)};
+    $("stretch").onkeydown=e=>{
+      if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)) return;
+      e.preventDefault();stop();
+      moveGrid(["ArrowLeft","ArrowDown"].includes(e.key)?prev():next());
+    };
+    $("play").onclick=()=>{
+      if (timer) return stop();
+      stop();
+      if (stretch===2) showGrid(0);
+      timer=setInterval(()=>stretch===2?stop():moveGrid(next()),1850);
+      setPlaying();
+      moveGrid(next());
+    };
+    drawGrid=Figure.showGrid(point);
+    showGrid(stretch);
+  }
   function showSpacing(e,ms=620) {
     exponent=e;
     const n=Sums.neighbourhood(e,probe);
@@ -241,7 +295,7 @@
     drag=null;
     scene=which;stop();
     $("figNo").textContent="0"+(which+1);
-    $("figTitle").textContent=titles[scene];
+    $("figTitle").textContent=scene===4 && ruler?"Float64 spacing":titles[scene];
     all("nav a").forEach((el,i,links)=>{
       if (i===Math.min(which,links.length-1)) el.setAttribute("aria-current","step");
       else el.removeAttribute("aria-current");
@@ -269,6 +323,10 @@
         trail=[map];
         pair("","",walk);showPentagon(map);break;
       case 4:
+        if (!ruler) {
+          if (reset) {point=3;stretch=0;}
+          gridTools();break;
+        }
         if (reset) {exponent=53;probe=1;}
         spacingTools();showSpacing(exponent,0);break;
       case 5:
@@ -291,6 +349,11 @@
       const c=Sums.calls.find(call=>call.id===raw);
       stop(); showCalls(event===c.start?c.finish:c.start,470);
     } else if (what==="turn") showTurn(which);
+    else if (what==="point") {
+      point=which;
+      drawGrid=Figure.showGrid(point);
+      showGrid(stretch);
+    }
     else if (what==="probe") {stop();probe=which-4;showSpacing(exponent,0)}
     else if (what==="step") {stop();showRounding(which,920)}
     else if (what==="vertex") {
@@ -305,7 +368,7 @@
   const art=$("art");
   art.addEventListener("keydown",e=>{
     const key=e.target.dataset.key;
-    if (key?.startsWith("probe-") && ["ArrowLeft","ArrowRight"].includes(e.key)) {
+    if (/^(point|probe)-/.test(key) && ["ArrowLeft","ArrowRight"].includes(e.key)) {
       e.preventDefault();
       const next=e.key==="ArrowLeft"?e.target.previousElementSibling:e.target.nextElementSibling;
       if (next) activate(next.dataset.key,true);
@@ -356,9 +419,10 @@
   $("reset").onclick=()=>render(scene,true);
   // A text control can be visible just before its plate comes into view.
   // Synchronize even when the reader jumps there by tabbing.
-  function ensure(which) {
-    if (scene!==which) {
-      sections[which].scrollIntoView({behavior:"instant"});
+  function ensure(which,numberLine=false) {
+    if (scene!==which || (which===4 && numberLine!==ruler)) {
+      ruler=numberLine;
+      (ruler?$("float64"):sections[which]).scrollIntoView({behavior:"instant"});
       render(which);
     }
   }
@@ -427,8 +491,21 @@
     <p>Repeat that triple four times and insert −2 just after the first <i>M</i>. The exact sum is two. Among 208,012 trees, 18,478 give two. They form six separate regions under rotations that keep the answer exact.</p>
     <p>Why six? In this example each region remembers <em>which two</em> of the four ones survived. There are six ways to choose them.</p>
     ${reference("../../experiments/reassociation/README.md","Explore the proof and the experiment")}`);
-  $("why53").onclick=()=>{
+  $("symmetry").onclick=()=>{
     ensure(4);
+    const {digits,values}=Sums.doubling(point);
+    open("What survives doubling?",`
+      <p>Follow the orange point. In binary its significant digits are always ${digits}₂. Multiplying by two moves it to the same place in the next row.</p>
+      <p class="formula">${values.join(" → ")}</p>
+      <p>Imagine we can keep going in both directions, with no limit on the exponent. Start with the eight points in the interval from 1 up to, but excluding, 2.</p>
+      <p class="formula">G = { 1 + k/8 &nbsp;|&nbsp; k = 0, …, 7 }</p>
+      <p>Take every copy 2<sup>e</sup>G for integer <i>e</i>. Call their union <i>F</i>. Doubling shifts each row to the next. Halving brings it back. Together the rows satisfy</p>
+      <p class="formula">2F = F.</p>
+      <p>What if we shift every point by one instead? We have 16, but 17 is missing. Addition can take us off the grid. That’s where rounding comes in.</p>
+      <p>Real <code>Float64</code> has a finite exponent range. This symmetry holds between its normal rows, with exceptions at the extremes.</p>`);
+  };
+  $("why53").onclick=()=>{
+    ensure(4,true);
     const rows=[15,16,17,18].map(v=>{
       const binary=v.toString(2), exponent=binary.length-1;
       const digits=binary.slice(0,4);
@@ -467,16 +544,18 @@
   };
   $("source").onclick=()=>{
     const v=[start,start,turn,map,null,side,stops.at(-1),ledger][scene];
-    const n=scene===4?Sums.neighbourhood(exponent,probe):null;
+    const orbit=scene===4 && !ruler?Sums.doubling(point):null;
+    const n=scene===4 && ruler?Sums.neighbourhood(exponent,probe):null;
     const precision=scene>=6?bits:53;
     const k=scene>=6?"exact":scene===5?"lost":scene===3?kind:"small";
     const inputs=sample(k,precision);
     const program=scene<2 ?
       "def fib(x)\n    if x &lt; 3 then 1\n    else fib(x-1) + fib(x-2);\n\n"+(scene===1&&phase>=1.5?"4 + ":"")+"fib(4);" :
-      n ? `${n.x} ${probe<0?"-":"+"} ${Math.abs(probe)};` : expression(trees[v],inputs)+";";
-    const value=scene<2 ? (scene===1&&phase>=1.5?7:3) : n ? n.value : evaluate(v,inputs).value;
+      orbit ? orbit.source : n ? `${n.x} ${probe<0?"-":"+"} ${Math.abs(probe)};` : expression(trees[v],inputs)+";";
+    const value=scene<2 ? (scene===1&&phase>=1.5?7:3) : orbit ? orbit.values[2] : n ? n.value : evaluate(v,inputs).value;
     open("Run the expression",`<p>Kaleidoscope source for this figure.${scene===2||scene===1&&phase>=1.5?" Here x is 4.":""}</p>
       <pre id="snippet">${program}</pre>
+      ${orbit?`<p>${orbit.values.join(" → ")}. Both doublings are exact at four bits and in Float64.</p>`:""}
       ${n?`<p>Exact integer · ${n.exact}</p>`:""}
       <p>Chapter 3 interpreter · <strong>${value}</strong></p>
       ${precision!==53?`<p>The interpreter uses binary64. The figure simulates ${precision} significant bits and gives ${evaluate(v,inputs,precision).value}.</p>`:""}
@@ -497,7 +576,11 @@
     const line=top+(innerHeight-top)*(mobile?.27:.40);
     let index=0;
     for(let i=1;i<sections.length;i++) if(sections[i].getBoundingClientRect().top<=line) index=i;
-    if (index!==scene) render(index);
+    const numberLine=index===4 && $("float64").getBoundingClientRect().top<=line;
+    if (index!==scene || numberLine!==ruler) {
+      ruler=numberLine;
+      render(index);
+    }
     $("progress").style.width=Math.max(0,Math.min(100,scrollY/(document.documentElement.scrollHeight-innerHeight)*100))+"%";
   }
   let pending=false;

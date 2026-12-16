@@ -36,7 +36,7 @@ const Figure = (() => {
     $("lens").removeAttribute("opacity");
     art.setAttribute("aria-label",label);
     for (const id of ["construction","map","handles","lens","flights"]) $(id).replaceChildren();
-    if (view==="map" || view==="detail" || view==="spacing") {
+    if (view==="map" || view==="detail" || view==="spacing" || view==="grid") {
       current={}; links=[];
       $("branches").replaceChildren();
       $("vertices").replaceChildren();
@@ -299,6 +299,78 @@ const Figure = (() => {
     return value===x ? "x" : "x + "+(value-x);
   }
 
+  // Centre each row on the page. One numerical unit is always 16 pixels
+  // in the viewBox. The hollow end is the start of the next interval.
+  function showGrid(k) {
+    const rows=Sums.miniature, {values}=Sums.doubling(k);
+    prepare("grid",`Four significant bits. Eight points in each row. Gaps of 1, 2, then 4. Following ${values.join(", ")}.`);
+    cancelAnimationFrame(frame);
+    const x=(i,gap)=>300+(i-4)*16*gap, y=r=>64+134*r;
+    function strip(gap,active) {
+      const radius=8*gap;
+      let arcs="", points="";
+      for (let i=0;i<=8;i++) {
+        const u=x(i,gap);
+        if (i<8) {
+          arcs+=path(`M${u} 0a${radius} ${radius} 0 0 1 ${radius*2} 0`,blue,1.6,
+            `style="fill:#244cc216"`);
+        }
+        const color=i===k?orange:blue;
+        points+=i===8 ? circle(u,0,6,paper,blue,2) :
+          circle(u,0,i===k?8:5.5,color,paper,1.5);
+      }
+      const base=path(`M${x(0,gap)} 0H${x(8,gap)}`,blue,1.8);
+      const ring=active?circle(x(k,gap),0,12,"none",orange,1.8):"";
+      return arcs+base+points+ring;
+    }
+    let fan="", labels="", still="", buttons="";
+    for (let i=0;i<=8;i++) {
+      const line=rows.map(({gap},r)=>`${r?"L":"M"}${x(i,gap)} ${y(r)}`).join("");
+      if (i===k) fan+=path(line,orange,2.5);
+      else fan+=path(line,blue,1.3,'opacity=".25"');
+    }
+    for (const [r,row] of rows.entries()) {
+      const {gap,start}=row;
+      still+=group(0,y(r),strip(gap,false),`data-row="${r}"`);
+      if (r<2) {
+        labels+=(k===0?"":text(x(0,gap)-28,y(r),start,"accent",28))+
+          text(x(8,gap)+28,y(r),2*start,"accent",28)+
+          text(x(k,gap),y(r)-36-6*gap,values[r],r?"rust halo middle":"rust halo",29);
+        const a=x(0,gap)-44, b=x(0,2*gap)-44;
+        const angle=Math.atan2(y(1)-y(0),b-a)*180/Math.PI;
+        labels+=group((a+b)/2,y(r)+67,
+          `<g transform="rotate(${angle})">${path("M-44 0H44m-9 -6 9 6-9 6",blue,1.6)}</g>`+
+          text(-30,-14,"×2","accent",25));
+      } else {
+        for (let i=0;i<=8;i++) {
+          const u=x(i,gap);
+          labels+=text(u,y(r)+39,row.at(i),i===k?"rust":"accent",28);
+          if (i<8) buttons+=group(u,y(r),
+            '<rect x="-30" y="-30" width="60" height="94" rx="12" class="focus"/>',
+            button("point-"+i,`Follow ${Sums.doubling(i).values.join(", ")}`)+` aria-pressed="${i===k}"`);
+        }
+      }
+    }
+    $("construction").innerHTML=fan;
+    $("branches").innerHTML=still;
+    $("lens").innerHTML=labels;
+    $("handles").removeAttribute("opacity");
+    $("handles").innerHTML=buttons;
+    const middle=$("lens").querySelector(".middle");
+    // Only the three landing positions describe machine numbers. Between
+    // them we interpolate the drawing along the same lines as the fan.
+    return t=>{
+      const r=Math.min(1,Math.floor(t));
+      const gap=mix(rows[r].gap,rows[r+1].gap,t-r);
+      $("flights").innerHTML=group(0,y(t),strip(gap,true));
+      // Let the moving row pass through the middle label.
+      middle.setAttribute("opacity",clamp((Math.abs(t-.66)-.21)*10));
+      for (const g of $("branches").children) {
+        g.setAttribute("opacity",.48*clamp(Math.abs(t-Number(g.dataset.row))*6));
+      }
+    };
+  }
+
   // Interpolate distances, never the (potentially unrepresentable) probe.
   // A unit on the integer ruler always occupies 65 drawing units.
   const offsetLabel = d => d===0 ? "x" : "x "+(d<0?"−":"+")+" "+Math.abs(d);
@@ -451,5 +523,5 @@ const Figure = (() => {
       });
     });
   }
-  return {showCalls,showSum,showRotation,previewRotation,showMap,showSpacing,nearestProbe,offsetLabel,showRounding,showLedger,small,signed,reduced};
+  return {showCalls,showSum,showRotation,previewRotation,showMap,showGrid,showSpacing,nearestProbe,offsetLabel,showRounding,showLedger,small,signed,reduced};
 })();

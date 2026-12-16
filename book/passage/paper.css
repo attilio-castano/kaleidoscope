@@ -31,9 +31,10 @@ nav [aria-current]::before { content:""; border-radius:50%; background:currentCo
 #progress { position:absolute; left:0; bottom:-1px; height:2px; background:var(--blue); width:0 }
 main { width:min(89%,1296px); margin:auto; display:grid; grid-template-columns:39% 55%; column-gap:6% }
 article { grid-area:1 / 1; min-width:0 }
-section { scroll-margin-top:var(--head); min-height:calc(100svh - var(--head)); padding:72px 0; display:flex; flex-direction:column; justify-content:center; align-items:start }
+section, .beat { scroll-margin-top:var(--head); min-height:calc(100svh - var(--head)); padding:72px 0; display:flex; flex-direction:column; justify-content:center; align-items:start }
+#spacing { display:block; padding:0 }
 section:first-child { padding:40px 0 }
-section + section { border-top:1px solid var(--rule) }
+section + section, .beat + .beat { border-top:1px solid var(--rule) }
 section:last-child { padding-bottom:100px }
 .kicker, .figure-head, .precision, .ends, .overline { text-transform:uppercase; font:500 12px/1.4 var(--mono); letter-spacing:.09em; color:var(--quiet) }
 .kicker { gap:13px; color:var(--blue); margin-bottom:24px }
@@ -137,6 +138,8 @@ input[type=range] { --frac:0% }
 #art .label { fill:var(--quiet); font:16px var(--sans) }
 #art .accent { fill:var(--blue) }
 #art .rust { fill:var(--hot) }
+#art .halo { stroke:var(--paper); stroke-width:7; paint-order:stroke }
+#flights { pointer-events:none }
 #art .light { fill:white }
 #art [role=button] { cursor:pointer; outline:0 }
 #art [role=button]:focus-visible .focus, #art [role=button]:hover .focus { stroke:var(--blue); stroke-width:2; opacity:1 }
@@ -171,7 +174,7 @@ dialog::backdrop { background:#15203960; backdrop-filter:blur(3px) }
 }
 @media (max-width:900px) {
  :root { --head:56px; --stage:clamp(339px,48svh,470px) }
- section, .body button, section button, section input, section a { scroll-margin-top:calc(var(--head) + var(--stage)) }
+ section, .beat, .body button, section button, section input, section a { scroll-margin-top:calc(var(--head) + var(--stage)) }
  nav { display:none }
  .brand { font-size:22px; gap:7px }
  .brand img { width:30px; height:30px }
@@ -184,7 +187,7 @@ dialog::backdrop { background:#15203960; backdrop-filter:blur(3px) }
  h2 { font-size:clamp(43px,8vw,56px); margin-bottom:18px }
  .kicker { font-size:10px; margin-bottom:16px }
  .intro p { font-size:22px; margin-bottom:8px }
- section, .body { padding:32px 0 42px; min-height:calc(100svh - var(--stage) - var(--head)) }
+ section, .beat, .body { padding:32px 0 42px; min-height:calc(100svh - var(--stage) - var(--head)) }
  p { font-size:20px }
  #code { padding-left:12px; font-size:clamp(12px,3.6vw,16px) }
  #code span.active::before { left:-13px }
