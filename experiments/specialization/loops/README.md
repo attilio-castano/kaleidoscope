@@ -71,37 +71,10 @@ uv run --locked --offline mojo build -j 2 -O3 --fp-mode contract=off --emit llvm
 uv run --locked --offline mojo build -j 2 -O0 --fp-mode contract=off --emit llvm "$src" -o "$out/debug.ll"
 ```
 
-The client checks both rules against handwritten loops. Here is an
-additional check by table lookup. Include both endpoints and the neighbors
-of every representable transition for all three sequences.
-
-```sh
-python3 - <<'PY'
-from bisect import bisect_left
-from subprocess import check_output
-
-limit = 2**32 - 1
-
-def terms(k):
-    a, b = 0, 1
-    yield b
-    while b < limit:
-        a, b = b, a + k * b
-        yield b
-
-tables = list(terms(1)), list(terms(2)), [2**i for i in range(33)]
-points = {0, limit}
-for table in tables:
-    for n in table:
-        points.update(t for t in (n-1, n, n+1) if 0 <= t <= limit)
-args = ["build/specialization/loops/recurrence", *map(str, sorted(points))]
-rows = check_output(args, text=True, timeout=10).splitlines()[1:]
-actual = [list(map(int, row.split())) for row in rows]
-expected = [[t] + [s[bisect_left(s, t)] for s in tables] for t in sorted(points)]
-assert actual == expected
-print(len(actual), sum(f != w for t, f, p, w in actual))
-PY
-```
+The client checks both rules against handwritten loops. The
+[replay script](../replay.py) also checks table lookups at both endpoints
+and at the neighbors of every representable transition for all three
+sequences. It compares assembly and LLVM function bodies on Apple silicon.
 
 All 283 sampled thresholds agreed with the tables. Of those, 277
 distinguished the broken update from Fibonacci.
