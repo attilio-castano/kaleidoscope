@@ -9,7 +9,7 @@ experiments.
 
 | Question | Status |
 | --- | --- |
-| [How much of an interpreter can Mojo eliminate?](specialization/README.md) | In progress |
+| [How much of an interpreter can Mojo eliminate?](specialization/README.md) | Completed |
 
 ## Start with a question
 

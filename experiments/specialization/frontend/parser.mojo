@@ -4,8 +4,7 @@ from .syntax import ADD, ARG, CALL, DIV, IF, LT, MUL, NUMBER, SUB, Node, Program
 
 
 def parse(source: StringSpan) -> Program:
-    """Return the resolved program or its first diagnostic, never a partial tree.
-    """
+    """Return a resolved program or its first diagnostic."""
     var parser = _Parser(source)
     var result = Program()
     try:
