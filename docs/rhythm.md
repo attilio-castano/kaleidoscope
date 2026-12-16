@@ -70,10 +70,28 @@ can we find it in the project? What remains open?
 Return to the reader's program. What can they understand now that they
 couldn't understand before?
 
-Imagine that we settle on an array of nodes for our syntax tree. In
-Chapter 2, a reader might discover that a child can refer to another node
-by its position in the array. In Chapter 16, the same reader might discover
-that the compiler can know that position before the program runs.
+Our [first investigation](../experiments/specialization/README.md) began
+with a question from Chapter 16. Could Mojo specialize an interpreter
+until the machinery of interpretation disappeared?
+
+We discovered that the same parser could build a program during compilation
+and at runtime. Giving each expression a number helped us tell the compiler
+where the interpreter was in the program. We also found a case where fusing
+two arithmetic operations changed which arm of a conditional ran.
+
+Each discovery belongs to a different moment in the reader's journey.
+
+In Chapter 1, we can follow the name `fib` from a line of source text into
+a token. How long can the token borrow those characters?
+
+In Chapter 2, we can give each expression a number. In `fib(x-1)`, how do
+we refer to the argument expression? How do we refer to `fib` itself?
+
+In Chapter 3, we can trace `fib(3)`. Which expressions do we evaluate?
+Which do we skip? What makes a condition true?
+
+In Chapter 16, we can return to those same expression numbers. Which
+of them could the compiler have known before we supplied the 3?
 
 Each explanation should stand on what the reader already knows. A link
 to the investigation lets a curious reader take the longer route.

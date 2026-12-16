@@ -6,6 +6,18 @@ that Mojo can find the package from outside `src/`. The language
 implementation described in the [chapter outline](../README.md) is still
 ahead of us.
 
+## Which tools do I need?
+
+| What you want to do | Tools |
+| --- | --- |
+| Use the library and follow Chapters 1–3 | uv, the locked Mojo compiler and a system linker |
+| Build the explicit compiler from Chapter 4 onward | We'll introduce MLIR and LLVM command-line tools as we reach the stages that use them. |
+| Reproduce an investigation | Follow its own instructions for additional tools such as a disassembler or Lean. |
+
+The first three chapters need no LLVM bindings. The linker helps Mojo
+build an executable. Calling LLVM from inside a running program is a
+separate design choice.
+
 ## Set up the toolchain
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and
@@ -64,6 +76,42 @@ belongs to the test runner. The import itself needs no runtime work.
 
 Git ignores `build/` and `.venv/`. The commands above recreate both from
 the tracked files.
+
+## Inspect one optimized function
+
+What instructions does Mojo generate for `x * x`? The
+[inspector](../experiments/specialization/inspect.mojo) from our first
+experiment asks Mojo for the code of a single function. You can run it
+with the core toolchain.
+
+```sh
+lab=experiments/specialization
+mkdir -p build
+uv run --locked mojo build -O3 --fp-mode contract=off -I "$lab" \
+    "$lab/inspect.mojo" -o build/inspect_square
+./build/inspect_square 4
+./build/inspect_square llvm
+./build/inspect_square asm
+```
+
+The first call should print `frozen: 16.0 specialized: 16.0`. Both
+versions know the definition of `square` during compilation. Only the
+specialized version gives Mojo the position of each node as a parameter.
+
+The next two calls print the code Mojo generated for the specialized
+function. Look for `fmul double` in the optimized LLVM IR. On Apple
+silicon we saw `fmul` followed by `ret` in the assembly.
+
+To see how this works, find `compile_info` in the inspector. Its
+`emission_kind="llvm-opt"` argument requests optimized LLVM IR during the
+build. The executable prints the result when you ask for it. The earlier
+`mojo build --emit llvm` command gives us unoptimized IR for the whole
+client.
+
+We use `--fp-mode contract=off` in comparisons that require separate
+rounding of multiplication and addition. A single multiplication gives
+the same answer either way. [Try a conditional](../experiments/specialization/README.md#can-removing-interpretation-change-which-branch-runs)
+to see why the setting matters.
 
 ## Try a newer compiler
 

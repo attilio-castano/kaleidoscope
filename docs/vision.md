@@ -118,6 +118,26 @@ the transformations we make along the way.
 
 Some of what we learn may change how we teach the very first chapters.
 
+### When do we know enough?
+
+Consider the expression `x * x`. Long before we know the value of `x`,
+we know that we have a multiplication and that both operands refer to
+the same variable.
+
+Can the compiler see what we already know?
+
+In our [first investigation](../experiments/specialization/README.md),
+we gave the Mojo compiler a complete syntax tree. The interpreter still
+looked up nodes as it ran. Then we made the interpreter's position in the
+tree a compile-time parameter. For `x * x`, the generated code came down
+to a multiplication and a return.
+
+The tree was the same. What changed was when the compiler could tell
+which node the interpreter was visiting.
+
+We want to understand how the way we represent a program affects what
+the compiler can discover about it.
+
 ## 4. Many descriptions of a computation
 
 Consider a matrix $A$.
@@ -156,45 +176,39 @@ to recover.
 
 ## 5. Two ways to build a compiler
 
-Early in our journey, we will write an interpreter.
+Early in our journey, we will write an interpreter $I$. Given a program
+$p$ and an input $x$, it computes an answer $I(p,x)$ whenever the
+computation returns a value.
 
-An interpreter takes a program $p$ and an input $x$. For a computation
-that returns a value, we write the result as
+Later, we will write a compiler $C$. Give it the program $p$ alone and
+it produces another program, $C(p)$. We can run that program on $x$
+to obtain an answer $C(p)(x)$.
 
-$$
-I(p,x).
-$$
-
-Later, we will write a compiler $C$ that translates our program into
-another program capable of computing that result. We want
-
-$$
-C(p)(x) = I(p,x).
-$$
-
-There is a beautiful relationship between these two constructions.
+Now consider the interpreter itself as a program.
 
 Suppose we know the program $p$ in advance. Can we perform the parts of
 the interpreter's work that depend only on $p$, leaving the work that
 depends on $x$ for later?
 
-If we can, we have another way to compile a program.
+If we can, we obtain a program $I_p$ that takes just the input $x$.
 
 $$
-\operatorname{specialize}(I,p)(x) = I(p,x).
+I_p = \operatorname{specialize}(I,p).
 $$
 
-This is the idea behind the first Futamura projection.
+This is the idea behind the first Futamura projection. Specializing
+an interpreter gives us a second way to compile a program.
 
-Mojo's approach to compile-time programming makes it a particularly
-interesting language in which to investigate this idea.
+Three ways of running a program lead us to a single mathematical question.
+Under what assumptions do we have
 
-Can we write an ordinary interpreter in Mojo and specialize it until the
-machinery of interpretation disappears? What properties must our interpreter
-have? How does the resulting code compare with the code produced by an
-explicitly constructed compiler?
+$$
+I(p,x) = C(p)(x) = I_p(x)\,?
+$$
 
-We intend to find out.
+Even when all three answers agree, how differently might the computations
+arrive at them? Can we predict which parts of the interpreter will
+disappear and which will survive in the generated code?
 
 ## 6. The meaning of a program
 

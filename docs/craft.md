@@ -131,6 +131,18 @@ involved in that computation.
 Keep the knowledge of how to invoke it from a terminal at the boundary
 of the application.
 
+### Keep compiler interfaces small
+
+Begin with the simplest interface that lets us inspect the computation
+we are studying. When we first generate MLIR, write it as text. A reader
+can change one operation, run the same tools again and see what happens
+to the generated instructions.
+
+Introduce a native interface when we can explain what it lets us do.
+For example, we may want to compile a new function and call it from a
+running interpreter. Keep the details of that interface separate from
+the definitions of our language.
+
 ## 4. Make everything interesting inspectable
 
 A student writes a function.
@@ -199,6 +211,20 @@ machinery and express an idea more directly, investigate it.
 Our understanding of idiomatic Mojo will evolve. We should be willing to
 rewrite earlier constructions when we discover something substantially
 better.
+
+### Write functions that can run at different stages
+
+A parser needs characters. Does it need to know whether they came from a
+file opened a moment ago or a string literal available during compilation?
+
+Keep reading a file separate from parsing its contents. Make clear who
+owns the text, how long a token can borrow it and what the resulting
+program needs to keep.
+
+When both stages are useful, try the same ordinary Mojo function at
+compile time and at runtime. [Test both](../experiments/specialization/frontend/README.md)
+with a valid program and with a mistake. Do we find the same expression?
+Do we point to the same offending character?
 
 ### Stay close to the frontier
 
@@ -389,6 +415,21 @@ When we implement an optimization, ask these questions.
 - How might we establish the claim more generally?
 
 Let these questions become a familiar part of compiler construction.
+
+### Give arithmetic a precise meaning
+
+Consider the expression `x * x + 2 * x + 1`. How many times do we round?
+May the compiler combine a multiplication and an addition and round
+their result just once?
+
+Now use the expression as the condition of an `if`. In our
+[rounding experiment](../experiments/specialization/straight/README.md#how-many-inputs-change-the-branch),
+one version computed zero where another computed a small positive number.
+The two versions chose different arms.
+
+Begin with the interpreter. Say which values an operation accepts, when
+it rounds and what a program can observe about the result. When we give
+the compiler more freedom, keep an example that shows what can change.
 
 ## 12. Separate correctness from performance
 
