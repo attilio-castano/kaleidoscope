@@ -91,7 +91,8 @@ def check[source: StaticString]() raises:
     for i in range(3, len(args)):
         var x = Float64(from_bits=Int64(Int(args[i])))
         print(interpret(p, x).to_bits[.uint64](), frozen[source](x).to_bits[.uint64](),
-              specialize[source](x).to_bits[.uint64]())
+              specialize[source](x).to_bits[.uint64](),
+              specialize[source, True](x).to_bits[.uint64]())
 
 def main() raises:
     var index = Int(argv()[1])
@@ -113,7 +114,7 @@ def check(programs, opt):
             text=True, timeout=15).splitlines()
         for x, row in zip(inputs, results, strict=True):
             expected = reference(float(x))
-            for mode, field in zip(("runtime", "frozen", "static"), row.split(), strict=True):
+            for mode, field in zip(("runtime", "frozen", "static", "outlined"), row.split(), strict=True):
                 actual = int(field)
                 if actual >= 2**63:
                     actual -= 2**64
@@ -130,7 +131,7 @@ def contraction():
                      f'    else:\n        check["{BRANCH}"]()\n')
     build(source, target, contract="fast")
     for i, (program, expected) in enumerate([
-        (POLY, [0.0, 0.0, 2.0**-53]), (BRANCH, [9.0, 9.0, 7.0])
+        (POLY, [0.0, 0.0, 2.0**-53, 2.0**-53]), (BRANCH, [9.0, 9.0, 7.0, 7.0])
     ]):
         words = subprocess.check_output(
             [target, str(i), program, str(bits(WITNESS))], text=True, timeout=10

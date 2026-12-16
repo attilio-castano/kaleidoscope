@@ -96,7 +96,7 @@ def interpret(p: Program, x: Float64) -> Float64:
 
 
 @fieldwise_init
-struct _Static[p: Program, i: Int](Cursor):
+struct _Static[p: Program, i: Int, outline: Bool](Cursor):
     def node(self) -> Node:
         return comptime (Self.p.nodes[Self.i])
 
@@ -105,18 +105,32 @@ struct _Static[p: Program, i: Int](Cursor):
         comptime dst = _target[edge](n, Span(Self.p.roots))
         comptime if dst < 0:
             abort()
+        elif Self.outline and edge == 0 and n.kind == CALL:
+            return _body[Self.p, dst](x)
         else:
-            return _eval(_Static[Self.p, dst](), x)
+            return _eval(_Static[Self.p, dst, Self.outline](), x)
 
 
-def specialize[source: StaticString](x: Float64) -> Float64:
+# Optional sharing policy. Route all calls to a particular definition
+# through one non-inlined entry, including the first invocation.
+@inline(.never)
+def _body[p: Program, root: Int](x: Float64) -> Float64:
+    return _eval(_Static[p, root, True](), x)
+
+
+def specialize[
+    source: StaticString, outline: Bool = False
+](x: Float64) -> Float64:
     """Bind the source program and leave its input for runtime."""
     comptime p = parse(source)
     comptime if p.error != "":
         comptime assert False, String(p.error, " at byte ", p.offset)
     else:
         comptime root = p.roots[0]
-        return _eval(_Static[p, root](), x)
+        comptime if outline:
+            return _body[p, root](x)
+        else:
+            return _eval(_Static[p, root, False](), x)
 
 
 # Control. Compute and store the entire program at compile time, but
