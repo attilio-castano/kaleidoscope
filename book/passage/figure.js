@@ -33,9 +33,10 @@ const Figure = (() => {
   }
   function prepare(view,label) {
     lastView=view;
+    $("lens").removeAttribute("opacity");
     art.setAttribute("aria-label",label);
     for (const id of ["construction","map","handles","lens","flights"]) $(id).replaceChildren();
-    if (view==="map" || view==="detail") {
+    if (view==="map" || view==="detail" || view==="spacing") {
       current={}; links=[];
       $("branches").replaceChildren();
       $("vertices").replaceChildren();
@@ -298,7 +299,87 @@ const Figure = (() => {
     return value===x ? "x" : "x + "+(value-x);
   }
 
+  // Interpolate distances, never the (potentially unrepresentable) probe.
+  // A unit on the integer ruler always occupies 65 drawing units.
+  const offsetLabel = d => d===0 ? "x" : "x "+(d<0?"−":"+")+" "+Math.abs(d);
+  const unitLabel = gap => ({0.125:"⅛",0.25:"¼",0.5:"½"})[gap] || String(gap);
+  const spacingY = 234, rulerUnit=65;
+  const nearestProbe = x=>Math.max(-4,Math.min(4,Math.round((x-300)/rulerUnit)));
+  function scallops(origin,y,unit,right) {
+    let arcs="", points="";
+    for (const sign of [-1,1]) {
+      const stride = unit*(sign<0 ? right/2 : right);
+      const width=sign<0 ? origin-25 : 575-origin;
+      const count = Math.ceil(width/stride);
+      const r=stride/2;
+      for (let i=1;i<=count;i++) {
+        const px=origin+sign*i*stride;
+        const left=sign<0?px:px-stride;
+        const d=`M${left} ${y}a${r} ${r} 0 0 1 ${stride} 0`;
+        const visible=clamp((width-(i-1)*stride)/stride);
+        arcs+=path(d,blue,1.6,`style="fill:#244cc210" opacity="${visible}"`);
+        points+=circle(px,y,Math.min(6,stride*.29),blue);
+      }
+    }
+    return `<g clip-path="url(#span)">${arcs}${path(`M25 ${y}H575`,blue,1.7)}${points}${circle(origin,y,8,blue,paper,2)}</g>`;
+  }
+
+  // Dimension one interval on either side of the power of two.
+  function measure(sign,gap) {
+    const length=gap*rulerUnit;
+    const index=Math.floor(130/length);
+    const a=300+sign*index*length, b=a+sign*length;
+    const h=Math.max(94,spacingY-length/2-32);
+    return path(`M${a} ${spacingY-10}V${h}H${b}V${spacingY-10}`,blue,1,'opacity=".45"')+
+      path(`M${a} ${h-5}v10m0 -5H${b}m0 -5v10`,blue,1.8)+
+      text((a+b)/2,h-22,unitLabel(gap)+(gap>1?" units":" unit"),"accent",26);
+  }
+
+  let pitch=2, selected=1;
+  function showSpacing(n,ms) {
+    const {x,e,left,right,exact,offset}=n;
+    const label=offsetLabel(offset);
+    const before=lastView==="spacing"?pitch:right;
+    selected=offset;
+    const focus=document.activeElement?.dataset.key;
+    prepare("spacing",`Float64 at 2 to the power ${e}. Left gap ${left}, right gap ${right}. Testing ${label}.`);
+    const project=d=>300+d*rulerUnit;
+    const px=project(offset);
+    const y=spacingY;
+    let guides="",buttons="";
+    for(let d=-4;d<=4;d++) {
+      const u=project(d);
+      const match=d===offset;
+      guides+=path(`M${u} ${y+5}V303`,match?orange:"#7484a3",match?2.2:1,
+        match?'stroke-dasharray="5 4"':'stroke-dasharray="2 5"');
+      const mark=match ? '<path d="M0 -11L11 0 0 11 -11 0Z" fill="var(--hot)"/>' :
+        path("M0 -8V8",ink,1.6);
+      const tick=d===0?"x":(d<0?"−":"+")+Math.abs(d);
+      buttons+=group(u,303,mark+text(0,34,tick,match?"rust":"",25)+
+        '<rect class="focus" x="-30" y="-47" width="60" height="102" rx="12"/>',
+        button("probe-"+(d+4),"Test "+offsetLabel(d))+` aria-pressed="${match}"`);
+    }
+    $("construction").innerHTML=guides+path("M25 303H575",ink,1.5);
+    $("handles").removeAttribute("opacity");
+    $("handles").innerHTML=buttons;
+    if (focus?.startsWith("probe-")) $("handles").querySelector('[data-key="'+focus+'"]')?.focus({preventScroll:true});
+    $("lens").innerHTML=
+      text(300,29,`x = 2<tspan dy="-12" font-size="22">${e}</tspan><tspan dy="12"> = ${x.toLocaleString("en-US")}</tspan>`,"accent",34)+
+      `<g id="dimensions">${measure(-1,left)}${measure(1,right)}</g>`+
+      text(300,387,`${label} = ${exact.toLocaleString("en-US")}`,"rust",27);
+    animate(ms,f=>{
+      pitch=f===1 ? right : before*(right/before)**f;
+      $("branches").innerHTML=scallops(300,y,rulerUnit,pitch);
+      const opacity=before===right?1:clamp(4*f-3);
+      $("dimensions").setAttribute("opacity",opacity);
+      const onDot=exact===n.value;
+      $("flights").innerHTML=group(px,y,circle(0,0,12,onDot?"none":paper,orange,2.6),
+        `opacity="${opacity}"`);
+    });
+  }
+
   function showRounding(index, step, result, ms) {
+    const zoom=lastView==="spacing" && index===0 && step===0 && ms && !reduced();
     prepare("detail","A number line showing the exact local sum and where it rounds.");
     const x=result.exact-3n;
     const s=result.steps[step];
@@ -318,10 +399,10 @@ const Figure = (() => {
         text(0,52,operand(op.a)+" + "+operand(op.b),i===step?"accent":"",22),
         button("step-"+i,"Addition "+(i+1)));
     }
-    html += path("M28 274H572",ink,1.8);
+    if (!large) html += path("M28 274H572",ink,1.8);
     for(let i=0;i<4;i++){
       const v=base+BigInt(i*unit), px=project(v);
-      html+=path(`M${px} 265v18`,ink,1.5) + circle(px,274,4.5,ink) +
+      html+=(large?"":path(`M${px} 265v18`,ink,1.5) + circle(px,274,4.5,ink)) +
         text(px,307,print(v),v===s.value?"accent":"",22);
       if (large) html+=text(px,338,i%2?"odd":"even","label",16);
     }
@@ -329,7 +410,15 @@ const Figure = (() => {
       circle(loc,274,6,paper,orange,2)+text(loc,213,print(s.sum),"rust",23);
     html += text(300,385,s.tie?"Tie · round to even":"Exact addition",s.tie?"rust":"accent",23);
     $("lens").innerHTML=html;
-    animate(ms, f=>{
+    animate(zoom?1650:ms, f=>{
+      const z=zoom?clamp(f*2.5):1;
+      const stride=mix(rulerUnit,78,z), origin=mix(300,66,z);
+      if (large) $("branches").innerHTML=scallops(origin,mix(spacingY,274,z),stride,mix(pitch,2,z));
+      $("lens").setAttribute("opacity",clamp(2*z-1));
+      if (z<1) {
+        $("flights").innerHTML=circle(origin+stride*mix(selected,1,z),mix(spacingY,274,z),12,paper,orange,2.6);
+        return;
+      }
       const t=Math.max(0,(f-.43)/.57);
       const u=mix(loc,target,t);
       const y=274-44*Math.sin(t*Math.PI);
@@ -362,5 +451,5 @@ const Figure = (() => {
       });
     });
   }
-  return {showCalls,showSum,showRotation,previewRotation,showMap,showRounding,showLedger,small,signed,reduced};
+  return {showCalls,showSum,showRotation,previewRotation,showMap,showSpacing,nearestProbe,offsetLabel,showRounding,showLedger,small,signed,reduced};
 })();

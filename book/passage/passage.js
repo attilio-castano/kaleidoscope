@@ -2,7 +2,7 @@
   const $ = id => document.getElementById(id);
   const all = query => [...document.querySelectorAll(query)];
   const sections = all("section");
-  const titles = ["Call tree","From calls to sums","Rotation","The associahedron","Rounding","Two paths","Local errors"];
+  const titles = ["Call tree","From calls to sums","Rotation","The associahedron","Float64 spacing","Rounding","Two paths","Local errors"];
   const {evaluate,trees,names,sample,expression,events,start} = Sums;
   const action = {
     play:'<path d="M7 4 20 12 7 20Z" fill="currentColor"/>',
@@ -17,6 +17,7 @@
   let scene=-1, timer=0, morph=0, turn=start, map=start;
   let visited=new Set([turn]), trail=[start], kind="small", step=0, side=0;
   let event=0, phase=1, bits=4, ledger=2, route="", stops=[0];
+  let exponent=53, probe=1;
   const fraction = el => el.style.setProperty("--frac",100*(+el.value - +el.min)/(el.max-el.min)+"%");
   const press = (id,value) => all("#"+id+" button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.value===String(value)));
   let lastCaption="";
@@ -144,6 +145,44 @@
     trail=trail.concat(goal).slice(-6);
     showPentagon(goal);
   }
+  function showSpacing(e,ms=620) {
+    exponent=e;
+    const n=Sums.neighbourhood(e,probe);
+    const label=Figure.offsetLabel;
+    press("powers",e);
+    Figure.showSpacing(n,ms);
+    const a=label(n.lower), b=label(n.upper);
+    const line=n.exact===n.value ? `<b>${label(probe)}</b> fits exactly in Float64` :
+      n.tie ? `${label(probe)} is halfway between <b>${a}</b> and <b>${b}</b>` :
+      `${label(probe)} is closer to <b>${n.value<n.exact?a:b}</b> than to ${n.value<n.exact?b:a}`;
+    caption(line,"Tap or drag on the lower ruler.");
+  }
+  function spacingTools() {
+    const {powers}=Sums;
+    $("tools").innerHTML=`<div class="controls">${btn("play","play","Play")}
+      <div id="powers" role="group" aria-label="Choose a power of two">
+      ${powers.map(e=>`<button data-value="${e}" aria-label="2 to the power ${e}">2<sup>${e}</sup></button>`).join("")}
+      </div></div>`;
+    all("#powers button").forEach(b=>{
+      b.onclick=()=>{stop();showSpacing(+b.dataset.value)};
+      b.onkeydown=ev=>{
+        if (!["ArrowLeft","ArrowRight"].includes(ev.key)) return;
+        ev.preventDefault();
+        const next=ev.key==="ArrowLeft"?b.previousElementSibling:b.nextElementSibling;
+        if (next) { next.focus();next.click(); }
+      };
+    });
+    $("play").onclick=()=>{
+      if (timer) return stop();
+      showSpacing(powers[0],0);
+      let i=0;
+      timer=setInterval(()=>{
+        showSpacing(powers[++i]);
+        if (i===powers.length-1) stop();
+      },1700);
+      setPlaying();
+    };
+  }
   function showRounding(i,ms=0) {
     const result=resultsFor("lost")[side];
     step=i;
@@ -201,8 +240,8 @@
     scene=which;stop();
     $("figNo").textContent="0"+(which+1);
     $("figTitle").textContent=titles[scene];
-    all("nav a").forEach((el,i)=>{
-      if (i===Math.min(which,5)) el.setAttribute("aria-current","step");
+    all("nav a").forEach((el,i,links)=>{
+      if (i===Math.min(which,links.length-1)) el.setAttribute("aria-current","step");
       else el.removeAttribute("aria-current");
     });
     switch (scene) {
@@ -228,13 +267,16 @@
         trail=[map];
         pair("","",walk);showPentagon(map);break;
       case 4:
+        if (reset) {exponent=53;probe=1;}
+        spacingTools();showSpacing(exponent,0);break;
+      case 5:
         if (reset) side=0;
         player(2,"Addition",()=>step,showRounding,1650);
         showRounding(reset?0:step,1000);break;
-      case 5:
+      case 6:
         if (reset) {route="";stops=[0];bits=4;}
         pair("","",delta=>movePath((stops.at(-1)+delta+5)%5));showPaths();break;
-      case 6:
+      case 7:
         pair("A · All exact","C · Errors cancel",delta=>showLedger(delta<0?0:2,600));
         showLedger(reset?2:ledger,720);
     }
@@ -247,6 +289,7 @@
       const c=Sums.calls.find(call=>call.id===raw);
       stop(); showCalls(event===c.start?c.finish:c.start,470);
     } else if (what==="turn") showTurn(which);
+    else if (what==="probe") {stop();probe=which-4;showSpacing(exponent,0)}
     else if (what==="step") {stop();showRounding(which,920)}
     else if (what==="vertex") {
       if (scene===3) {trail=[which];showPentagon(which,0)}
@@ -260,6 +303,11 @@
   const art=$("art");
   art.addEventListener("keydown",e=>{
     const key=e.target.dataset.key;
+    if (key?.startsWith("probe-") && ["ArrowLeft","ArrowRight"].includes(e.key)) {
+      e.preventDefault();
+      const next=e.key==="ArrowLeft"?e.target.previousElementSibling:e.target.nextElementSibling;
+      if (next) activate(next.dataset.key,true);
+    }
     if (key && (e.key==="Enter"||e.key===" ")) { e.preventDefault();activate(key,true); }
   });
   art.addEventListener("click",e=>{
@@ -268,6 +316,13 @@
   });
   let drag;
   art.addEventListener("pointerdown",e=>{
+    const tick=e.target.closest('[data-key^="probe-"]');
+    if (tick) {
+      art.setPointerCapture(e.pointerId);
+      drag={ruler:true};
+      activate(tick.dataset.key,false);
+      return;
+    }
     const handle=e.target.closest(".handle");
     if(!handle) return;
     handle.setPointerCapture(e.pointerId);
@@ -275,6 +330,12 @@
   });
   art.addEventListener("pointermove",e=>{
     if (!drag) return;
+    if (drag.ruler) {
+      const x=new DOMPoint(e.clientX,e.clientY).matrixTransform(art.getScreenCTM().inverse()).x;
+      const d=Figure.nearestProbe(x);
+      if (d!==probe) activate("probe-"+(d+4),false);
+      return;
+    }
     const {x,y,target}=drag;
     const d=Math.hypot(e.clientX-x,e.clientY-y);
     if (d<5 && !drag.preview) return;
@@ -305,10 +366,10 @@
     kind=b.dataset.value;trail=[map];showPentagon(map,0);
   });
   all("#compare button").forEach(b=>b.onclick=()=>{
-    ensure(4);stop();side=+b.dataset.value;showRounding(0,900);
+    ensure(5);stop();side=+b.dataset.value;showRounding(0,900);
   });
-  all("#routes button").forEach(b=>b.onclick=()=>{ensure(5);takeRoute(b.dataset.path)});
-  function setBits(n) { ensure(5);bits=n;showPaths(); }
+  all("#routes button").forEach(b=>b.onclick=()=>{ensure(6);takeRoute(b.dataset.path)});
+  function setBits(n) { ensure(6);bits=n;showPaths(); }
   $("bits").oninput=e=>setBits(+e.target.value);
   $("tiny").onclick=()=>setBits(4);
   $("binary").onclick=()=>setBits(53);
@@ -364,8 +425,18 @@
     <p>Repeat that triple four times and insert −2 just after the first <i>M</i>. The exact sum is two. Among 208,012 trees, 18,478 give two. They form six separate regions under rotations that keep the answer exact.</p>
     <p>Why six? In this example each region remembers <em>which two</em> of the four ones survived. There are six ways to choose them.</p>
     ${reference("../../experiments/reassociation/README.md","Explore the proof and the experiment")}`);
+  $("why53").onclick=()=>{
+    ensure(4);
+    open("Why 53?",`
+      <p>Imagine a machine with room for just four significant binary digits. Count up to sixteen.</p>
+      <p class="formula">14 = 1110₂　 15 = 1111₂<br>16 = 1.000₂ × 2⁴<br>18 = 1.001₂ × 2⁴</p>
+      <p>Where’s 17? In binary it’s 10001. We need five digits to keep both ones. We can write 16 with a single significant digit because the power of two takes care of the zeros.</p>
+      <p><code>Float64</code> has room for 53 significant binary digits. In the range we’re exploring, the first is always 1. That leaves 52 places after the binary point.</p>
+      <p class="formula">1.000…000₂ × 2<sup>e</sup><br>1.000…001₂ × 2<sup>e</sup></p>
+      <p>Changing the last digit adds 2<sup>−52</sup> times 2<sup>e</sup>. So the gap is 1 when <i>e</i> is 52, and 2 when <i>e</i> is 53. Every time the exponent goes up by one, the gap doubles.</p>`);
+  };
   $("why").onclick=()=>{
-    ensure(5);
+    ensure(6);
     const m=sample("exact",bits)[2];
     const [a,b,c]=resultsFor("exact",bits);
     open("Moving the gap",`
@@ -387,16 +458,18 @@
     };
   };
   $("source").onclick=()=>{
-    const v=[start,start,turn,map,side,stops.at(-1),ledger][scene];
-    const precision=scene>=5?bits:53;
-    const k=scene>=5?"exact":scene===4?"lost":scene===3?kind:"small";
+    const v=[start,start,turn,map,null,side,stops.at(-1),ledger][scene];
+    const n=scene===4?Sums.neighbourhood(exponent,probe):null;
+    const precision=scene>=6?bits:53;
+    const k=scene>=6?"exact":scene===5?"lost":scene===3?kind:"small";
     const inputs=sample(k,precision);
     const program=scene<2 ?
       "def fib(x)\n    if x &lt; 3 then 1\n    else fib(x-1) + fib(x-2);\n\n"+(scene===1&&phase>=1.5?"4 + ":"")+"fib(4);" :
-      expression(trees[v],inputs)+";";
-    const value=scene<2 ? (scene===1&&phase>=1.5?7:3) : evaluate(v,inputs).value;
+      n ? `${n.x} ${probe<0?"-":"+"} ${Math.abs(probe)};` : expression(trees[v],inputs)+";";
+    const value=scene<2 ? (scene===1&&phase>=1.5?7:3) : n ? n.value : evaluate(v,inputs).value;
     open("Run the expression",`<p>Kaleidoscope source for this figure.${scene===2||scene===1&&phase>=1.5?" Here x is 4.":""}</p>
       <pre id="snippet">${program}</pre>
+      ${n?`<p>Exact integer · ${n.exact}</p>`:""}
       <p>Chapter 3 interpreter · <strong>${value}</strong></p>
       ${precision!==53?`<p>The interpreter uses binary64. The figure simulates ${precision} significant bits and gives ${evaluate(v,inputs,precision).value}.</p>`:""}
       <button id="copy" class="action">Copy program</button>

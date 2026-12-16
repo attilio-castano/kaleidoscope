@@ -17,7 +17,7 @@
     <a class="brand" href="#calls"><img src="mark.svg" width="38" height="38" alt="">Kaleidoscope</a>
     <nav aria-label="Passage">
       <a href="#calls">Calls</a><a href="#sum">Sum</a><a href="#rotate">Rotations</a>
-      <a href="#pentagon">Pentagon</a><a href="#rounding">Rounding</a><a href="#paths">Paths</a>
+      <a href="#pentagon">Pentagon</a><a href="#spacing">Spacing</a><a href="#rounding">Rounding</a><a href="#paths">Paths</a>
     </nav>
     <div class="utilities">
       <button id="source"><svg viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>Source</button>
@@ -36,6 +36,7 @@
       <i></i><i></i><i></i><i></i>
       <svg id="art" viewBox="0 0 600 410" aria-label="Fibonacci call tree" role="group">
         <defs>
+          <clipPath id="span"><rect x="25" width="550" height="410"/></clipPath>
           <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
             <path d="M0 0V5" stroke="currentColor" stroke-width="1.4"/>
           </pattern>
@@ -91,20 +92,31 @@
       <h2>Five ways<br>to <em>add.</em></h2>
       <p>There are five trees. Each has two moves. Follow them around and they close into a pentagon.</p>
       <p>The trees are its vertices, the rotations its edges. Fill in the pentagon and you have the <strong>associahedron</strong> for four inputs. Our Fibonacci tree is D.</p>
-      <p>Put <i>x</i> = 4. Every tree gives seven. Now try a number large enough to swallow a one.</p>
+      <p>Put <i>x</i> = 4. Every tree gives seven. Keep the number type, <code>Float64</code>, and change just the value of <i>x</i>. Try 2<sup>53</sup>.</p>
       <div class="choice" id="scale" aria-label="Choose x">
         <button data-value="small"><i>x</i> = 4</button>
         <button data-value="lost"><i>x</i> = 2<sup>53</sup></button>
         <button data-value="round"><i>x</i> = 2<sup>53</sup> + 2</button>
       </div>
       <p id="mapNote" class="hint"></p>
-      <a href="#rounding" class="next">Where did the ones go?</a>
+      <a href="#spacing" class="next">Why this particular number?</a>
+    </section>
+    <section id="spacing">
+      <div class="kicker">05 <span></span> The number line</div>
+      <h2>Where the gaps<br><em>double.</em></h2>
+      <p>How far is it from one floating-point number to the next? Try looking both ways.</p>
+      <p>The type is <code>Float64</code>. Let <i>x</i> be one particular number of that type.</p>
+      <p class="formula"><i>x</i> = 2<sup>53</sup> = 9,007,199,254,740,992</p>
+      <p>The lower ruler counts by ones. The blue dots above it mark the numbers <code>Float64</code> can store. At 2<sup>53</sup> the arches change size. One step to the left takes us one unit. One step to the right takes us two.</p>
+      <p>Try <strong>2<sup>52</sup></strong>, then <strong>2<sup>53</sup></strong>. Watch the orange mark at <i>x</i>&nbsp;+&nbsp;1. Where did its blue dot go?</p>
+      <button class="explain" id="why53">Why does this happen at 53?</button>
+      <a href="#rounding" class="next">Follow the missing one</a>
     </section>
     <section id="rounding">
-      <div class="kicker">05 <span></span> Binary64</div>
+      <div class="kicker">06 <span></span> Binary64</div>
       <h2>Halfway<br><em>between.</em></h2>
-      <p>Set <i>x</i> = 2<sup>53</sup> and start with tree A. Our interpreter keeps 53 significant binary digits. Starting here, consecutive numbers it can store are two units apart.</p>
-      <p>Adding one lands exactly halfway. We choose the neighbour whose last stored bit is zero. Here that’s <i>x</i> itself. Add one again. And again.</p>
+      <p>Back at <i>x</i> = 2<sup>53</sup>, look just to the right. In tree A the very first addition asks for the missing number, <i>x</i> + 1.</p>
+      <p>We have to return a <code>Float64</code>. Both neighbours are equally close. We choose the one whose last <em>stored</em> binary digit is zero, marked <em>even</em>. Here that’s <i>x</i> itself. Add one again. And again.</p>
       <p>Now try D, the tree we got from Fibonacci. Three ones arrive together. The tie breaks the other way.</p>
       <div class="choice" id="compare" aria-label="Compare groupings">
         <button data-value="0">A · One at a time</button>
@@ -114,7 +126,7 @@
       <a href="#paths" class="next">Take two paths</a>
     </section>
     <section id="paths">
-      <div class="kicker">06 <span></span> Reassociation</div>
+      <div class="kicker">07 <span></span> Reassociation</div>
       <h2>Two routes.<br><em>One answer?</em></h2>
       <p>Keep the trees. Give them four new leaves, <i>a</i> through <i>d</i>. Start with just four binary digits of precision so we can see every mistake.</p>
       <div class="formula" id="inputs"></div>
@@ -131,7 +143,7 @@
       <a href="#return" class="next">Look inside A and C</a>
     </section>
     <section id="return">
-      <div class="kicker">07 <span></span> The return</div>
+      <div class="kicker">08 <span></span> The return</div>
       <h2>Exactly right,<br><em>twice.</em></h2>
       <p>Every addition in A is exact. Every addition in C rounds away from the sum of its two operands. Yet those three errors cancel.</p>
       <div class="formula">+2 <span>−</span> 1 <span>−</span> 1 = 0</div>
