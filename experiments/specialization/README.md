@@ -1,6 +1,7 @@
 # How much of an interpreter can Mojo eliminate?
 
-**Status — Proposed.** No experiments have been run.
+**Status — In progress.** We are testing these hypotheses with the
+repository's locked Mojo 1.3.0rc1 toolchain.
 
 [All investigations](../README.md) · [Chapter outline](../../README.md)
 
@@ -57,7 +58,7 @@ Keep track of which decisions Mojo makes on its own and which decisions
 we encode in the evaluator. If we end up writing a separate code generator,
 we should be able to point to the step where that happened.
 
-## Proposed experiments
+## Experiments
 
 | Program or change | What to look for |
 | --- | --- |
@@ -105,5 +106,20 @@ The investigation could influence how Chapters 1–3 handle source ownership,
 syntax trees and evaluation. Chapters 15–17 could return to those choices
 and show which ones mattered for specialization.
 
-For now, the representation of the program and the amount of explicit
-staging it requires are open questions.
+## Comparison plan
+
+Begin with the lockfile at `cb877ec`. Use binary64 inputs from outside
+the compiled functions. Disable floating-point contraction in comparisons
+so that separate multiplication and addition have their own rounding steps.
+Include a case where contracting the operations changes the answer.
+
+Compare the generated code for the same inputs and operation order. As
+controls, withhold the program from the compiler, then expose the program
+but keep the ordinary evaluator. Distinguish specializing the traversal
+from simplifying the resulting arithmetic. Record any changes we need
+to make to the evaluator to obtain direct code.
+
+Measure the effect of changing source size with the runtime input held
+fixed. Use fresh compilation caches for build comparisons. Report sample
+variation and the machine used. Separate compiler resource use, executable
+code size and time to run the computation.
