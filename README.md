@@ -12,6 +12,8 @@ This project is an attempt to find out.
 
 [Our vision](docs/vision.md) · [The Craft of Kaleidoscope](docs/craft.md) · [The Rhythm of Kaleidoscope](docs/rhythm.md)
 
+**[Begin Chapter 1](book/01-lexer.md)** · [The language of Part I](book/language.md)
+
 ## Toolchain
 
 Kaleidoscope is a Mojo source library. We target **Mojo 1.3** and use [uv](https://docs.astral.sh/uv/getting-started/installation/) to install the compiler pinned in [uv.lock](uv.lock).
@@ -79,7 +81,7 @@ We'll learn how to represent programs and give them meaning.
 
 | Chapter | Topic | Guiding question |
 | --- | --- | --- |
-| 01 | The Kaleidoscope language and lexer | How do we discover words in a sequence of characters? |
+| 01 | [The Kaleidoscope language and lexer](book/01-lexer.md) | How do we discover words in a sequence of characters? |
 | 02 | Parsing and abstract syntax trees | How do we represent the structure of a program? |
 | 03 | Writing an interpreter | What does it mean to execute a program? |
 

@@ -2,9 +2,8 @@
 
 The [library](../src/kaleidoscope/__init__.mojo) is a Mojo source package.
 The [import test](../tests/test_import.mojo) is its first client. It checks
-that Mojo can find the package from outside `src/`. The language
-implementation described in the [chapter outline](../README.md) is still
-ahead of us.
+that Mojo can find the package from outside `src/`. Start with the
+[first chapter](../book/01-lexer.md) to read the language implementation.
 
 ## Which tools do I need?
 
@@ -48,12 +47,18 @@ uv run --locked mojo run -I src tests/test_import.mojo
 Expect one passing test. Mojo resolves the import during compilation.
 If it can't find `kaleidoscope`, check the working directory and the
 `-I src` argument. The executable uses `std.testing.TestSuite` to discover
-and run the tests in the file.
+and run the tests in the file. Run the first chapter's checks and inspect
+the tokens for an expression with
+
+```sh
+uv run --locked mojo run -I src tests/test_lexer.mojo
+uv run --locked mojo run -I src examples/tokens.mojo 'fib(x-1)'
+```
 
 To format the library and tests in place, run
 
 ```sh
-uv run --locked mojo format src tests
+uv run --locked mojo format src tests examples
 ```
 
 ## Inspect a native build
