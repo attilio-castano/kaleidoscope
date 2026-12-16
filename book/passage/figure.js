@@ -1,0 +1,301 @@
+// All the illustrations share one viewBox. A node keeps its infix gap or
+// leaf number even as it changes from a call into an arithmetic expression.
+const Figure = (() => {
+  const $ = id => document.getElementById(id);
+  const art = $("art"), ink = "var(--ink)", paper = "var(--paper)";
+  const blue = "var(--blue)", orange = "var(--hot)";
+  const reduced = () => document.documentElement.classList.contains("still");
+  const text = (x,y,s,cls="",size=0) =>
+    `<text x="${x}" y="${y}" class="${cls}" style="${size?"font-size:"+size+"px":""}">${s}</text>`;
+  const circle = (x,y,r,fill,stroke="none",w=1,cls="") =>
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${w}" class="${cls}"/>`;
+  const path = (d,stroke,width=1,extra="") =>
+    `<path d="${d}" stroke="${stroke}" stroke-width="${width}" fill="none" ${extra}/>`;
+  const group = (x,y,inner,attrs="") =>
+    `<g transform="translate(${x} ${y})" ${attrs}>${inner}</g>`;
+  const button = (key,label) =>
+    `role="button" tabindex="0" data-key="${key}" aria-label="${label}"`;
+  const mix = (a,b,f) => a+(b-a)*f;
+  const lerp = (a,b,f) => a.map((v,i) => mix(v,b[i],f));
+  let frame, links=[], current={}, lastView="";
+  function animate(ms, draw) {
+    cancelAnimationFrame(frame);
+    if (!ms || reduced()) return draw(1);
+    const started=performance.now();
+    function tick(now) {
+      const t=Math.min(1,Math.max(0,(now-started)/ms));
+      draw(t*t*(3-2*t));
+      if (t<1) frame=requestAnimationFrame(tick);
+    }
+    draw(0);
+    frame=requestAnimationFrame(tick);
+  }
+  function prepare(view,label) {
+    lastView=view;
+    art.setAttribute("aria-label",label);
+    for (const id of ["construction","map","handles","lens","flights"]) $(id).replaceChildren();
+    if (view==="map" || view==="detail") {
+      current={}; links=[];
+      $("branches").replaceChildren();
+      $("vertices").replaceChildren();
+    }
+  }
+
+  // Positions are [x, y, radius]. Hold leaf positions fixed during rotations.
+  const calls = {p2:[300,78,52], p1:[184,207,47], l3:[439,207,46],
+    l1:[93,344,46], l2:[278,344,46]};
+  const sum = {p2:[300,69,38], p1:[187,190,38], l3:[465,340,37],
+    l1:[135,340,37], l2:[300,340,37]};
+  const fibEdges=Sums.calls.flatMap(c=>c.left?[[c.id,c.left.id],[c.id,c.right.id]]:[]);
+  const labels = {l0:"x",l1:"1",l2:"1",l3:"1",p0:"+",p1:"+",p2:"+"};
+  function layout(t,x=65,width=470,top=48,height=308) {
+    const points={},edges=[];
+    function place(n,depth) {
+      const mid=x+width*(n.first+n.last)/6;
+      points[n.id]=n.left ? [mid,top+depth*height/3,31] : [mid,top+height,32];
+      if (n.left) for(const child of [n.left,n.right]) {
+        edges.push([n.id,child.id]);
+        place(child,depth+1);
+      }
+    }
+    place(t,0);
+    return {points,edges};
+  }
+  function node(id,r,opts) {
+    const leaf=id[0]==="l", active=id===opts.selected;
+    const color=id==="l0"?ink:leaf?orange:blue;
+    const fill=active?color:id==="l0"?"#eeeef1":leaf?"#fff0df":"#ebefff";
+    const front=active?"light":id==="l0"?"math":leaf?"rust":"accent";
+    const call=Sums.calls.find(c=>c.id===id);
+    const f=opts.morph??1;
+    let out=group(4,5,circle(0,0,r,"url(#hatch)",color,1),`style="color:${color}"`)+
+      circle(0,0,r,fill,color,2);
+    if (active) out+=circle(0,0,r+7,"none",color,1);
+    if (call && f<1) out+=group(0,-15*f,text(0,0,`fib(${call.n})`,front+" math",r*.57),`opacity="${1-f}"`);
+    if (f>0) out+=group(0,15*(1-f),text(0,0,labels[id],front,leaf?r*.96:r*1.17),`opacity="${f}"`);
+    if (opts.done?.has(id)) out+=group(r*.79,-r*.69,circle(0,0,17,ink,paper,2)+text(0,0,call.value,"light",23));
+    if (opts.describe) out+=circle(0,0,r+10,"none","none",1,"focus");
+    return out;
+  }
+  function drawTree(points,edges,opts,ms) {
+    const start=current,old=links;
+    links=edges;
+    const keys=Object.keys(points);
+    const focus=document.activeElement?.dataset.key;
+    $("vertices").innerHTML=keys.map(id=>{
+      const attrs=opts.describe?button("call-"+id,opts.describe(id)):"";
+      return `<g id="node-${id}" ${attrs}></g>`;
+    }).join("");
+    const groups=keys.map(id=>$("node-"+id));
+    if (focus?.startsWith("call-") && opts.describe) $("node-"+focus.slice(5))?.focus({preventScroll:true});
+    function wire([a,b]) {
+      const [x,y]=current[a], [u,v]=current[b];
+      const bend=(v-y)*.46*(1-(opts.morph??1));
+      const d=`M${x} ${y} C${x} ${y+bend} ${u} ${v-bend} ${u} ${v}`;
+      const lit=opts.selected===b||opts.done?.has(b);
+      return path(d,lit?blue:"#6178a2",lit?3.2:2.2);
+    }
+    const inEdges=list=>([a,b])=>list.some(([c,d])=>a===c&&b===d);
+    const stale=old.filter(([a,b])=>points[a]&&points[b]&&!inEdges(edges)([a,b]));
+    const keep=edges.filter(inEdges(old)),fresh=edges.filter(e=>!inEdges(old)(e));
+    animate(ms,f=>{
+      current={};
+      keys.forEach((id,i)=>{
+        const p=points[id];
+        const origin=start[id] || [p[0]-(id==="l0"?100:0),p[1]-45,p[2]*.65];
+        current[id]=lerp(origin,p,f);
+        const [x,y,r]=current[id];
+        const el=groups[i];
+        el.setAttribute("transform",`translate(${x} ${y})`);
+        if (!start[id]) el.setAttribute("opacity",f);
+        if (!f||f===1||origin[2]!==p[2]) el.innerHTML=node(id,r,opts);
+      });
+      $("branches").innerHTML=keep.map(wire).join("")+
+        `<g opacity="${1-f}">${stale.map(wire).join("")}</g><g opacity="${f}">${fresh.map(wire).join("")}</g>`;
+      if (opts.flight) {
+        const [from,to,value]=opts.flight;
+        const [x,y]=lerp(current[from],current[to],f);
+        $("flights").innerHTML=group(x,y,circle(0,0,18,ink,paper,2)+text(0,0,value,"light",24),
+          `opacity="${Math.sin(Math.PI*f)}"`);
+      }
+      if (opts.extra) opts.extra(f);
+    });
+  }
+  function showCalls(index,ms) {
+    const {events,calls:list}=Sums;
+    const {call,returning}=events[index];
+    prepare("calls",`Five calls to fib. ${returning?"Returning from":"Entering"} fib(${call.n}).`);
+    const parent=list.find(c=>c.left===call||c.right===call);
+    const done=new Set(list.filter(c=>c.finish<=index).map(c=>c.id));
+    const opts={morph:0,selected:call.id,done,describe:id=>{
+      const c=list.find(x=>x.id===id);
+      return `Visit fib(${c.n}), call ${list.indexOf(c)+1} of five`;
+    }};
+    if (returning && parent && ms) opts.flight=[call.id,parent.id,call.value];
+    $("construction").innerHTML=circle(300,78,72,"none","none",1,"guide")+
+      path("M36 207H557M34 344H562","#9ba8c2",.9,'stroke-dasharray="3 6"')+
+      text(171,115,"x − 1","math accent",23)+text(435,115,"x − 2","math accent",23)+
+      text(68,257,"x − 1","math accent",22)+text(296,257,"x − 2","math accent",22);
+    drawTree(calls,fibEdges,opts,ms);
+  }
+  function showSum(fraction) {
+    prepare("sum","Calls turn into two additions and three ones.");
+    const next=layout(Sums.trees[Sums.start]);
+    const morph=Math.min(1,fraction),attach=Math.max(0,fraction-1);
+    const points={};
+    for (const id in calls) points[id]=lerp(lerp(calls[id],sum[id],morph),next.points[id],attach);
+    if (attach>0) {
+      points.l0=lerp([-65,356,32],next.points.l0,attach);
+      points.p0=lerp([300,-60,31],next.points.p0,attach);
+    }
+    $("construction").innerHTML=path("M32 355H568","#9ba8c2",1,'stroke-dasharray="3 6"');
+    drawTree(points,attach>0?next.edges:fibEdges,{morph},0);
+  }
+  function showRotation(index,visited,ms) {
+    const tree=Sums.trees[index],{points,edges}=layout(tree);
+    const name=Sums.names[index];
+    prepare("rotation",`Tree ${name}, ${Sums.expression(tree,["x",1,1,1])}. Two possible rotations.`);
+    $("construction").innerHTML=path("M32 356H568","#9ba8c2",1,'stroke-dasharray="3 6"')+
+      text(55,42,`Tree ${name}`,"math accent",25)+miniature(index,visited);
+    $("handles").innerHTML=Sums.moves(index).map(({parent,child,target})=>{
+      const [x,y]=lerp(points[parent],points[child],.5);
+      const arrow=`<g transform="scale(${points[parent][0]<points[child][0]?1:-1} 1)">
+        <path d="M-9 4a10 10 0 1 1 17 1 L5 9M5 2v7h7" stroke="white" fill="none" stroke-width="2.2" stroke-linecap="round"/></g>`;
+      return group(x,y,circle(0,0,19,blue,paper,3)+arrow+circle(0,0,26,"transparent","none",1,"focus"),
+        `class="handle" ${button("turn-"+target,"Rotate to tree "+Sums.names[target])}`);
+    }).join("");
+    drawTree(points,edges,{extra:f=>$("handles").setAttribute("opacity",Math.max(0,2*f-1))},ms);
+  }
+
+  const positions = [[300,51],[492,157],[421,336],[179,336],[108,157]];
+  const polygon = "M"+positions.map(p=>p.join(" ")).join("L")+"Z";
+  function miniature(index,visited) {
+    const dots = positions.map(([x,y],i) => circle(x,y,23,
+      i===index?orange:visited.has(i)?blue:paper,blue,5));
+    return group(486,8,`<g transform="scale(.175)">${path(polygon,blue,6)}${dots.join("")}</g>`);
+  }
+  function glyph(tree,active) {
+    const {points,edges}=layout(tree,-28,56,-22,43);
+    const stroke=active ? "white" : ink;
+    let content = "";
+    for (const [a,b] of edges) {
+      content += path(`M${points[a].slice(0,2).join(" ")}L${points[b].slice(0,2).join(" ")}`,stroke,1.8);
+    }
+    for (const [id,[x,y]] of Object.entries(points)) {
+      const color=id.startsWith("l") ? active?"#ffac88":orange : active?"#fff":blue;
+      content+=circle(x,y,3.6,color);
+    }
+    return content;
+  }
+
+  let oldVertex;
+  function showMap(index, results, trail, paths, ms) {
+    const {names,trees,expression} = Sums;
+    const start = (lastView==="map") ? oldVertex : index;
+    oldVertex=index;
+    prepare("map","The five bracketings in order, with rotations between neighbours. "+(paths?"Signed errors.":"Computed answers."));
+    const [a,b] = positions[start], [x,y] = positions[index];
+    const tags = paths ? ["a","b","c","d"] : ["x",1,1,1];
+    const show = r => paths ? signed(r.error) : small(r.value,results[0].exact-3n);
+    const click = document.activeElement?.dataset.key;
+    let body = path(polygon,blue,0,'style="fill:#244cc208"');
+    for (let i=0;i<5;i++) {
+      const j=(i+1)%5, changed=results[i].value!==results[j].value;
+      const used=trail.some((v,k)=>k && ((v===i && trail[k-1]===j)||(v===j && trail[k-1]===i)));
+      const d="M"+positions[i].join(" ")+"L"+positions[j].join(" ");
+      body += path(d,changed ? orange : blue,used?5:2,
+        `opacity="${used?1:.7}" ${changed?'stroke-dasharray="7 6"':""}`);
+    }
+    for (const [i,[u,v]] of positions.entries()) {
+      const active=i===index, bad=paths && results[i].error!==0n;
+      const color=bad?orange:blue;
+      const val=show(results[i]);
+      const description=`${names[i]} · ${val}`;
+      body += group(u,v,circle(0,0,42,active?color:paper,color,active?2.5:1.5) +
+        glyph(trees[i],active) + circle(0,0,48,"none","none",1,"focus") +
+        text([104,46,0,0,-46][i],i===0?0:60,description,bad?"rust":"accent",24),
+        button("vertex-"+i,`Inspect tree ${names[i]}, ${expression(trees[i],tags)}, ${paths?"error":"answer"} ${val}`));
+    }
+    body+=text(300,173,`TREE ${names[index]}`,"tiny accent") +
+      text(300,213,expression(trees[index],tags),"",25) +
+      text(300,255,paths ? (results[index].error===0n?"Exact":"Error "+show(results[index])) :
+        "= "+show(results[index]),paths&&results[index].error?"rust":"accent",28);
+    $("map").innerHTML=body;
+    if (click?.startsWith("vertex-")) $("map").querySelector('[data-key="'+click+'"]')?.focus({preventScroll:true});
+    $("construction").innerHTML = `<ellipse cx="300" cy="209" rx="202" ry="158" class="guide"/>`;
+    animate(ms,f=>{
+      $("flights").innerHTML=start===index||f===1?"":circle(mix(a,x,f),mix(b,y,f),8,ink,paper,2);
+    });
+  }
+
+  function signed(x) { return x>0n?"+"+x:String(x).replace("-","−"); }
+  function small(value,x) {
+    if (x<1000n || value<x) return String(value);
+    return value===x ? "x" : "x + "+(value-x);
+  }
+
+  function showRounding(index, step, result, ms) {
+    prepare("detail","A number line showing the exact local sum and where it rounds.");
+    const x=result.exact-3n;
+    const s=result.steps[step];
+    const print=n=>small(n,x);
+    const large=s.sum>=x;
+    const base=large?x:0n;
+    const unit=large?2:1;
+    const project=n=>66+Number(n-base)*156/unit;
+    const loc=project(s.sum), target=project(s.value);
+    const operand=n=>n>x?"("+print(n)+")":print(n);
+    let html=text(300,32,Sums.expression(Sums.trees[index],["x",1,1,1]),"math",30);
+    for (let i=0;i<3;i++) {
+      const op=result.steps[i];
+      html+=group(120+i*180,104,
+        circle(0,0,26,i===step?blue:paper,blue,1.5) +
+        text(0,0,i+1,i===step?"light":"accent",24)+circle(0,0,32,"none","none",1,"focus")+
+        text(0,52,operand(op.a)+" + "+operand(op.b),i===step?"accent":"",22),
+        button("step-"+i,"Addition "+(i+1)));
+    }
+    html += path("M28 274H572",ink,1.8);
+    for(let i=0;i<4;i++){
+      const v=base+BigInt(i*unit), px=project(v);
+      html+=path(`M${px} 265v18`,ink,1.5) + circle(px,274,4.5,ink) +
+        text(px,307,print(v),v===s.value?"accent":"",22);
+      if (large) html+=text(px,338,i%2?"odd":"even","label",16);
+    }
+    if (s.tie) html += path(`M${loc} 232v42`,orange,1.6,'stroke-dasharray="4 4"') +
+      circle(loc,274,6,paper,orange,2)+text(loc,213,print(s.sum),"rust",23);
+    html += text(300,385,s.tie?"Tie · round to even":"Exact addition",s.tie?"rust":"accent",23);
+    $("lens").innerHTML=html;
+    animate(ms, f=>{
+      const t=Math.max(0,(f-.43)/.57);
+      const u=mix(loc,target,t);
+      const y=274-44*Math.sin(t*Math.PI);
+      $("flights").innerHTML=circle(u,y,10,f===1?blue:orange,paper,2)+circle(u,y,15,"none",blue,1);
+    });
+  }
+
+  function showLedger(index,result, ms) {
+    prepare("detail","Step errors and their sum for "+Sums.names[index]);
+    const p=result.exact/2n-6n;
+    const print=n=>n>=2n*p?"2M + "+(n-2n*p):n>=p?n===p?"M":"M + "+(n-p):String(n);
+    let html=text(300,30,"Tree "+Sums.names[index]+"   ·   "+Sums.expression(Sums.trees[index],["a","b","c","d"]),"",28);
+    html+=text(300,74,"M = "+p,"label");
+    html+=text(133,117,"ADDITION","tiny")+text(353,117,"RESULT","tiny")+text(514,117,"ERROR","tiny");
+    result.steps.forEach(({a,b,value,error},i)=>{
+      const y=163+i*63;
+      const operand=n=>n>p?"("+print(n)+")":print(n);
+      html+=group(0,y,path("M23 -31H577","#a7b1c3")+
+        text(132,0,operand(a)+" + "+operand(b),"",22)+text(253,0,"→","label",21)+
+        text(353,0,print(value),"",22)+text(514,0,signed(error),error?"rust":"accent",24));
+    });
+    html+=path("M23 321H577",ink,1.5)+text(130,359,"TOTAL ERROR","tiny")+
+      text(514,359,signed(result.error),"accent",30);
+    $("lens").innerHTML=html;
+    animate(ms,f=> {
+      $("lens").querySelectorAll("g").forEach((g,i)=>{
+        const t=Math.max(0,Math.min(1,3*f-i));
+        g.setAttribute("opacity",t);
+      });
+    });
+  }
+  return {showCalls,showSum,showRotation,showMap,showRounding,showLedger,small,signed,animate,reduced};
+})();

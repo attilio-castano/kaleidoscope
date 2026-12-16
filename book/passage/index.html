@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf8f1">
+<title>The shape of a sum · Kaleidoscope</title>
+<link rel="stylesheet" href="paper.css">
+<link rel="icon" href="mark.svg">
+<script defer src="sums.js"></script>
+<script defer src="figure.js"></script>
+<script defer src="passage.js"></script>
+</head>
+<body>
+<header>
+  <div class="mast">
+    <a class="brand" href="#calls"><img src="mark.svg" width="38" height="38" alt="">Kaleidoscope</a>
+    <nav aria-label="Passage">
+      <a href="#calls">Calls</a><a href="#sum">Sum</a><a href="#rotate">Rotations</a>
+      <a href="#pentagon">Pentagon</a><a href="#rounding">Rounding</a><a href="#paths">Paths</a>
+    </nav>
+    <div class="utilities">
+      <button id="source"><svg viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>Source</button>
+      <button id="contents" aria-label="Contents and settings"><svg viewBox="0 0 24 24"><path d="M1 6h22M1 12h22M1 18h14"/></svg></button>
+    </div>
+  </div>
+  <div id="progress"></div>
+</header>
+<noscript>This essay uses JavaScript for its figures. The text and the <a href="../03-interpreter.md">interpreter chapter</a> can be read without it.</noscript>
+<main>
+  <figure id="plate" aria-label="Interactive illustration">
+    <div class="figure-head"><span><b id="figNo">01</b> <span id="figTitle">Call tree</span></span>
+      <button id="reset" aria-label="Reset figure" title="Reset this figure"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .5 5"/></svg></button>
+    </div>
+    <div id="drawing">
+      <i></i><i></i><i></i><i></i>
+      <svg id="art" viewBox="0 0 600 410" aria-label="Fibonacci call tree" role="group">
+        <defs>
+          <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <path d="M0 0V5" stroke="currentColor" stroke-width="1.4"/>
+          </pattern>
+        </defs>
+        <g id="construction"></g><g id="map"></g>
+        <g id="branches"></g><g id="vertices"></g><g id="handles"></g>
+        <g id="flights"></g><g id="lens"></g>
+      </svg>
+    </div>
+    <figcaption id="caption" role="status" aria-atomic="true"></figcaption>
+    <div id="tools"></div>
+  </figure>
+
+  <article>
+    <section id="calls">
+      <div class="intro">
+        <div class="kicker">Part I <span></span> Chapter 03</div>
+        <h1>The shape<br>of a <em>sum</em></h1>
+        <p>What does a Fibonacci number have to do with a pentagon?</p>
+      </div>
+      <div class="body">
+        <p>Let’s ask a little program. There’s just one addition sign in the definition of <i>fib</i>. How many times will we use it?</p>
+        <pre id="code" aria-label="Fibonacci in Kaleidoscope"><code><span><b>def</b> fib(x)</span>
+<span>    <b>if</b> x &lt; 3 <b>then</b> <strong>1</strong></span>
+<span>    <b>else</b> fib(x-1) <strong>+</strong> fib(x-2);</span>
+
+<span>fib(<strong>4</strong>);</span></code></pre>
+        <p class="hint">Play the calls or pick a circle to step inside it.</p>
+        <a href="#sum" class="next">Keep the additions</a>
+      </div>
+    </section>
+    <section id="sum">
+      <div class="kicker">02 <span></span> Unfolding</div>
+      <h2>What’s left<br>of <em>fib?</em></h2>
+      <p>Five calls. Two of them add. The other three return one.</p>
+      <p>Let the names fall away. Where a call made two more calls, leave a plus sign. Where it stopped, leave a one.</p>
+      <p class="formula">(1 + 1) + 1</p>
+      <p>Now give the tree a new neighbour, <i>x</i>. We know the entire right side of <i>x</i> + fib(4) before we know anything about the left.</p>
+      <button class="action" id="attach">Add <i>x</i> on the left</button>
+      <a href="#rotate" class="next">Move a pair of parentheses</a>
+    </section>
+    <section id="rotate">
+      <div class="kicker">03 <span></span> A local move</div>
+      <h2>Hold the leaves<br><em>still.</em></h2>
+      <p>Take three pieces of a sum. Any piece can be a whole tree. We can join the first two, or the last two.</p>
+      <div class="formula">(a + b) + c <span>↔</span> a + (b + c)</div>
+      <p>That change is a <strong>rotation</strong>. Try turning either marked edge. Watch which branches move and which keep their shape.</p>
+      <p>With four leaves, how many different trees can you reach? And can you get home without retracing a step?</p>
+      <a href="#pentagon" class="next">See the whole map</a>
+    </section>
+    <section id="pentagon">
+      <div class="kicker">04 <span></span> The associahedron</div>
+      <h2>Five ways<br>to <em>add.</em></h2>
+      <p>There are five trees. Each has two moves. Follow them around and they close into a pentagon.</p>
+      <p>The trees are its vertices, the rotations its edges. Fill in the pentagon and you have the <strong>associahedron</strong> for four inputs.</p>
+      <p>Put <i>x</i> = 4. Every tree gives seven. Now try a number large enough to swallow a one.</p>
+      <div class="choice" id="scale" aria-label="Choose x">
+        <button data-value="small"><i>x</i> = 4</button>
+        <button data-value="lost"><i>x</i> = 2<sup>53</sup></button>
+        <button data-value="round"><i>x</i> = 2<sup>53</sup> + 2</button>
+      </div>
+      <p id="mapNote" class="hint"></p>
+      <a href="#rounding" class="next">Where did the ones go?</a>
+    </section>
+    <section id="rounding">
+      <div class="kicker">05 <span></span> Binary64</div>
+      <h2>Halfway<br><em>between.</em></h2>
+      <p>Set <i>x</i> = 2<sup>53</sup> and start with tree A. In this part of the number line, consecutive binary64 numbers are two units apart.</p>
+      <p>Adding one lands exactly halfway. We choose the neighbour with an even last bit. Here that’s <i>x</i> itself. Add one again. And again.</p>
+      <p>Now try D, the tree we got from Fibonacci. Three ones arrive together. The tie breaks the other way.</p>
+      <div class="choice" id="compare" aria-label="Compare groupings">
+        <button data-value="0">A · One at a time</button>
+        <button data-value="3">D · Together</button>
+      </div>
+      <p class="hint">The exact answer, <i>x</i> + 3, lies between two machine numbers. Could two trees agree exactly and still be separated?</p>
+      <a href="#paths" class="next">Take two paths</a>
+    </section>
+    <section id="paths">
+      <div class="kicker">06 <span></span> Reassociation</div>
+      <h2>Two routes.<br><em>One answer?</em></h2>
+      <p>Keep the trees. Give them four new leaves. We’ll start with just four binary digits of precision so we can see every mistake.</p>
+      <div class="formula" id="inputs"></div>
+      <p>Both A and C give the exact sum. Can you get from one to the other, moving one edge at a time, and stay exact all the way?</p>
+      <div id="routes">
+        <button data-path="ABC"><span>A → B → C</span><small>Take the short route</small></button>
+        <button data-path="AEDC"><span>A → E → D → C</span><small>Take the long route</small></button>
+      </div>
+      <label class="precision" for="bits">Significant bits <output for="bits" id="precision">4</output></label>
+      <input id="bits" type="range" min="4" max="53" value="4">
+      <div class="ends"><button id="tiny">4 · miniature</button><button id="binary">53 · binary64</button></div>
+      <p class="hint" id="total"></p>
+    </section>
+    <section id="return">
+      <div class="kicker">07 <span></span> The return</div>
+      <h2>Exactly right,<br><em>twice.</em></h2>
+      <p>Every addition in A is exact. Every addition in C rounds away from the sum of its two operands. Yet those three errors cancel.</p>
+      <div class="formula">+2 <span>−</span> 1 <span>−</span> 1 = 0</div>
+      <p>No path between the two stays exact. The short route overshoots by four. The long route falls short by four.</p>
+      <p>We began with one plus sign. We ended up asking which paths through a space of programs preserve an answer.</p>
+      <p>What would a compiler have to know before it could move the parentheses for <em>every</em> input?</p>
+      <p class="links"><a href="../free-algebra.md">The universal property of a tree</a><br><a href="../../experiments/reassociation/README.md">The mathematics of reassociation</a></p>
+      <a href="#calls" class="next again">Back to the beginning</a>
+    </section>
+  </article>
+</main>
+<dialog id="drawer" aria-labelledby="panelTitle">
+  <div class="sheet"><button id="close" aria-label="Close">×</button>
+  <h2 id="panelTitle"></h2>
+  <div id="panel"></div></div>
+</dialog>
+</body>
+</html>

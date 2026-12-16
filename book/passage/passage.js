@@ -1,0 +1,348 @@
+(() => {
+  const $ = id => document.getElementById(id);
+  const all = query => [...document.querySelectorAll(query)];
+  const sections = all("section");
+  const titles = ["Call tree","From calls to sums","Rotation","The associahedron","Rounding","Two paths","Local errors"];
+  const {evaluate,trees,names,sample,expression,events,start} = Sums;
+  const action = {
+    play:'<path d="M7 4 20 12 7 20Z" fill="currentColor"/>',
+    pause:'<path d="M8 5v14M16 5v14" stroke-width="4"/>',
+    prev:'<path d="m15 5-7 7 7 7"/>',next:'<path d="m9 5 7 7-7 7"/>',
+    reset:'<path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .5 5"/>'
+  };
+  const icon = type => `<svg aria-hidden="true" viewBox="0 0 24 24">${action[type]}</svg>`;
+  const btn = (id,type,label) => `<button id="${id}" class="icon ${type==="play"?"primary":""}" aria-label="${label}" title="${label}">${icon(type)}</button>`;
+  document.documentElement.classList.toggle("still",matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  let scene=-1, timer=0, morph=0, turn=start, map=start;
+  let visited=new Set([turn]), trail=[start], kind="small", step=0, side=0;
+  let event=0, phase=1, bits=4, ledger=2, route="", stops=[0];
+  const fraction = el => el.style.setProperty("--frac",100*(+el.value - +el.min)/(el.max-el.min)+"%");
+  const press = (id,value) => all("#"+id+" button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.value===String(value)));
+  const caption = (line,sub="") => {
+    $("caption").innerHTML=`<span>${line}</span>${sub?`<small>${sub}</small>`:""}`;
+  };
+  const setPlaying = () => {
+    if (!$("play")) return;
+    const label=timer?"Pause":"Play";
+    $("play").innerHTML=icon(timer?"pause":"play");
+    $("play").setAttribute("aria-label",label);
+    $("play").title=label;
+  };
+  function stop() {
+    clearInterval(timer); timer=0;
+    cancelAnimationFrame(morph);
+    setPlaying();
+  }
+
+  function player(max, label, get, update, delay) {
+    $("tools").innerHTML=`<div class="controls">
+      ${btn("play","play","Play")}${btn("back","prev","Previous step")}
+      <label><input type="range" aria-label="${label}" id="time" min="0" max="${max}">
+      <span class="count" id="timeValue"></span></label>
+      ${btn("forward","next","Next step")}</div>`;
+    $("time").oninput=e=>{stop(); update(+e.target.value,0)};
+    $("back").onclick=()=>{stop();update(Math.max(0,get()-1),0)};
+    $("forward").onclick=()=>{stop();update(Math.min(max,get()+1),450)};
+    $("play").onclick=()=>{
+      if (timer) return stop();
+      if (get()>=max) update(0,0);
+      timer=setInterval(()=>{
+        update(get()+1,Math.min(delay*.78,850));
+        if (get()>=max) stop();
+      },delay);
+      setPlaying();
+    };
+  }
+
+  function position(i,label) {
+    const bar=$("time");
+    bar.value=i;
+    fraction(bar);
+    $("timeValue").textContent=label;
+    bar.setAttribute("aria-valuetext",label);
+    $("back").disabled=i===0;
+    $("forward").disabled=i===+bar.max;
+  }
+
+  function showCalls(i,ms=0) {
+    event=i;
+    const {call:c,returning}=events[event];
+    const n=c.n;
+    const line = i===0 ? 3 : returning ? n<3 ? 1 : 2 : 1;
+    all("#code span").forEach((el,j)=>el.classList.toggle("active",j===line));
+    const title=`<i>fib</i>(${n})${returning?" → <b>"+c.value+"</b>":""}`;
+    let note= n<3?"The base case returns one.":`${n} is at least 3. Evaluate fib(${n-1}) first.`;
+    if (i===0) note="One definition. Five calls. Follow the argument x.";
+    if (returning && n>=3) note=`${c.left.value} + ${c.right.value} = ${c.value}. ${i===9?"The second addition completes the tree.":"Return to fib(4)."}`;
+    if (i===3) note="The left operand is ready. Now evaluate fib(1).";
+    if (i===7) note="Back in fib(4), the right operand also needs fib(2).";
+    Figure.showCalls(i,ms);
+    caption(title,note);
+    position(i,`${i+1} / 10`);
+  }
+  function showSum(f) {
+    phase=f;
+    Figure.showSum(f);
+    const value=Math.round(f*100);
+    $("time").value=value;
+    fraction($("time"));
+    $("time").setAttribute("aria-valuetext",f<.5?"Calls":f<1.5?"Additions":"With x");
+    const text=f<.5?"fib(4)":f<1.5?"(1 + 1) + 1":"<i>x</i> + ((1 + 1) + 1)";
+    caption(text,"Drag the slider to move between representations.");
+    $("attach").innerHTML=f>=1.5?"Remove <i>x</i>":"Add <i>x</i> on the left";
+  }
+  function moveSum(to) {
+    stop();
+    if (Figure.reduced()) return showSum(to);
+    const from=phase, epoch=performance.now();
+    function tick(now) {
+      const f=Math.min(1,(now-epoch)/780);
+      showSum(from+(to-from)*f*f*(3-2*f));
+      if(f<1) morph=requestAnimationFrame(tick);
+    }
+    morph=requestAnimationFrame(tick);
+  }
+  function pair(left,right,act) {
+    $("tools").innerHTML=`<div class="controls"><button id="left">${left}</button><button id="right">${right}</button></div>`;
+    $("left").onclick=()=>act(-1);
+    $("right").onclick=()=>act(1);
+  }
+  function showTurn(i,ms=560) {
+    turn=i;
+    visited.add(i);
+    Figure.showRotation(i,visited,ms);
+    caption(expression(trees[i],["x",1,1,1]),
+      visited.size===5?"All five shapes found. Each step changes just one grouping.":
+      `${visited.size} of 5 shapes found · Tap or drag a blue handle.`);
+    $("left").textContent="↶  Rotate to "+names[(i+4)%5];
+    $("right").textContent="Rotate to "+names[(i+1)%5]+"  ↷";
+  }
+  const resultsFor=(k,p=53)=>trees.map((_,i)=>evaluate(i,sample(k,p),p));
+  function showPentagon(i,ms=500) {
+    map=i;
+    const data=resultsFor(kind);
+    press("scale",kind);
+    Figure.showMap(i,data,trail,false,ms);
+    caption("Tree "+names[i]+" · "+expression(trees[i],["x",1,1,1])+" = <b>"+Figure.small(data[i].value,sample(kind)[0])+"</b>",
+      "Solid edges keep the answer. Dashed edges change it.");
+    $("mapNote").textContent=kind==="small"?"Every intermediate result fits exactly. Try a larger x.":
+      kind==="lost"?"A, B and C give three different answers. D is where we started.":"A and C agree. Which route between them keeps the answer?";
+    $("left").textContent="←  Step to "+names[(i+4)%5];
+    $("right").textContent="Step to "+names[(i+1)%5]+"  →";
+  }
+  function walk(delta) {
+    const goal=(map+delta+5)%5;
+    trail.push(goal);
+    showPentagon(goal);
+  }
+  function showRounding(i,ms=0) {
+    const result=resultsFor("lost")[side];
+    step=i;
+    const s=result.steps[i], x=sample("lost")[0];
+    const print=v=>Figure.small(v,x);
+    press("compare",side);
+    Figure.showRounding(side,i,result,ms);
+    caption(s.error ? `${print(s.sum)} rounds to <b>${print(s.value)}</b>` :
+      `${s.a} + ${s.b} = <b>${s.value}</b> exactly`,
+      i===2?"Final answer for "+names[side]+" · "+print(s.value):
+        `Addition ${i+1} of 3 · ${s.tie?"A one disappears.":"The small integers still fit."}`);
+    position(i,`${i+1} / 3`);
+  }
+  function showPaths(ms=0) {
+    const data=resultsFor("exact",bits), i=stops.at(-1);
+    Figure.showMap(i,data,stops,true,ms);
+    $("precision").textContent=bits;
+    $("bits").value=bits;fraction($("bits"));
+    $("inputs").textContent=sample("exact",bits).join(" ,  ");
+    $("total").textContent=`Exact sum = ${data[i].exact}. ${bits===53?"This is the precision of the Chapter 3 interpreter.":"Each step rounds to the nearest "+bits+"-bit significand, ties to even."}`;
+    all("#routes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.path===route));
+    caption(stops.map(v=>names[v]+" "+Figure.signed(data[v].error)).join(" → "),
+      "Signed error at each stop · "+(route&&i===2?"Same destination. Try the other route.":"Follow an edge or inspect any tree."));
+    $("left").textContent="←  Step to "+names[(i+4)%5];
+    $("right").textContent="Step to "+names[(i+1)%5]+"  →";
+  }
+  function takeRoute(path) {
+    stop();
+    route=path;stops=[0];showPaths();
+    const next=()=>{
+      stops.push(names.indexOf(route[stops.length]));
+      showPaths(600);
+      if (stops.length===route.length) stop();
+    };
+    timer=setInterval(next,1000);
+  }
+  function movePath(i) {
+    stop();route="";
+    stops=stops.concat(i).slice(-5);showPaths(460);
+  }
+  function showLedger(i,ms=0) {
+    ledger=i;
+    const result=resultsFor("exact",bits)[i];
+    Figure.showLedger(i,result,ms);
+    caption("Exact sum · <b>"+result.value+"</b>",`a = 1, b = 5, c = M, d = M + 6 · ${bits} significant bits`);
+    $("left").setAttribute("aria-pressed",i===0);
+    $("right").setAttribute("aria-pressed",i===2);
+  }
+  function render(which,reset=false) {
+    const former=scene;
+    scene=which;stop();
+    $("figNo").textContent="0"+(which+1);
+    $("figTitle").textContent=titles[scene];
+    all("nav a").forEach((el,i)=>{
+      if (i===Math.min(which,5)) el.setAttribute("aria-current","step");
+      else el.removeAttribute("aria-current");
+    });
+    switch (scene) {
+      case 0:
+        player(9,"Evaluation step",()=>event,showCalls,1060);
+        showCalls(reset?0:event,reset?0:480);break;
+      case 1:
+        $("tools").innerHTML='<div class="controls"><button id="from">Calls</button><input id="time" type="range" min="0" max="200" aria-label="Unfold Fibonacci"><button id="to">With x</button></div>';
+        $("time").oninput=e=>{stop();showSum(+e.target.value/100)};
+        $("from").onclick=()=>moveSum(0);
+        $("to").onclick=()=>moveSum(2);
+        if (former===0 && !reset) { showSum(0);moveSum(1); }
+        else showSum(reset?1:phase);
+        break;
+      case 2:
+        if (reset) {turn=start;visited=new Set([start]);}
+        pair("","",delta=>showTurn((turn+delta+5)%5));
+        showTurn(turn);break;
+      case 3:
+        if (reset) {kind="small";map=start;}
+        if (former===2) map=turn;
+        trail=[map];
+        pair("","",walk);showPentagon(map);break;
+      case 4:
+        if (reset) side=0;
+        player(2,"Addition",()=>step,showRounding,1650);
+        showRounding(reset?0:step,1000);break;
+      case 5:
+        if (reset) {route="";stops=[0];bits=4;}
+        pair("","",delta=>movePath((stops.at(-1)+delta+5)%5));showPaths();break;
+      case 6:
+        pair("A · All exact","C · Errors cancel",delta=>showLedger(delta<0?0:2,600));
+        showLedger(reset?2:ledger,720);
+    }
+  }
+
+  function activate(key,keyboard) {
+    const [what,raw]=key.split("-");
+    const which=Number(raw);
+    if (what==="call") {
+      const c=Sums.calls.find(call=>call.id===raw);
+      stop(); showCalls(event===c.start?c.finish:c.start,470);
+    } else if (what==="turn") showTurn(which);
+    else if (what==="step") {stop();showRounding(which,920)}
+    else if (what==="vertex") {
+      if (scene===3) {trail=[which];showPentagon(which,0)}
+      else {stop();route="";stops=[which];showPaths()}
+    }
+    if (keyboard) {
+      const newKey=what==="turn"?"turn-"+((which+1)%5):key;
+      document.querySelector('[data-key="'+newKey+'"]')?.focus({preventScroll:true});
+    }
+  }
+  const art=$("art");
+  art.addEventListener("keydown",e=>{
+    const key=e.target.dataset.key;
+    if (key && (e.key==="Enter"||e.key===" ")) { e.preventDefault();activate(key,true); }
+  });
+  art.addEventListener("click",e=>{
+    const key=e.target.closest("[data-key]")?.dataset.key;
+    if(key) activate(key,false);
+  });
+  let drag;
+  art.addEventListener("pointerdown",e=>{
+    const handle=e.target.closest(".handle");
+    if(!handle) return;
+    handle.setPointerCapture(e.pointerId);
+    drag={handle,x:e.clientX,y:e.clientY};
+  });
+  art.addEventListener("pointermove",e=>{
+    if (!drag) return;
+    const {handle,x,y}=drag;
+    const dx=e.clientX-x, dy=e.clientY-y;
+    const degrees=Math.min(130,Math.hypot(dx,dy)*2);
+    handle.firstElementChild.nextElementSibling.style.rotate=degrees+"deg";
+    if (degrees>=100) { drag=null;activate(handle.dataset.key,false); }
+  });
+  for (const ev of ["pointercancel","pointerup","lostpointercapture"]) {
+    art.addEventListener(ev,()=>{ if(drag) drag.handle.firstElementChild.nextElementSibling.style.rotate="";drag=null });
+  }
+  $("reset").onclick=()=>render(scene,true);
+  $("attach").onclick=()=>{if(scene===1)moveSum(phase<1.5?2:1)};
+  all("#scale button").forEach(b=>b.onclick=()=>{
+    kind=b.dataset.value;trail=[map];showPentagon(map,0);
+  });
+  all("#compare button").forEach(b=>b.onclick=()=>{
+    stop();side=+b.dataset.value;showRounding(0,900);
+  });
+  all("#routes button").forEach(b=>b.onclick=()=>takeRoute(b.dataset.path));
+  $("bits").oninput=e=>{bits=+e.target.value;showPaths()};
+  $("tiny").onclick=()=>{bits=4;showPaths()};
+  $("binary").onclick=()=>{bits=53;showPaths()};
+
+  const drawer=$("drawer");
+  function open(title,body) {
+    stop();
+    $("panelTitle").textContent=title;
+    $("panel").innerHTML=body;drawer.showModal();
+  }
+  $("close").onclick=()=>drawer.close();
+  drawer.onclick=e=>{ if (e.target===drawer) drawer.close(); };
+  $("contents").onclick=()=>{
+    open("In this passage",sections.map((s,i)=>`<a href="#${s.id}">0${i+1} 　${titles[i]}</a>`).join("")+
+      `<label><input type="checkbox" id="motion" ${Figure.reduced()?"checked":""}> Reduce motion</label>`);
+    all("#panel a").forEach(a=>a.onclick=()=>drawer.close());
+    $("motion").onchange=e=>{
+      document.documentElement.classList.toggle("still",e.target.checked);
+      render(scene);
+    };
+  };
+  $("source").onclick=()=>{
+    const v=[start,start,turn,map,side,stops.at(-1),ledger][scene];
+    const precision=scene>=5?bits:53;
+    const k=scene>=5?"exact":scene===4?"lost":scene===3?kind:"small";
+    const inputs=sample(k,precision);
+    const program=scene<2 ?
+      "def fib(x)\n    if x &lt; 3 then 1\n    else fib(x-1) + fib(x-2);\n\n"+(scene===1&&phase>=1.5?"4 + ":"")+"fib(4);" :
+      expression(trees[v],inputs)+";";
+    const value=scene<2 ? (scene===1&&phase>=1.5?7:3) : evaluate(v,inputs).value;
+    open("Run the expression",`<p>Kaleidoscope source for this figure.${scene===2||scene===1&&phase>=1.5?" Here x is 4.":""}</p>
+      <pre id="snippet">${program}</pre>
+      <p>Chapter 3 interpreter · <strong>${value}</strong></p>
+      ${precision!==53?`<p>The interpreter uses binary64. The figure simulates ${precision} significant bits and gives ${evaluate(v,inputs,precision).value}.</p>`:""}
+      <button id="copy" class="action">Copy program</button>
+      <p>Run from the repository root after setup. Pass the program as a single quoted argument.</p>
+      <pre>uv run --locked mojo run --fp-mode contract=off -I src examples/run.mojo '…'</pre>
+      <a href="../03-interpreter.md">Read Chapter 3</a>
+      <a href="./README.md">How the figures are checked</a>`);
+    $("copy").onclick=async e=>{
+      try {await navigator.clipboard.writeText($("snippet").textContent);e.target.textContent="Copied"}
+      catch {const r=document.createRange(); r.selectNodeContents($("snippet"));window.getSelection().removeAllRanges();window.getSelection().addRange(r);e.target.textContent="Selected · copy with your keyboard"}
+    };
+  };
+
+  function sync() {
+    const mobile=getComputedStyle($("calls")).display==="contents" && getComputedStyle($("plate").parentElement).display==="flex";
+    const top=mobile?$("plate").getBoundingClientRect().bottom:document.querySelector("header").offsetHeight;
+    const line=top+(innerHeight-top)*(mobile?.27:.40);
+    let index=0;
+    for(let i=1;i<sections.length;i++) if(sections[i].getBoundingClientRect().top<=line) index=i;
+    if (index!==scene) render(index);
+    $("progress").style.width=Math.max(0,Math.min(100,scrollY/(document.documentElement.scrollHeight-innerHeight)*100))+"%";
+  }
+  let pending=false;
+  function queue() {
+    if(!pending) requestAnimationFrame(()=>{pending=false;sync()});
+    pending=true;
+  }
+  addEventListener("scroll",queue,{passive:true}); addEventListener("resize",queue);
+  all('a[href="#calls"]').forEach(a=>a.addEventListener("click",e=>{
+    e.preventDefault();history.replaceState(null,"","#calls");window.scrollTo(0,0);
+  }));
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+  sync();
+})();
