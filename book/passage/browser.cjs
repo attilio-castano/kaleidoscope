@@ -61,11 +61,65 @@ async function walkthrough(browser, width, height, motion) {
   await pick("#right");
   assert.match(await caption(), /Answer changed/);
   await next("pentagon", 5);
+  const power = e => `#powers [data-value="${e}"]`;
+  const probe = d => `[data-key="probe-${4+d}"]`;
+  const selected = async s => assert.equal(await page.locator(s).getAttribute("aria-pressed"), "true");
+  await selected(power(53));
+  await selected(probe(1));
+  assert.match(await caption(), /x \+ 1 is halfway between x and x \+ 2/);
+  await pick("#source");
+  assert.equal(await page.locator("#snippet").innerText(), "9007199254740992 + 1;");
+  assert.match(await page.locator("#panel").innerText(), /integer · 9007199254740993[\s\S]*interpreter · 9007199254740992/);
+  await pick("#close");
+  await pick(power(50));
+  assert.match(await page.locator("#dimensions").textContent(), /⅛ unit¼ unit/);
+  await pick(power(52));
+  assert.match(await caption(), /fits exactly/);
+  await page.locator(power(52)).focus();
+  await page.keyboard.press("ArrowRight");
+  await selected(power(53));
+  await page.waitForFunction(() => document.querySelector("#dimensions").getAttribute("opacity") === "1");
+  // Measure the plotted points on the ruler, excluding arcs clipped at its ends.
+  const offsets = await page.locator("#branches circle").evaluateAll(points =>
+    points.map(p => (p.cx.baseVal.value-300)/65).filter(d => Math.abs(d)<=4).sort((a,b)=>a-b));
+  assert.deepEqual(offsets, [-4,-3,-2,-1,0,2,4]);
+  await pick(probe(-1));
+  assert.match(await caption(), /x − 1 fits exactly/);
+  await page.locator(probe(-1)).focus();
+  await page.keyboard.press("ArrowRight");
+  await selected(probe(0));
+  if (motion) {
+    const tick = async d => {
+      const box=await page.locator(probe(d)).boundingBox();
+      await page.mouse.move(box.x+box.width/2,box.y+box.height/2,{steps:6});
+    };
+    await tick(0);
+    await page.mouse.down();
+    await tick(3);
+    await page.mouse.up();
+  } else await pick(probe(3));
+  await selected(probe(3));
+  await pick(power(54));
+  assert.match(await caption(), /x \+ 3 is closer to x \+ 4 than to x/);
+  await pick("#why53");
+  assert.match(await page.locator("#panel").innerText(), /53 significant binary digits/);
+  assert.deepEqual(await page.locator(".binary .extra").allTextContents(), ["","","1",""]);
+  await pick("#close");
+  await pick("#play");
+  await selected(power(50));
+  if (motion) await page.waitForSelector(power(51)+'[aria-pressed="true"]');
+  await pick("#play");
+  await pick("#reset");
+  await selected(power(53));
+  await selected(probe(1));
+  await next("spacing", 6);
+  assert.match(await caption(), /x \+ 1 rounds to x/);
+  await page.waitForFunction(() => document.querySelector("#lens").getAttribute("opacity") === "1");
   await pick('[data-value="3"]');
   await pick("#forward");
   await pick("#forward");
   assert.match(await caption(), /x \+ 4/);
-  await next("rounding", 6);
+  await next("rounding", 7);
   for (const [route, expected] of [["ABC", "A 0 → B +4 → C 0"], ["AEDC", "A 0 → E −4 → D −4 → C 0"]]) {
     await pick(`[data-path="${route}"]`);
     await page.waitForFunction(s => document.querySelector("#caption").innerText.includes(s), expected);
@@ -75,7 +129,7 @@ async function walkthrough(browser, width, height, motion) {
   await pick("#why");
   assert.match(await page.locator("#panel").innerText(), /18014398509481990 → 18014398509481992/);
   await pick("#close");
-  await next("paths", 7);
+  await next("paths", 8);
   await pick("#left");
   await pick("#right");
   await pick("#source");

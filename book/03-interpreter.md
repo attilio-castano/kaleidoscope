@@ -224,7 +224,9 @@ nine actual invocations for `fib(10)`.
 The two leaves of `fib(3)` are ones. Substitute the arithmetic it performs
 into `x + fib(3)`, giving `x + (1 + 1)`. Can we move the parentheses?
 
-Compare the following two programs. The argument is $2^{53}$.
+Compare the following two programs. Both pass the same value to
+`advance`. Its type is `Float64` and its value is $2^{53}$,
+or $9{,}007{,}199{,}254{,}740{,}992$.
 
 ```sh
 ./build/kaleidoscope 'def fib(x) if x < 3 then 1 else fib(x-1)+fib(x-2); def advance(x) if x < x + fib(3) then 7 else 9; advance(9007199254740992);'
@@ -252,8 +254,10 @@ Change the three in `x + fib(3)` to a four. Now follow the two additions
 inside `fib(4)`. What tree have we just built?
 
 In [The shape of a sum](passage/README.md), you can watch the calls turn
-into additions, drag an edge of the tree and discover a pentagon. Open
-`book/passage/index.html` in a browser from your checkout.
+into additions, drag an edge of the tree and discover a pentagon.
+In **Spacing**, put the marker at $x+1$ and change $x$ from $2^{52}$
+to $2^{53}$ to see the gap open. Open `book/passage/index.html` in a
+browser from your checkout.
 
 Two of the trees in the last experiment give the exact answer. Can you
 get from one to the other, keeping the answer exact at every step?

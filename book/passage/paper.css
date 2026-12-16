@@ -95,6 +95,10 @@ code { font-family:var(--mono) }
 @keyframes arrive { from { opacity:0; transform:translateY(-8px) } to { opacity:1; transform:none } }
 .explain { color:var(--blue); text-decoration:underline; text-underline-offset:4px; font-size:15px; min-height:38px }
 .sheet .formula { font:22px/1.4 var(--serif) }
+.binary { font:20px/1.65 var(--mono); margin:20px 0 }
+.binary div { display:grid; grid-template-columns:5ch 5.5ch 1.8ch auto }
+.binary .places { background:var(--pale); color:var(--blue); text-align:center; border-inline:1px solid var(--blue) }
+.binary .extra { color:var(--hot); font-weight:600 }
 
 /* A sticky, reversible figure. Keep labels and controls outside the SVG. */
 #plate { grid-area:1 / 2; position:sticky; top:var(--head); margin:0; height:calc(100svh - var(--head)); align-self:start; display:flex; flex-direction:column; justify-content:center; background:var(--paper); min-width:0 }

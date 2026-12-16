@@ -172,10 +172,12 @@
         if (next) { next.focus();next.click(); }
       };
     });
+    let pausedAt;
     $("play").onclick=()=>{
-      if (timer) return stop();
-      showSpacing(powers[0],0);
-      let i=0;
+      if (timer) { pausedAt=exponent;return stop(); }
+      let i=pausedAt===exponent ? powers.indexOf(exponent) : 0;
+      pausedAt=undefined;
+      if (!i) showSpacing(powers[0],0);
       timer=setInterval(()=>{
         showSpacing(powers[++i]);
         if (i===powers.length-1) stop();
@@ -427,13 +429,19 @@
     ${reference("../../experiments/reassociation/README.md","Explore the proof and the experiment")}`);
   $("why53").onclick=()=>{
     ensure(4);
+    const rows=[15,16,17,18].map(v=>{
+      const binary=v.toString(2), exponent=binary.length-1;
+      const digits=binary.slice(0,4);
+      const extra=binary[4]==="1"?"1":"";
+      return `<div><span>${v} =</span><span class="places">${digits[0]}.${digits.slice(1)}</span><span class="extra">${extra}</span><span>× 2<sup>${exponent}</sup></span></div>`;
+    });
     open("Why 53?",`
-      <p>Imagine a machine with room for just four significant binary digits. Count up to sixteen.</p>
-      <p class="formula">14 = 1110₂　 15 = 1111₂<br>16 = 1.000₂ × 2⁴<br>18 = 1.001₂ × 2⁴</p>
-      <p>Where’s 17? In binary it’s 10001. We need five digits to keep both ones. We can write 16 with a single significant digit because the power of two takes care of the zeros.</p>
-      <p><code>Float64</code> has room for 53 significant binary digits. In the range we’re exploring, the first is always 1. That leaves 52 places after the binary point.</p>
+      <p>Imagine a machine with room for four significant binary digits. The blue strip shows what fits. The exponent has its own space.</p>
+      <div class="binary" role="img" aria-label="15, 16 and 18 fit in four significant bits. 17 in binary is 1.0001 times two to the fourth. Its final 1 needs a fifth place.">${rows.join("")}</div>
+      <p>At 16 the exponent goes from 3 to 4. The last place in the strip doubles in value from one to two. To write 17 we need one more place.</p>
+      <p>Of the 64 bits in <code>Float64</code>, one holds the sign, 11 hold the exponent and 52 hold the fraction. For numbers this size the leading 1 is understood. That gives us <strong>53 significant binary digits</strong>.</p>
       <p class="formula">1.000…000₂ × 2<sup>e</sup><br>1.000…001₂ × 2<sup>e</sup></p>
-      <p>Changing the last digit adds 2<sup>−52</sup> times 2<sup>e</sup>. So the gap is 1 when <i>e</i> is 52, and 2 when <i>e</i> is 53. Every time the exponent goes up by one, the gap doubles.</p>`);
+      <p>The last place is worth 2<sup>−52</sup> times 2<sup>e</sup>. At 2<sup>52</sup> that’s one. At 2<sup>53</sup> it’s two. Each time the exponent goes up by one, the gap doubles.</p>`);
   };
   $("why").onclick=()=>{
     ensure(6);
