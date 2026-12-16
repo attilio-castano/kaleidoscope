@@ -33,7 +33,7 @@ const Figure = (() => {
   }
   function prepare(view,label) {
     lastView=view;
-    $("lens").removeAttribute("opacity");
+    for (const id of ["construction","handles","lens"]) $(id).removeAttribute("opacity");
     art.setAttribute("aria-label",label);
     for (const id of ["construction","map","handles","lens","flights"]) $(id).replaceChildren();
     if (view==="map" || view==="detail" || view==="spacing" || view==="grid") {
@@ -301,28 +301,29 @@ const Figure = (() => {
 
   // Centre each row on the page. One numerical unit is always 16 pixels
   // in the viewBox. The hollow end is the start of the next interval.
+  const gridX=(i,gap)=>300+(i-4)*16*gap, gridY=r=>64+134*r;
+  function strip(gap,k,active) {
+    const radius=8*gap;
+    let arcs="", points="";
+    for (let i=0;i<=8;i++) {
+      const u=gridX(i,gap);
+      if (i<8) {
+        arcs+=path(`M${u} 0a${radius} ${radius} 0 0 1 ${radius*2} 0`,blue,1.6,
+          'style="fill:#244cc216"');
+      }
+      const color=i===k?orange:blue;
+      points+=i===8 ? circle(u,0,6,paper,blue,2) :
+        circle(u,0,i===k?8:5.5,color,paper,1.5);
+    }
+    const base=path(`M${gridX(0,gap)} 0H${gridX(8,gap)}`,blue,1.8);
+    const ring=active?circle(gridX(k,gap),0,12,"none",orange,1.8):"";
+    return arcs+base+points+ring;
+  }
   function showGrid(k) {
     const rows=Sums.miniature, {values}=Sums.doubling(k);
     prepare("grid",`Four significant bits. Eight points in each row. Gaps of 1, 2, then 4. Following ${values.join(", ")}.`);
     cancelAnimationFrame(frame);
-    const x=(i,gap)=>300+(i-4)*16*gap, y=r=>64+134*r;
-    function strip(gap,active) {
-      const radius=8*gap;
-      let arcs="", points="";
-      for (let i=0;i<=8;i++) {
-        const u=x(i,gap);
-        if (i<8) {
-          arcs+=path(`M${u} 0a${radius} ${radius} 0 0 1 ${radius*2} 0`,blue,1.6,
-            `style="fill:#244cc216"`);
-        }
-        const color=i===k?orange:blue;
-        points+=i===8 ? circle(u,0,6,paper,blue,2) :
-          circle(u,0,i===k?8:5.5,color,paper,1.5);
-      }
-      const base=path(`M${x(0,gap)} 0H${x(8,gap)}`,blue,1.8);
-      const ring=active?circle(x(k,gap),0,12,"none",orange,1.8):"";
-      return arcs+base+points+ring;
-    }
+    const x=gridX, y=gridY;
     let fan="", labels="", still="", buttons="";
     for (let i=0;i<=8;i++) {
       const line=rows.map(({gap},r)=>`${r?"L":"M"}${x(i,gap)} ${y(r)}`).join("");
@@ -331,7 +332,7 @@ const Figure = (() => {
     }
     for (const [r,row] of rows.entries()) {
       const {gap,start}=row;
-      still+=group(0,y(r),strip(gap,false),`data-row="${r}"`);
+      still+=group(0,y(r),strip(gap,k,false),`data-row="${r}"`);
       if (r<2) {
         labels+=(k===0?"":text(x(0,gap)-28,y(r),start,"accent",28))+
           text(x(8,gap)+28,y(r),2*start,"accent",28)+
@@ -354,7 +355,6 @@ const Figure = (() => {
     $("construction").innerHTML=fan;
     $("branches").innerHTML=still;
     $("lens").innerHTML=labels;
-    $("handles").removeAttribute("opacity");
     $("handles").innerHTML=buttons;
     const middle=$("lens").querySelector(".middle");
     // Only the three landing positions describe machine numbers. Between
@@ -362,7 +362,7 @@ const Figure = (() => {
     return t=>{
       const r=Math.min(1,Math.floor(t));
       const gap=mix(rows[r].gap,rows[r+1].gap,t-r);
-      $("flights").innerHTML=group(0,y(t),strip(gap,true));
+      $("flights").innerHTML=group(0,y(t),strip(gap,k,true));
       // Let the moving row pass through the middle label.
       middle.setAttribute("opacity",clamp((Math.abs(t-.66)-.21)*10));
       for (const g of $("branches").children) {
@@ -407,11 +407,30 @@ const Figure = (() => {
       text((a+b)/2,h-22,unitLabel(gap)+(gap>1?" units":" unit"),"accent",26);
   }
 
+  // Put [8,16) and [16,32) end to end, then magnify the join.
+  // Around 16 at four bits and 2^53 at 53 bits the offsets coincide.
+  function joinRows(f) {
+    const slide=clamp(f/.25), zoom=clamp((f-.30)/.25);
+    const unit=mix(16,rulerUnit,zoom), y=spacingY;
+    const left=group(-4*unit*slide,mix(gridY(0),y,slide),strip(unit/16));
+    const right=group(8*unit*slide,mix(gridY(1),y,slide),strip(unit/8));
+    const seam=mix(gridX(0,2),300,slide);
+    const fade=clamp((.90-f)*12);
+    const labels=text(300,32,"Four bits · x = 16","accent",30)+
+      text(seam,mix(gridY(1),y,slide)+42,16,"accent",28)+
+      group(300,y,text(-unit,42,15,"accent",28)+text(2*unit,42,18,"accent",28)+
+        text(unit,42,17,"rust",28),
+        `opacity="${clamp((zoom-.54)*3)}"`);
+    const marker=group(300+unit,y,circle(0,0,12,paper,orange,2.6),`opacity="${clamp((zoom-.54)*3)}"`);
+    return `<g clip-path="url(#span)">${left}${right}</g><g opacity="${fade}">${labels}</g>${marker}`;
+  }
+
   let pitch=2, selected=1;
   function showSpacing(n,ms) {
     const {x,e,left,right,exact,offset}=n;
     const label=offsetLabel(offset);
     const before=lastView==="spacing"?pitch:right;
+    const join=lastView==="grid" && e===53 && offset===1 && !reduced();
     selected=offset;
     const focus=document.activeElement?.dataset.key;
     prepare("spacing",`Float64 at 2 to the power ${e}. Left gap ${left}, right gap ${right}. Testing ${label}.`);
@@ -432,15 +451,21 @@ const Figure = (() => {
         button("probe-"+(d+4),"Test "+offsetLabel(d))+` aria-pressed="${match}"`);
     }
     $("construction").innerHTML=guides+path("M25 303H575",ink,1.5);
-    $("handles").removeAttribute("opacity");
     $("handles").innerHTML=buttons;
     if (focus?.startsWith("probe-")) $("handles").querySelector('[data-key="'+focus+'"]')?.focus({preventScroll:true});
     $("lens").innerHTML=
       text(300,29,`x = 2<tspan dy="-12" font-size="22">${e}</tspan><tspan dy="12"> = ${x.toLocaleString("en-US")}</tspan>`,"accent",34)+
       `<g id="dimensions">${measure(-1,left)}${measure(1,right)}</g>`+
       text(300,387,`${label} = ${exact.toLocaleString("en-US")}`,"rust",27);
-    animate(ms,f=>{
+    animate(join?3600:ms,f=>{
       pitch=f===1 ? right : before*(right/before)**f;
+      if (join) {
+        for (const id of ["construction","handles","lens"]) $(id).setAttribute("opacity",clamp((f-.9)*11));
+        if (f<.9) {
+          $("branches").innerHTML=joinRows(f);
+          return;
+        }
+      }
       $("branches").innerHTML=scallops(300,y,rulerUnit,pitch);
       const opacity=before===right?1:clamp(4*f-3);
       $("dimensions").setAttribute("opacity",opacity);

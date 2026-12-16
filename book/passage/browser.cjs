@@ -100,6 +100,11 @@ async function walkthrough(browser, width, height, motion) {
   await pick("#play");
   await atGrid(200);
   await next("doubling", 5);
+  if (motion) {
+    await page.waitForFunction(()=>document.querySelector("#branches").textContent.includes("Four bits"));
+    await page.waitForFunction(()=>document.querySelector("#lens").getAttribute("opacity")==="1");
+  }
+  assert.equal(await page.locator("#branches").textContent(),"");
   await selected(power(53));
   await selected(probe(1));
   assert.match(await caption(), /x \+ 1 is halfway between x and x \+ 2/);

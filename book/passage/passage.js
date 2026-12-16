@@ -534,7 +534,8 @@
       <p>B makes the same rounding decision. Adding 6 all at once rounds up again, giving ${b.value}. In C, adding 5 and then 1 loses a unit each time. We’re back at ${a.value}, exactly.</p>`);
   };
   $("contents").onclick=()=>{
-    open("In this passage",sections.map((s,i)=>`<a href="#${s.id}">0${i+1} 　${titles[i]}</a>`).join("")+
+    open("In this passage",sections.map((s,i)=>`<a href="#${s.id}">0${i+1} 　${titles[i]}</a>`+
+      (s.id==="spacing"?'<a href="#float64">05 　Float64 spacing</a>':"")).join("")+
       `<label><input type="checkbox" id="motion" ${Figure.reduced()?"checked":""}> Reduce motion</label>`);
     all("#panel a").forEach(a=>a.onclick=()=>drawer.close());
     $("motion").onchange=e=>{

@@ -12,10 +12,12 @@ offline. No server, packages or compiler are needed to read it.
 - On the pentagon, selecting a vertex inspects it directly. The step
   buttons follow edges and keep a trail. Change `x` to see which edges
   preserve the answer.
-- In **Spacing**, choose $2^{52}$ and then $2^{53}$. Watch the blue point
-  at $x+1$. Drag the orange mark to $x-1$ and repeat. Why do the two
-  sides behave differently? Open **Why does this happen at 53?** to
-  try counting with just four significant binary digits.
+- In **Spacing**, press play to follow $11 \to 22 \to 44$. Drag the
+  slider back to see the grid contract. Pick a different solid point in
+  the bottom row. Which part of its binary representation stays fixed?
+- Continue to **Float64 spacing**. Choose $2^{52}$ and then $2^{53}$.
+  Watch the blue point at $x+1$. Drag the orange mark to $x-1$ and
+  repeat. Why do the two sides behave differently?
 - Follow the missing one into **Rounding**. Compare A and D to see
   how the same rule for ties sends two sums in opposite directions.
 - Compare the two routes at four significant bits. Slide up to 53 and
@@ -24,7 +26,7 @@ offline. No server, packages or compiler are needed to read it.
 
 The menu has a reduced motion setting. It starts with your system
 preference. You can use Tab and Enter on the figures, arrow keys on the
-sliders, power buttons and integer ruler, and Escape to close notes.
+sliders, grid points, power buttons and integer ruler, and Escape to close notes.
 Each figure has its own reset button.
 
 ## A single file to share
@@ -62,7 +64,16 @@ Kaleidoscope program and its expected binary64 result. The smaller
 precisions are deliberate simulations. In the square, the lower route
 uses the browser's binary64 arithmetic as a second evaluation.
 
-The number line keeps a fixed scale of one unit per integer tick as
+The four-bit illustration centres three intervals on the page, with the
+same length per unit in all three. A point keeps its index $k$ in
+the grid $2^e(1+k/8)$ as the exponent changes. The open right endpoint
+belongs to the next interval. Only the three rows represent machine
+numbers. Sliding between them interpolates positions in the drawing.
+The symmetry note allows every integer exponent. Real floating-point
+formats have a finite range.
+
+The first two rows meet at 16. The gaps on either side match the
+gaps at $2^{53}$ in binary64. The number line keeps a fixed scale as
 the centre $x = 2^e$ changes. In the normal range shown, the
 [binary64 format](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_math.html)
 gives 52 fraction bits after a leading one. The gap just above $x$
@@ -86,8 +97,9 @@ moves around the pentagon and the sum of the three local errors.
 [The Python replay](check.py) compares the five trees and 3,000 additions
 against the [research model](../../experiments/reassociation/sums.py).
 It checks both gaps at each of five powers of two with `math.nextafter`
-and checks 97 programs with the Chapter 3 executable, including all 45
-integer ruler positions across those powers and the Fibonacci examples.
+and checks 105 programs with the Chapter 3 executable, including the
+eight doubling paths, all 45 integer ruler positions across those powers
+and the Fibonacci examples.
 
 For an optional [browser walkthrough](browser.cjs), make the Playwright
 package and Chromium available to Node. Set `CHROMIUM` to a browser

@@ -255,9 +255,10 @@ inside `fib(4)`. What tree have we just built?
 
 In [The shape of a sum](passage/README.md), you can watch the calls turn
 into additions, drag an edge of the tree and discover a pentagon.
-In **Spacing**, put the marker at $x+1$ and change $x$ from $2^{52}$
-to $2^{53}$ to see the gap open. Open `book/passage/index.html` in a
-browser from your checkout.
+In **Spacing**, follow a single point as a grid of eight numbers doubles
+in width. Where the first two rows meet, 16 has neighbours 15 and 18.
+Find that same pattern at $2^{53}$ in `Float64`. Open
+`book/passage/index.html` in a browser from your checkout.
 
 Two of the trees in the last experiment give the exact answer. Can you
 get from one to the other, keeping the answer exact at every step?
