@@ -5,6 +5,10 @@ from one expression to the other without making a rounding error?*
 
 [All investigations](../README.md) · [The two compiler paths](../../README.md#what-well-build)
 
+Start in [Chapter 3](../../book/03-interpreter.md#does-grouping-matter-for-addition)
+to see how moving parentheses changes a branch. The [interpreter tests](../../tests/test_interpreter.mojo)
+run the five trees below as actual Kaleidoscope functions.
+
 ## Five ways to add four numbers
 
 Keep the leaves in order. At each internal node, add in binary64 and round

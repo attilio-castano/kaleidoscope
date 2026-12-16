@@ -235,8 +235,10 @@ floating-point optimization, bring back the program that returned 9 and 7.
 It gives us a concrete reason to state our language's arithmetic contract
 before comparing the two compilers.
 
-These are recommendations. The experiment lives entirely outside the
-library. A useful next comparison would give the explicit compiler the
+Follow these ideas in the [lexer](../../book/01-lexer.md),
+[parser](../../book/02-parser.md) and [interpreter](../../book/03-interpreter.md).
+This experiment retains its own unary grammar and staged evaluator so that
+its measurements can still be reproduced. A useful next comparison would give the explicit compiler the
 same resolved program, inputs and rounding policy, then ask how each
 compiler chooses which function bodies to share.
 

@@ -42,17 +42,24 @@ reinstalling anything.
 
 ```sh
 uv run --locked mojo run -I src tests/test_import.mojo
+uv run --locked mojo run -I src tests/test_lexer.mojo
+uv run --locked mojo run -I src tests/test_parser.mojo
+uv run --locked mojo run -I src tests/test_resolution.mojo
+uv run --locked mojo run --fp-mode contract=off -I src tests/test_interpreter.mojo
 ```
 
-Expect one passing test. Mojo resolves the import during compilation.
+Expect 25 passing tests across the five clients. Mojo resolves the import during compilation.
 If it can't find `kaleidoscope`, check the working directory and the
 `-I src` argument. The executable uses `std.testing.TestSuite` to discover
-and run the tests in the file. Run the first chapter's checks and inspect
-the tokens for an expression with
+and run the tests in the file. The [language reference](../book/language.md)
+specifies separate rounding. Use `--fp-mode contract=off` for evaluation.
+
+Follow a single expression through all three chapters.
 
 ```sh
-uv run --locked mojo run -I src tests/test_lexer.mojo
-uv run --locked mojo run -I src examples/tokens.mojo 'fib(x-1)'
+uv run --locked mojo run -I src examples/tokens.mojo '1 + 2 * 3;'
+uv run --locked mojo run -I src examples/tree.mojo '1 + 2 * 3;'
+uv run --locked mojo run --fp-mode contract=off -I src examples/run.mojo '1 + 2 * 3;'
 ```
 
 To format the library and tests in place, run

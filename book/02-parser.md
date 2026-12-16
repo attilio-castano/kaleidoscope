@@ -216,3 +216,5 @@ combining two answers, how much freedom do you have left in deciding
 what the whole tree means?
 
 [Optional interlude · The universal property of a syntax tree](free-algebra.md)
+
+[Next · Writing an interpreter](03-interpreter.md)

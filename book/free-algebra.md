@@ -147,3 +147,5 @@ There is another boundary to this picture. Imagine a rule for `if` that
 receives three **already computed numbers**. How could it skip a computation
 that never returns? Consider what else we might put in $D$ before we
 interpret our first conditional.
+
+[Next · Writing an interpreter](03-interpreter.md)

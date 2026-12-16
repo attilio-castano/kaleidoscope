@@ -12,20 +12,20 @@ This project is an attempt to find out.
 
 [Our vision](docs/vision.md) · [The Craft of Kaleidoscope](docs/craft.md) · [The Rhythm of Kaleidoscope](docs/rhythm.md)
 
-**[Begin Chapter 1](book/01-lexer.md)** · [The language of Part I](book/language.md)
+**[Begin Chapter 1](book/01-lexer.md)** · [The language of Part I](book/language.md) · [Run the interpreter](book/03-interpreter.md)
 
 ## Toolchain
 
 Kaleidoscope is a Mojo source library. We target **Mojo 1.3** and use [uv](https://docs.astral.sh/uv/getting-started/installation/) to install the compiler pinned in [uv.lock](uv.lock).
 
-With uv and a C linker installed, run the import test from the repository root.
+With uv and a C linker installed, run the opening program from the repository root.
 
 ```sh
 uv sync --locked
-uv run --locked mojo run -I src tests/test_import.mojo
+uv run --locked mojo run --fp-mode contract=off -I src examples/run.mojo
 ```
 
-Expect one passing test. The [development guide](docs/development.md) explains the setup, how to inspect generated code and how we evaluate newer toolchains.
+Expect `55.0`. The [development guide](docs/development.md) explains the setup, how to run the tests, inspect generated code and evaluate newer toolchains.
 
 ## What we'll build
 
@@ -77,13 +77,13 @@ We'll explore all three ways to run the same program.
 
 ## Part I — Building a language
 
-We'll learn how to represent programs and give them meaning.
+The first draft of Part I is ready to read and run. Parts II–V are the outline for the rest of the book.
 
 | Chapter | Topic | Guiding question |
 | --- | --- | --- |
 | 01 | [The Kaleidoscope language and lexer](book/01-lexer.md) | How do we discover words in a sequence of characters? |
 | 02 | [Parsing and abstract syntax trees](book/02-parser.md) | How do we represent the structure of a program? |
-| 03 | Writing an interpreter | What does it mean to execute a program? |
+| 03 | [Writing an interpreter](book/03-interpreter.md) | What does it mean to execute a program? |
 
 We'll explore Mojo's unions, pattern matching, ownership and value semantics as we encounter problems they help solve.
 
