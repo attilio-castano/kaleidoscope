@@ -19,7 +19,7 @@ Yet I expect a computer to do considerably less work the second time.
 We'll return to that puzzle in Chapter 3. For now I'd be delighted if we
 could teach the computer to count to four.
 
-Let's take a piece of the fourth line and number its characters.
+Let's take a piece of the fifth line and number its characters.
 
 ```text
     f i b ( x - 1 )
@@ -145,7 +145,7 @@ and every token in the result carry the same origin. Mojo can check that
 we keep the source alive for as long as those tokens borrow it.
 
 Imagine reading a line at an interactive prompt, defining `square` and
-then discarding the line. We'd like to use `square` again tomorrow. By
+then discarding the line. We'd like to use `square` on the next line. By
 the time we've finished reading the definition we'll need to own the name
 or keep the text it came from. Keep that question in mind for Chapter 2.
 

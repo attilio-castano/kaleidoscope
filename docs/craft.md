@@ -15,8 +15,8 @@ a simpler implementation. We intend to cultivate both abilities together.
 document describes the qualities we value in the library, the book and the
 relationship between them.
 
-The examples below are design sketches. We will discover their precise
-expression in Mojo as we build the library.
+You can run the [two little clients](#3-write-a-library) with the Part I
+library. The examples of later compiler stages are design sketches.
 
 ## 1. Begin with a little program
 
@@ -102,7 +102,8 @@ expression without parsing a source file.
 A reader interested in code generation should be able to examine the
 result without executing it.
 
-We imagine ordinary Mojo programs like these.
+Try these two Mojo programs. The first has everything it needs to show
+us the tokens. The second runs the same arithmetic.
 
 ```mojo
 from kaleidoscope.syntax import tokenize
@@ -114,12 +115,17 @@ def main() raises:
 
 ```mojo
 from kaleidoscope.syntax import parse
+from kaleidoscope.resolution import resolve
 from kaleidoscope.interpreter import evaluate
 
 def main() raises:
     var program = parse("1 + 2 * 3;")
-    print(evaluate(program))
+    print(evaluate(resolve(program^)))
 ```
+
+The [development guide](development.md#run-the-tests-and-format-the-source)
+shows how to run the [lexer](../examples/tokens.mojo) and
+[interpreter](../examples/run.mojo) on an expression of your choice.
 
 The command-line compiler, the interpreter's interactive prompt, the
 examples in the book and our experimental tools should all be clients
@@ -159,11 +165,10 @@ Perhaps the tokens.
 Perhaps the syntax tree.
 
 ```text
-Function square
-  Parameter x
-  Multiply
-    Variable x
-    Variable x
+#0 = x
+#1 = x
+#2 = #0 * #1
+def square(x) = #2
 ```
 
 Perhaps the intermediate representation, the optimized program or the
@@ -349,10 +354,9 @@ Parse error.
 We could also report
 
 ```text
-error: expected an expression after '*'
-
-  2 |     x * ;
-    |         ^
+line 2, byte 22: expected an expression after '*'
+    x * ;
+        ^
 ```
 
 The second message teaches something about the language.

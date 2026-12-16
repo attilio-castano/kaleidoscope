@@ -316,8 +316,9 @@ and evaluate a tree. Notice how often we have written the same recursion.
 Can we specify everything the evaluator needs to know by saying what to do
 with a leaf and how to combine two answers?
 
-An optional mathematical interlude can now ask for the universal property
-of a syntax tree. State it precisely, construct the map and give the proof.
+An [optional mathematical interlude](../book/free-algebra.md) can now ask
+for the universal property of a syntax tree. State it precisely, construct
+the map and give the proof.
 Then let the reader find that map in the library. A reader in a hurry to
 write their first compiler should be able to continue with the next chapter.
 
@@ -347,6 +348,11 @@ every input require?
 We want the playground to run the library's computations or display
 their recorded results with a way to reproduce them. Each experiment
 should also be possible from a little program outside the playground.
+
+Try our first example, the [pentagon of floating-point addition](../experiments/reassociation/README.md#run-the-diagram).
+The five vertices are five expressions you can give to the Chapter 3
+interpreter. Two give the exact sum. Can you get from one to the other
+without leaving it?
 
 ## 8. Keeping Kaleidoscope small
 

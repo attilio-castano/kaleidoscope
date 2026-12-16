@@ -120,13 +120,13 @@ The underscore says we have no further use for the spelling. To evaluate
 the caller.
 
 There is a small piece of mathematics in this code. Write $\rho$ for
-the environment and $\llbracket e\rrbracket_\rho$ for the result of
+the environment and $[\![e]\!]_\rho$ for the result of
 evaluating $e$. In the case of subtraction we have
 
 $$
-\llbracket e_1-e_2\rrbracket_\rho =
+[\![e_1-e_2]\!]_\rho =
 \operatorname{round}_{64}\big(
-\llbracket e_1\rrbracket_\rho-\llbracket e_2\rrbracket_\rho
+[\![e_1]\!]_\rho-[\![e_2]\!]_\rho
 \big)
 $$
 

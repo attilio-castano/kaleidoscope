@@ -43,7 +43,7 @@ result = #4
 Start at `#4`. The root is an addition. Its left child is `#0`, a number.
 Follow `#3` to the multiplication. The first picture is hiding in that list.
 
-Try to predict the five lines for the other tree. Which number will we
+Try to predict the five numbered lines for the other tree. Which number will we
 give to the addition this time?
 
 ```sh
