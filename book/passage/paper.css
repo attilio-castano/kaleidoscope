@@ -78,7 +78,9 @@ code { font-family:var(--mono) }
 .ends button { min-height:34px; text-transform:uppercase }
 #inputs { font-size:clamp(18px,1.5vw,24px); max-width:100% }
 #total { margin-top:8px }
-.links { font:15px/2 var(--sans); color:var(--blue) }
+.links { display:grid; justify-items:start; gap:2px }
+.square { display:grid; grid-template-columns:1fr .4fr 1fr; align-items:center; text-align:center; font:26px/1.25 var(--serif); color:var(--blue); max-width:310px; margin:24px auto }
+.square span { color:var(--hot) }
 .explain { color:var(--blue); text-decoration:underline; text-underline-offset:4px; font-size:15px; min-height:38px }
 .sheet .formula { font:22px/1.4 var(--serif) }
 
@@ -184,6 +186,12 @@ dialog::backdrop { background:#15203960; backdrop-filter:blur(3px) }
  .controls button:not(.icon) { font-size:13px; padding:8px 10px; min-height:38px }
  .count { font-size:12px }
  .sheet { padding:28px 20px }
+ #art .tiny { font-size:21px }
+ #art .label { font-size:21px }
+ #art #lens text:not([class~="label"],[class~="tiny"]) { font-size:25px!important }
+ #art #map text { font-size:25px }
+ #art #map .digits { font-size:20px!important }
+ #art #map .tiny { font-size:19px!important }
 }
 @media (max-width:900px) and (max-height:550px) and (orientation:landscape) {
  :root { --stage:0px; --head:44px }

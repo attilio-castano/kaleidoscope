@@ -53,7 +53,7 @@
     <section id="calls">
       <div class="intro">
         <div class="kicker">Part I <span></span> Chapter 03</div>
-        <h1>The shape<br>of a <em>sum</em></h1>
+        <h1>The shape <br>of a <em>sum</em></h1>
         <p>What does a Fibonacci number have to do with a pentagon?</p>
       </div>
       <div class="body">
@@ -82,7 +82,7 @@
       <h2>Hold the leaves<br><em>still.</em></h2>
       <p>Take three pieces of a sum. Any piece can be a whole tree. We can join the first two, or the last two.</p>
       <div class="formula">(a + b) + c <span>↔</span> a + (b + c)</div>
-      <p>That change is a <strong>rotation</strong>. Try turning either marked edge. Watch which branches move and which keep their shape.</p>
+      <p>That change is a <strong>rotation</strong>. Drag either marked edge slowly. Watch which branches move and which keep their shape.</p>
       <p>With four leaves, how many different trees can you reach? And can you get home without retracing a step?</p>
       <a href="#pentagon" class="next">See the whole map</a>
     </section>
@@ -90,7 +90,7 @@
       <div class="kicker">04 <span></span> The associahedron</div>
       <h2>Five ways<br>to <em>add.</em></h2>
       <p>There are five trees. Each has two moves. Follow them around and they close into a pentagon.</p>
-      <p>The trees are its vertices, the rotations its edges. Fill in the pentagon and you have the <strong>associahedron</strong> for four inputs.</p>
+      <p>The trees are its vertices, the rotations its edges. Fill in the pentagon and you have the <strong>associahedron</strong> for four inputs. Our Fibonacci tree is D.</p>
       <p>Put <i>x</i> = 4. Every tree gives seven. Now try a number large enough to swallow a one.</p>
       <div class="choice" id="scale" aria-label="Choose x">
         <button data-value="small"><i>x</i> = 4</button>
@@ -103,8 +103,8 @@
     <section id="rounding">
       <div class="kicker">05 <span></span> Binary64</div>
       <h2>Halfway<br><em>between.</em></h2>
-      <p>Set <i>x</i> = 2<sup>53</sup> and start with tree A. In this part of the number line, consecutive binary64 numbers are two units apart.</p>
-      <p>Adding one lands exactly halfway. We choose the neighbour with an even last bit. Here that’s <i>x</i> itself. Add one again. And again.</p>
+      <p>Set <i>x</i> = 2<sup>53</sup> and start with tree A. Our interpreter keeps 53 significant binary digits. Starting here, consecutive numbers it can store are two units apart.</p>
+      <p>Adding one lands exactly halfway. We choose the neighbour whose last stored bit is zero. Here that’s <i>x</i> itself. Add one again. And again.</p>
       <p>Now try D, the tree we got from Fibonacci. Three ones arrive together. The tie breaks the other way.</p>
       <div class="choice" id="compare" aria-label="Compare groupings">
         <button data-value="0">A · One at a time</button>
@@ -138,7 +138,10 @@
       <p>No path between the two stays exact. The short route overshoots by four. The long route falls short by four.</p>
       <p>We began with one plus sign. We ended up asking which paths through a space of programs preserve an answer.</p>
       <p>What would a compiler have to know before it could move the parentheses for <em>every</em> input?</p>
-      <p class="links"><a href="../free-algebra.md">The universal property of a tree</a><br><a href="../../experiments/reassociation/README.md">The mathematics of reassociation</a></p>
+      <div class="links">
+        <button class="explain" id="algebra">Which diagram still commutes?</button>
+        <button class="explain" id="geometry">Beyond the pentagon</button>
+      </div>
       <a href="#calls" class="next again">Back to the beginning</a>
     </section>
   </article>

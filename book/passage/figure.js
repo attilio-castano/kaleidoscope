@@ -281,7 +281,8 @@ const Figure = (() => {
     body+=text(300,167,`TREE ${names[index]}`,"tiny accent",17) +
       text(300,213,expression(trees[index],tags),"",25) +
       text(300,254,"= "+(paths?results[index].value:show(results[index])),
-        paths&&results[index].error?"rust":"accent",paths && results[index].value>100000000000n?19:27);
+        (paths&&results[index].error?"rust":"accent")+
+        (paths && results[index].value>100000000000n?" digits":""),paths && results[index].value>100000000000n?19:27);
     $("map").innerHTML=body;
     if (click?.startsWith("vertex-")) $("map").querySelector('[data-key="'+click+'"]')?.focus({preventScroll:true});
     $("construction").innerHTML = `<ellipse cx="300" cy="209" rx="202" ry="158" class="guide"/>`;
@@ -339,13 +340,14 @@ const Figure = (() => {
   function showLedger(index,result, ms) {
     prepare("detail","Step errors and their sum for "+Sums.names[index]);
     const p=result.exact/2n-6n;
-    const print=n=>n>=2n*p?"2M + "+(n-2n*p):n>=p?n===p?"M":"M + "+(n-p):String(n);
+    const print=n=>p<1000n ? String(n) :
+      n>=2n*p?"2M + "+(n-2n*p):n>=p?n===p?"M":"M + "+(n-p):String(n);
     let html=text(300,30,"Tree "+Sums.names[index]+"   ·   "+Sums.expression(Sums.trees[index],["a","b","c","d"]),"",28);
     html+=text(300,74,"M = "+p,"label");
     html+=text(133,117,"ADDITION","tiny")+text(353,117,"RESULT","tiny")+text(514,117,"ERROR","tiny");
     result.steps.forEach(({a,b,value,error},i)=>{
       const y=163+i*63;
-      const operand=n=>n>p?"("+print(n)+")":print(n);
+      const operand=n=>p>=1000n && n>p?"("+print(n)+")":print(n);
       html+=group(0,y,path("M23 -31H577","#a7b1c3")+
         text(132,0,operand(a)+" + "+operand(b),"",22)+text(253,0,"→","label",21)+
         text(353,0,print(value),"",22)+text(514,0,signed(error),error?"rust":"accent",24));

@@ -19,8 +19,11 @@
   let event=0, phase=1, bits=4, ledger=2, route="", stops=[0];
   const fraction = el => el.style.setProperty("--frac",100*(+el.value - +el.min)/(el.max-el.min)+"%");
   const press = (id,value) => all("#"+id+" button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.value===String(value)));
+  let lastCaption="";
   const caption = (line,sub="") => {
-    $("caption").innerHTML=`<span>${line}</span>${sub?`<small>${sub}</small>`:""}`;
+    const content=`<span>${line}</span>${sub?`<small>${sub}</small>`:""}`;
+    if (content!==lastCaption) $("caption").innerHTML=content;
+    lastCaption=content;
   };
   const setPlaying = () => {
     if (!$("play")) return;
@@ -90,7 +93,8 @@
     $("time").setAttribute("aria-valuetext",f<.5?"Calls":f<1.5?"Additions":"With x");
     const text=f<.5?"fib(4)":f<1.5?"(1 + 1) + 1":"<i>x</i> + ((1 + 1) + 1)";
     caption(text,"Drag the slider to move between representations.");
-    $("attach").innerHTML=f>=1.5?"Remove <i>x</i>":"Add <i>x</i> on the left";
+    const button=f>=1.5?"Remove <i>x</i>":"Add <i>x</i> on the left";
+    if ($("attach").innerHTML!==button) $("attach").innerHTML=button;
   }
   function moveSum(to) {
     stop();
@@ -129,7 +133,7 @@
     const line=trail.length===1 ? `Tree ${names[i]} returns <b>${data[i].value}</b>` :
       trail.map(j=>names[j]).join(" → ")+" · "+(changed?"Answer changed":"Same answer");
     caption(line,
-      "Solid edges keep the answer. Dashed edges change it.");
+      "Solid edges keep the answer. Dashes mark a change.");
     $("mapNote").textContent=kind==="small"?"Every intermediate result fits exactly. Try a larger x.":
       kind==="lost"?"A, B and C give three different answers. D is the tree from Fibonacci.":"A and C agree. Select A and use the step buttons to find a route to C that keeps the answer.";
     $("left").textContent="←  Step to "+names[(i+4)%5];
@@ -162,7 +166,7 @@
     $("total").textContent=`Exact sum = ${data[i].exact}. ${bits===53?"This is the precision of the Chapter 3 interpreter.":"Move the slider. The two large inputs grow with the precision. What stays the same?"}`;
     all("#routes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.path===route));
     caption(stops.map(v=>names[v]+" "+Figure.signed(data[v].error)).join(" → "),
-      "Signed error at each stop · "+(route&&i===2?"Same destination. Try the other route.":"Follow an edge or inspect any tree."));
+      "Signed errors · "+(route&&i===2?"Compare the other route.":"Step along an edge or select a tree."));
     $("left").textContent="←  Step to "+names[(i+4)%5];
     $("right").textContent="Step to "+names[(i+1)%5]+"  →";
   }
@@ -310,6 +314,8 @@
   $("binary").onclick=()=>setBits(53);
 
   const drawer=$("drawer");
+  const reference=(file,title)=>document.documentElement.hasAttribute("data-portable")?
+    "":`<a href="${file}">${title}</a>`;
   function open(title,body) {
     stop();
     $("panelTitle").textContent=title;
@@ -317,6 +323,23 @@
   }
   $("close").onclick=()=>drawer.close();
   drawer.onclick=e=>{ if (e.target===drawer) drawer.close(); };
+  $("algebra").onclick=()=>open("A square that still commutes",`
+    <p>Give me two trees, <i>P</i> and <i>Q</i>. I can join them under a new plus sign and run the interpreter. Or I can run it on each tree and add the two answers.</p>
+    <div class="square" aria-label="Join and then evaluate, or evaluate both and then add">
+      <i>P , Q</i><span>→</span><i>P + Q</i>
+      <span>↓</span><span></span><span>↓</span>
+      <i>p , q</i><span>→</span><i>p ⊕ q</i>
+    </div>
+    <p>Write ⊕ for rounded addition. The paths agree because that’s exactly how we defined evaluation. Give me the values of the leaves and the operation at a fork, and every answer in the tree is forced.</p>
+    <p>The pentagon asks a different question. May we change the tree itself? To forget all the parentheses we would need associativity. Our square never asked for it.</p>
+    ${reference("../free-algebra.md","Read the proof of the universal property")}`);
+  $("geometry").onclick=()=>open("Which ones survived?",`
+    <p>With more leaves we can ask how many separate regions of exact answers there are. Begin with two large opposite numbers, <i>M</i> and −<i>M</i>. Take <i>M</i> = 2<sup>110</sup> in binary64.</p>
+    <p class="formula">(M + (−M)) + 1 = 1<br>M + ((−M) + 1) = 0</p>
+    <p>In the first tree the masks cancel. In the second the one disappears before they meet.</p>
+    <p>Repeat that triple four times and insert −2 just after the first <i>M</i>. The exact sum is two. Among 208,012 trees, 18,478 give two. They form six separate regions under rotations that keep the answer exact.</p>
+    <p>Why six? In this example each region remembers <em>which two</em> of the four ones survived. There are six ways to choose them.</p>
+    ${reference("../../experiments/reassociation/README.md","Explore the proof and the experiment")}`);
   $("why").onclick=()=>{
     ensure(5);
     const m=sample("exact",bits)[2];
@@ -355,8 +378,8 @@
       <button id="copy" class="action">Copy program</button>
       <p>Run from the repository root after setup. Pass the program as a single quoted argument.</p>
       <pre>uv run --locked mojo run --fp-mode contract=off -I src examples/run.mojo '…'</pre>
-      <a href="../03-interpreter.md">Read Chapter 3</a>
-      <a href="./README.md">How the figures are checked</a>`);
+      ${reference("../03-interpreter.md","Read Chapter 3")}
+      ${reference("./README.md","How the figures are checked")}`);
     $("copy").onclick=async e=>{
       try {await navigator.clipboard.writeText($("snippet").textContent);e.target.textContent="Copied"}
       catch {const r=document.createRange(); r.selectNodeContents($("snippet"));window.getSelection().removeAllRanges();window.getSelection().addRange(r);e.target.textContent="Selected · copy with your keyboard"}
