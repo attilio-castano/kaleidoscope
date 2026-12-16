@@ -1,0 +1,102 @@
+// Shared by the figures and the offline arithmetic checks. No DOM dependencies.
+const Sums = (() => {
+  const names = "ABCDE";
+  const shapes = [
+    [[[0, 1], 2], 3], [[0, 1], [2, 3]], [0, [1, [2, 3]]],
+    [0, [[1, 2], 3]], [[0, [1, 2]], 3]
+  ];
+
+  // Identify an addition by its gap between consecutive leaves. A rotation
+  // changes the parent of a gap but never the order of the gaps.
+  function tree(shape) {
+    if (typeof shape === "number") return {id: "l" + shape, first: shape, last: shape};
+    const left = tree(shape[0]), right = tree(shape[1]);
+    return {id: "p" + left.last, first: left.first, last: right.last, left, right};
+  }
+  const trees = shapes.map(tree);
+
+  function expression(t, leaves, outer = true) {
+    if (!t.left) return String(leaves[t.first]);
+    const s = expression(t.left, leaves, false) + " + " + expression(t.right, leaves, false);
+    return outer ? s : "(" + s + ")";
+  }
+
+  function moves(i) {
+    const result = [];
+    function visit(t, replace) {
+      if (!Array.isArray(t)) return;
+      const [a, b] = t;
+      function move(child, rotated) {
+        const shape = replace(rotated);
+        const target = shapes.findIndex(s => JSON.stringify(s) === JSON.stringify(shape));
+        result.push({parent:tree(t).id, child:tree(child).id, target});
+      }
+      if (Array.isArray(a)) move(a, [a[0], [a[1], b]]);
+      if (Array.isArray(b)) move(b, [[a, b[0]], b[1]]);
+      visit(a, x => replace([x, b]));
+      visit(b, x => replace([a, x]));
+    }
+    visit(shapes[i], x => x);
+    return result;
+  }
+
+  // Positive integer samples only. Never send an exact sum through Number
+  // before rounding. In particular 2^53 + 1 must survive until the tie test.
+  function round(n, bits) {
+    const step = 1n << BigInt(Math.max(0, n.toString(2).length - bits));
+    const lo = n / step * step, hi = lo + step;
+    const tie = n - lo === hi - n;
+    const value = n - lo < hi - n || (tie && lo / step % 2n === 0n) ? lo : hi;
+    return {lo, hi, tie, value, error: value - n};
+  }
+
+  function evaluate(i, leaves, bits = 53) {
+    const steps = [];
+    function visit(t) {
+      if (!t.left) return leaves[t.first];
+      const a = visit(t.left), b = visit(t.right), sum = a + b;
+      const step = {t, a, b, sum, ...round(sum, bits)};
+      steps.push(step);
+      return step.value;
+    }
+    const value = visit(trees[i]);
+    const exact = leaves.reduce((a,b) => a + b);
+    return {steps, value, exact, error:value - exact};
+  }
+
+  function sample(kind, bits = 53) {
+    const m = 1n << BigInt(bits);
+    if (kind === "exact") return [1n, 5n, m, m + 6n];
+    if (kind === "round") return [m + 2n, 1n, 1n, 1n];
+    if (kind === "lost") return [m, 1n, 1n, 1n];
+    if (kind === "small") return [4n, 1n, 1n, 1n];
+    throw Error("Unknown experiment");
+  }
+
+  // Record the calls in the order of the two recursive operands. Assign the
+  // same gap and leaf identities used in x + fib(4), leaving space for x.
+  const calls = [], events = [];
+  let nextLeaf = 1;
+  function fib(n) {
+    const call = {n, start:events.length};
+    calls.push(call);
+    events.push({call, returning:false});
+    if (n < 3) {
+      call.shape = nextLeaf++;
+      call.value = 1;
+    } else {
+      call.left = fib(n-1);
+      call.right = fib(n-2);
+      call.shape = [call.left.shape, call.right.shape];
+      call.value = call.left.value + call.right.value;
+    }
+    call.id = tree(call.shape).id;
+    call.finish = events.length;
+    events.push({call, returning:true});
+    return call;
+  }
+  const root = fib(4);
+  const start = shapes.findIndex(t => JSON.stringify(t) === JSON.stringify([0, root.shape]));
+  return {names, shapes, trees, expression, moves, round, evaluate, sample, calls, events, start};
+})();
+if (typeof module !== "undefined") module.exports = Sums;
