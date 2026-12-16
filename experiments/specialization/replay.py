@@ -62,6 +62,30 @@ def demos():
     print("Fibonacci, square and user-defined inspection examples passed")
 
 
+def rounding():
+    for contract, prediction, changes in [
+        ("off", "separate", 0),
+        ("fast", "fused", 13898700),
+    ]:
+        if contract == "fast" and not APPLE:
+            continue  # Permitting contraction does not require it.
+        client = WORK / f"rounding-{contract}"
+        build(LAB / "rounding.mojo", client, contract=contract)
+        result = output(client, prediction)
+        expect(result, f"inputs 13898702 changed branches {changes}")
+        print(contract, result)
+        if APPLE:
+            text = output("otool", "-tv", client)
+            client.with_suffix(".disasm").write_text(text + "\n")
+            for prefix in ("frozen", "static"):
+                for op in ("poly", "choice"):
+                    if f"\tbl\t_{prefix}_{op}" not in text:
+                        raise AssertionError(f"Review calls to {prefix}_{op}")
+            for name in ("static_poly", "static_choice"):
+                body = text.split(f"_{name}:\n", 1)[1].split("\n_", 1)[0]
+                expect("fmadd" in body, contract == "fast")
+
+
 def bodies(source, kind):
     # Compare exported functions by name. Discard only local block numbers.
     path = WORK / (source.stem + "." + kind)
@@ -156,6 +180,7 @@ def main():
         "inline.py",
     ):
         run(sys.executable, "-u", LAB / script, timeout=600)
+    rounding()
     loops()
     algebra()
     print("Replay passed. See build/specialization/ for generated files.")
