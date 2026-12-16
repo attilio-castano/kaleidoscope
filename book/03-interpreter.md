@@ -244,10 +244,21 @@ Adding two takes us exactly to the next number. Adding one lands halfway.
 The tie breaks toward the even last significand bit, which here takes us
 back to where we started. Add one again and we face the same tie.
 
-We have changed which branch runs by changing the shape of a tree. With
-four summands we can [run a whole diagram](../experiments/reassociation/README.md#run-the-diagram)
-using the executable you just built. Try to get from one exact answer
-to another, keeping the answer exact at every step.
+We have changed which branch runs by changing the shape of a tree.
+
+## One more summand
+
+Change the three in `x + fib(3)` to a four. Now follow the two additions
+inside `fib(4)`. What tree have we just built?
+
+In [The shape of a sum](passage/README.md), you can watch the calls turn
+into additions, drag an edge of the tree and discover a pentagon. Open
+`book/passage/index.html` in a browser from your checkout.
+
+Two of the trees in the last experiment give the exact answer. Can you
+get from one to the other, keeping the answer exact at every step?
+You can also [reproduce the five computations](../experiments/reassociation/README.md#run-the-diagram)
+using the executable you just built.
 
 ## Keep the interpreter
 

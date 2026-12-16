@@ -9,6 +9,10 @@ Start in [Chapter 3](../../book/03-interpreter.md#does-grouping-matter-for-addit
 to see how moving parentheses changes a branch. The [interpreter tests](../../tests/test_interpreter.mojo)
 run the five trees below as actual Kaleidoscope functions.
 
+For an interactive route into this question, follow [The shape of a sum](../../book/passage/README.md)
+from the call tree of `fib(4)` to the two routes around the pentagon.
+Change the precision from four bits to 53 and see what stays fixed.
+
 ## Run the diagram
 
 After [setup](../../docs/development.md), build the interpreter and use it

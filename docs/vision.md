@@ -349,10 +349,15 @@ We want the playground to run the library's computations or display
 their recorded results with a way to reproduce them. Each experiment
 should also be possible from a little program outside the playground.
 
-Try our first example, the [pentagon of floating-point addition](../experiments/reassociation/README.md#run-the-diagram).
-The five vertices are five expressions you can give to the Chapter 3
-interpreter. Two give the exact sum. Can you get from one to the other
-without leaving it?
+In [The shape of a sum](../book/passage/README.md) the tree of calls to
+`fib(4)` becomes a tree of additions. Bring in one more leaf, move a pair
+of parentheses and discover the pentagon. A reader can stop a rotation
+halfway through and turn it back. The ordered leaves stay put.
+
+The [five vertices](../experiments/reassociation/README.md#run-the-diagram)
+are expressions you can give to the Chapter 3 interpreter. The browser
+computes with a small arithmetic model. We check its binary64 examples
+against the interpreter and each rounding decision against a second model.
 
 ## 8. Keeping Kaleidoscope small
 

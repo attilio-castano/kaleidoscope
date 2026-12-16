@@ -140,6 +140,9 @@ values on letters.
 
 Which part of this argument fails for floating-point addition? Try the
 [five trees on four letters](../experiments/reassociation/README.md).
+In the last section of [The shape of a sum](passage/README.md), run the
+interpretation square for two different trees. Which paths still agree?
+
 The distinction between building a tree and identifying trees by equations
 will matter when we start optimizing programs.
 

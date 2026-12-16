@@ -14,6 +14,8 @@ This project is an attempt to find out.
 
 **[Begin Chapter 1](book/01-lexer.md)** · [The language of Part I](book/language.md) · [Run the interpreter](book/03-interpreter.md)
 
+**[The shape of a sum](book/passage/README.md)** is our first interactive essay. Follow `fib(4)` into a pentagon of possible computations. Open `book/passage/index.html` from a checkout to read it offline.
+
 ## Toolchain
 
 Kaleidoscope is a Mojo source library. We target **Mojo 1.3** and use [uv](https://docs.astral.sh/uv/getting-started/installation/) to install the compiler pinned in [uv.lock](uv.lock).
