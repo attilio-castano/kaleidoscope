@@ -12,6 +12,12 @@ This project is an attempt to find out.
 
 [Our vision](docs/vision.md) · [The Craft of Kaleidoscope](docs/craft.md)
 
+## Toolchain
+
+Kaleidoscope targets **Mojo 1.3**. We'll regularly try the latest releases and nightly builds of Mojo, MLIR and LLVM to explore new compiler techniques.
+
+Once we have runnable examples, we'll pin the exact toolchain we've tested so readers can reproduce them. We'll check the library and book examples together before updating those versions.
+
 ## What we'll build
 
 We'll start with a familiar little program.

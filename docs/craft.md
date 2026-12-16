@@ -200,6 +200,25 @@ Our understanding of idiomatic Mojo will evolve. We should be willing to
 rewrite earlier constructions when we discover something substantially
 better.
 
+### Stay close to the frontier
+
+Before designing a substantial abstraction, find out what the latest
+Mojo toolchain already makes possible. Read the current documentation,
+study the implementation of the Mojo standard library and look for related
+examples in Modular's compiler work. Do the same for MLIR and LLVM when
+working on a pass or a lowering.
+
+Try a promising technique on a little program. Can we express the idea
+more directly? What changes in the generated code? What would a reader
+need to understand to use it?
+
+When a new feature gives us a clearer way to express an idea, teach it.
+When an experimental capability opens an interesting question, investigate
+it and record the exact build that made the experiment possible.
+
+Keep the book's examples reproducible with the
+[project toolchain](../README.md#toolchain).
+
 ## 6. Earn generality
 
 Our first interpreter may contain a perfectly ordinary recursive function.

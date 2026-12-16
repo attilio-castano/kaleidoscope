@@ -101,6 +101,23 @@ We want Kaleidoscope to become an example of beautiful, idiomatic Mojo
 programming. We expect our understanding of what that means to develop
 alongside Mojo itself.
 
+### A modern compiler tutorial
+
+**How does writing a compiler in Mojo change the way we should build it?**
+
+Consider our interpreter. If we knew we would someday try to specialize
+it at compile time, would we choose a different representation for a
+program? Would we write the evaluator differently?
+
+We want to revisit familiar questions in compiler construction as new
+techniques become available. We'll explore how Mojo's compile-time
+programming can change the design of an interpreter, how MLIR can preserve
+the structure of a computation and how LLVM can optimize the resulting
+code. We'll also investigate where formal verification can help us justify
+the transformations we make along the way.
+
+Some of what we learn may change how we teach the very first chapters.
+
 ## 4. Many descriptions of a computation
 
 Consider a matrix $A$.
