@@ -10,7 +10,7 @@ What would the Kaleidoscope tutorial look like if we wrote it today?
 
 This project is an attempt to find out.
 
-[Our vision](docs/vision.md) · [The Craft of Kaleidoscope](docs/craft.md)
+[Our vision](docs/vision.md) · [The Craft of Kaleidoscope](docs/craft.md) · [The Rhythm of Kaleidoscope](docs/rhythm.md)
 
 ## Toolchain
 
@@ -152,6 +152,10 @@ Try giving both arguments the largest finite number your floating-point type can
 We'll return to the question we started with. What does it mean for our two ways of compiling a program to agree? What can we learn by running them side by side, and what would it take to prove that an optimization preserves the meaning of every program it transforms?
 
 We'll explore how mathematical reasoning can become part of the compiler itself.
+
+## Beyond the book
+
+Our [experiments](experiments/README.md) give us room to explore open questions in any order. Our first proposal returns to Fibonacci and asks [how much of the interpreter Mojo can eliminate](experiments/specialization/README.md) when we leave the input unknown.
 
 ## Acknowledgments
 
