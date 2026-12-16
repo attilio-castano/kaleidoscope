@@ -85,6 +85,8 @@ We'll learn how to represent programs and give them meaning.
 
 We'll explore Mojo's unions, pattern matching, ownership and value semantics as we encounter problems they help solve.
 
+Optional mathematical interludes will take a second look at things we've built. Why do printing a tree, counting its operations and evaluating it have so much in common? You can follow the compiler tutorial without a background in category theory.
+
 ## Part II — Building a compiler
 
 We'll follow the spirit of the original LLVM tutorial while introducing MLIR as an intermediate layer.
@@ -100,6 +102,8 @@ We'll follow the spirit of the original LLVM tutorial while introducing MLIR as 
 | 10 | Object files and debugging |
 
 As soon as our compiler can run a program, we'll have a way to check its work. We can run the same program through our interpreter and compare the results.
+
+We'll return to the conditional we interpreted in Chapter 3 when we learn to compile control flow. This time we have to generate code for both branches while ensuring that only one runs.
 
 By the end of this section, we'll have a working programming language capable of drawing the Mandelbrot set.
 
@@ -187,6 +191,10 @@ We'll explore how mathematical reasoning can become part of the compiler itself.
 ## Beyond the book
 
 Our [experiments](experiments/README.md) give us room to explore open questions in any order. In our [first investigation](experiments/specialization/README.md), we gave Mojo the definition of `fib` and left out the `10`. The resulting native function made direct recursive calls. The work of looking up nodes in the syntax tree had disappeared.
+
+Our [second investigation](experiments/reassociation/README.md) starts with five ways to add four numbers. Two give the exact sum. Can we move from one to the other by changing one pair of parentheses at a time, keeping the answer right at every step?
+
+We want to let readers [run the diagrams](docs/vision.md#a-playground-for-executable-diagrams), from the first characters of a program to the comparison of two compilers.
 
 ## Acknowledgments
 

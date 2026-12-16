@@ -186,6 +186,18 @@ Invest in printers, diagnostics, visualizations and small inspection tools.
 A good representation tells a story about the computation it describes.
 Give the reader the means to see that story.
 
+### Let the reader run a diagram
+
+Give a vertex a concrete value and an arrow an operation the reader can
+inspect. Say what the diagram claims. A line joining two trees might
+offer a rewrite to try. It takes a separate argument to show that the
+rewrite preserves meaning.
+
+Keep the drawing and the program in agreement. If a picture uses recorded
+results, supply the inputs, arithmetic assumptions and a way to regenerate
+them. Test a case in which the answers agree and one in which they differ.
+Make both outcomes legible without depending on color alone.
+
 ## 5. Write beautiful Mojo
 
 We want readers to learn Mojo by reading Kaleidoscope.

@@ -96,6 +96,17 @@ of them could the compiler have known before we supplied the 3?
 Each explanation should stand on what the reader already knows. A link
 to the investigation lets a curious reader take the longer route.
 
+Our [second investigation](../experiments/reassociation/README.md) took
+the opposite journey. We asked how to show a reader why parentheses
+matter. Five ways to add four numbers gave us a pentagon. Studying
+larger examples led us to ask which inputs survive rounding and why
+some spaces of computations resemble spheres.
+
+Bring the pentagon back when the reader learns about rewriting. Let the
+reader who wants to keep going find the [proof](../experiments/reassociation/topology.md).
+The research may need several pages to justify a theorem. The library
+may need only a test that two different trees stay different.
+
 Occasionally, the effort of explaining a design will reveal that we can
 make it simpler. Go back and change the library. Sometimes a reader's
 question will send us all the way back to an experiment.

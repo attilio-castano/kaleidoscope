@@ -59,6 +59,9 @@ will bring us closer to the physical machine.
 
 We want to understand these descriptions and the relationships between them.
 
+Three questions will keep recurring. How do we **represent** a computation?
+How do we **transform** it? What **survives** the transformation?
+
 ## 2. The pleasure of building things
 
 There is a particular pleasure in writing a programming language.
@@ -244,7 +247,47 @@ preserves the meaning of a program.
 Eventually, we would like to write a compiler capable of explaining why
 some of its transformations are correct.
 
-## 7. A library and a book
+### Back to Fibonacci
+
+Follow just the additions performed by `fib(5)`.
+
+```text
+           +
+         /   \
+        +     +
+       / \   / \
+      +   1 1   1
+     / \
+    1   1
+```
+
+Our definition contains a single addition sign. Running it has produced
+one of the fourteen ways to add five ones in order. Any of the fourteen
+gives five, even in floating-point arithmetic. Every intermediate answer
+is a small integer.
+
+Now let a stranger into the tree.
+
+```text
+def advance(x)
+    if x < x + fib(3) then 7 else 9;
+```
+
+Unfold `fib(3)`. Which part of `x + (1 + 1)` can we evaluate before we
+know `x`? If we first rearrange it to `(x + 1) + 1`, have we changed
+anything else?
+
+Give `x` the value $2^{53}$. In binary64 with ties rounded to even, the
+first program returns 7 and the second returns 9. We have changed the
+control flow of the program by moving a pair of parentheses.
+
+In Part I this is a question about how to read an expression. In Part II
+it becomes a question about optimization. In Part IV we ask what we can
+compute in advance. By Part V we want to know exactly when we can justify
+the change. Our [investigation of reassociation](../experiments/reassociation/README.md)
+begins with one more summand.
+
+## 7. A library, a book and a place to experiment
 
 The library and the book have a common subject and complementary
 responsibilities.
@@ -265,6 +308,45 @@ with its design should have everything they need to write a better one.
 
 We hope that the library will continue to be useful long after a reader
 has finished the book.
+
+### How much mathematics does a reader need?
+
+Begin with the curiosity of a programmer. Write a printer, count operations
+and evaluate a tree. Notice how often we have written the same recursion.
+Can we specify everything the evaluator needs to know by saying what to do
+with a leaf and how to combine two answers?
+
+An optional mathematical interlude can now ask for the universal property
+of a syntax tree. State it precisely, construct the map and give the proof.
+Then let the reader find that map in the library. A reader in a hurry to
+write their first compiler should be able to continue with the next chapter.
+
+The [investigations](../experiments/README.md) give harder questions room to
+develop. The route from moving parentheses to the topology of a space of
+programs can be as long as the mathematics requires. Discoveries should
+travel back in small, useful forms. A ten-line counterexample may change
+what we promise about arithmetic in the first interpreter.
+
+### A playground for executable diagrams
+
+What would it be like to read a mathematics book in which you could run
+the diagrams?
+
+We want to give the reader a playground alongside the text. Select a word
+and see the characters the lexer borrowed. Select one addition in the
+definition of `fib` and see each occasion on which the interpreter used
+it. Follow an expression through lowering and find its instructions.
+
+In a diagram of interpretations, change the meaning of multiplication
+and watch the same tree produce a number, a derivative or a program.
+In a diagram of transformations, try both paths on a concrete input.
+If the answers differ, we should be able to point to the first operation
+that explains the difference. If they agree, what would a proof for
+every input require?
+
+We want the playground to run the library's computations or display
+their recorded results with a way to reproduce them. Each experiment
+should also be possible from a little program outside the playground.
 
 ## 8. Keeping Kaleidoscope small
 
