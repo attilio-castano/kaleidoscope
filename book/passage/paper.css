@@ -7,7 +7,7 @@
   --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
 }
 * { box-sizing:border-box }
-html { scroll-behavior:smooth; scroll-padding-top:var(--head) }
+html { scroll-behavior:smooth }
 body { color:var(--ink); background:var(--paper); font:16px/1.5 var(--sans); margin:0 }
 button, a, input { color:inherit; font:inherit; touch-action:manipulation }
 button { background:none; border:0; cursor:pointer; padding:0 }
@@ -31,7 +31,7 @@ nav [aria-current]::before { content:""; border-radius:50%; background:currentCo
 #progress { position:absolute; left:0; bottom:-1px; height:2px; background:var(--blue); width:0 }
 main { width:min(89%,1296px); margin:auto; display:grid; grid-template-columns:39% 55%; column-gap:6% }
 article { grid-area:1 / 1; min-width:0 }
-section { min-height:calc(100svh - var(--head)); padding:72px 0; display:flex; flex-direction:column; justify-content:center; align-items:start }
+section { scroll-margin-top:var(--head); min-height:calc(100svh - var(--head)); padding:72px 0; display:flex; flex-direction:column; justify-content:center; align-items:start }
 section:first-child { padding:40px 0 }
 section + section { border-top:1px solid var(--rule) }
 section:last-child { padding-bottom:100px }
@@ -79,6 +79,8 @@ code { font-family:var(--mono) }
 #inputs { font-size:clamp(18px,1.5vw,24px); max-width:100% }
 #total { margin-top:8px }
 .links { font:15px/2 var(--sans); color:var(--blue) }
+.explain { color:var(--blue); text-decoration:underline; text-underline-offset:4px; font-size:15px; min-height:38px }
+.sheet .formula { font:22px/1.4 var(--serif) }
 
 /* A sticky, reversible figure. Keep labels and controls outside the SVG. */
 #plate { grid-area:1 / 2; position:sticky; top:var(--head); margin:0; height:calc(100svh - var(--head)); align-self:start; display:flex; flex-direction:column; justify-content:center; background:var(--paper); min-width:0 }
@@ -151,7 +153,7 @@ dialog::backdrop { background:#15203960; backdrop-filter:blur(3px) }
 }
 @media (max-width:900px) {
  :root { --head:56px; --stage:clamp(339px,48svh,470px) }
- html { scroll-padding-top:calc(var(--head) + var(--stage)) }
+ section, .body button, section button, section input, section a { scroll-margin-top:calc(var(--head) + var(--stage)) }
  nav { display:none }
  .brand { font-size:22px; gap:7px }
  .brand img { width:30px; height:30px }
@@ -159,7 +161,7 @@ dialog::backdrop { background:#15203960; backdrop-filter:blur(3px) }
  #contents { padding-left:14px }
  main { display:flex; flex-direction:column; width:min(88%,600px) }
  article, #calls { display:contents }
- .intro { order:-2; padding:32px 0 4px; scroll-margin-top:calc(-1 * var(--stage)) }
+ .intro { order:-2; padding:32px 0 4px }
  .intro h1 { font-size:clamp(58px,12vw,75px); margin-bottom:18px }
  h2 { font-size:clamp(43px,8vw,56px); margin-bottom:18px }
  .kicker { font-size:10px; margin-bottom:16px }

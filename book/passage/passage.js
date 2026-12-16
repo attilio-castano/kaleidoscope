@@ -114,9 +114,9 @@
     Figure.showRotation(i,visited,ms);
     caption(expression(trees[i],["x",1,1,1]),
       visited.size===5?"All five shapes found. Each step changes just one grouping.":
-      `${visited.size} of 5 shapes found · Tap or drag a blue handle.`);
-    $("left").textContent="↶  Rotate to "+names[(i+4)%5];
-    $("right").textContent="Rotate to "+names[(i+1)%5]+"  ↷";
+      `${visited.size} ${visited.size===1?"shape":"shapes"} found · Tap or drag a blue handle.`);
+    $("left").textContent="←  Rotate to "+names[(i+4)%5];
+    $("right").textContent="Rotate to "+names[(i+1)%5]+"  →";
   }
   const resultsFor=(k,p=53)=>trees.map((_,i)=>evaluate(i,sample(k,p),p));
   function showPentagon(i,ms=500) {
@@ -124,16 +124,20 @@
     const data=resultsFor(kind);
     press("scale",kind);
     Figure.showMap(i,data,trail,false,ms);
-    caption("Tree "+names[i]+" · "+expression(trees[i],["x",1,1,1])+" = <b>"+Figure.small(data[i].value,sample(kind)[0])+"</b>",
+    const values=trail.map(j=>data[j].value);
+    const changed=values.some(v=>v!==values[0]);
+    const line=trail.length===1 ? `Tree ${names[i]} returns <b>${data[i].value}</b>` :
+      trail.map(j=>names[j]).join(" → ")+" · "+(changed?"Answer changed":"Same answer");
+    caption(line,
       "Solid edges keep the answer. Dashed edges change it.");
     $("mapNote").textContent=kind==="small"?"Every intermediate result fits exactly. Try a larger x.":
-      kind==="lost"?"A, B and C give three different answers. D is where we started.":"A and C agree. Which route between them keeps the answer?";
+      kind==="lost"?"A, B and C give three different answers. D is the tree from Fibonacci.":"A and C agree. Select A and use the step buttons to find a route to C that keeps the answer.";
     $("left").textContent="←  Step to "+names[(i+4)%5];
     $("right").textContent="Step to "+names[(i+1)%5]+"  →";
   }
   function walk(delta) {
     const goal=(map+delta+5)%5;
-    trail.push(goal);
+    trail=trail.concat(goal).slice(-6);
     showPentagon(goal);
   }
   function showRounding(i,ms=0) {
@@ -154,8 +158,8 @@
     Figure.showMap(i,data,stops,true,ms);
     $("precision").textContent=bits;
     $("bits").value=bits;fraction($("bits"));
-    $("inputs").textContent=sample("exact",bits).join(" ,  ");
-    $("total").textContent=`Exact sum = ${data[i].exact}. ${bits===53?"This is the precision of the Chapter 3 interpreter.":"Each step rounds to the nearest "+bits+"-bit significand, ties to even."}`;
+    $("inputs").textContent=sample("exact",bits).join(",  ");
+    $("total").textContent=`Exact sum = ${data[i].exact}. ${bits===53?"This is the precision of the Chapter 3 interpreter.":"Move the slider. The two large inputs grow with the precision. What stays the same?"}`;
     all("#routes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.path===route));
     caption(stops.map(v=>names[v]+" "+Figure.signed(data[v].error)).join(" → "),
       "Signed error at each stop · "+(route&&i===2?"Same destination. Try the other route.":"Follow an edge or inspect any tree."));
@@ -170,7 +174,10 @@
       showPaths(600);
       if (stops.length===route.length) stop();
     };
-    timer=setInterval(next,1000);
+    if (Figure.reduced()) {
+      stops=[...path].map(c=>names.indexOf(c));
+      showPaths();
+    } else timer=setInterval(next,1000);
   }
   function movePath(i) {
     stop();route="";
@@ -186,6 +193,7 @@
   }
   function render(which,reset=false) {
     const former=scene;
+    drag=null;
     scene=which;stop();
     $("figNo").textContent="0"+(which+1);
     $("figTitle").textContent=titles[scene];
@@ -206,6 +214,7 @@
         else showSum(reset?1:phase);
         break;
       case 2:
+        if (former===3) {turn=map;visited.add(turn);}
         if (reset) {turn=start;visited=new Set([start]);}
         pair("","",delta=>showTurn((turn+delta+5)%5));
         showTurn(turn);break;
@@ -258,31 +267,47 @@
     const handle=e.target.closest(".handle");
     if(!handle) return;
     handle.setPointerCapture(e.pointerId);
-    drag={handle,x:e.clientX,y:e.clientY};
+    drag={handle,x:e.clientX,y:e.clientY,target:Number(handle.dataset.key.split("-")[1]),amount:0};
   });
   art.addEventListener("pointermove",e=>{
     if (!drag) return;
-    const {handle,x,y}=drag;
-    const dx=e.clientX-x, dy=e.clientY-y;
-    const degrees=Math.min(130,Math.hypot(dx,dy)*2);
-    handle.firstElementChild.nextElementSibling.style.rotate=degrees+"deg";
-    if (degrees>=100) { drag=null;activate(handle.dataset.key,false); }
+    const {x,y,target}=drag;
+    const d=Math.hypot(e.clientX-x,e.clientY-y);
+    if (d<5 && !drag.preview) return;
+    if (!drag.preview) drag.preview=Figure.previewRotation(turn,target);
+    drag.amount=Math.min(1,d/Math.min(125,art.clientWidth*.25));
+    drag.preview(drag.amount);
   });
   for (const ev of ["pointercancel","pointerup","lostpointercapture"]) {
-    art.addEventListener(ev,()=>{ if(drag) drag.handle.firstElementChild.nextElementSibling.style.rotate="";drag=null });
+    art.addEventListener(ev,()=>{
+      const held=drag;
+      drag=null;
+      if (!held?.preview) return;
+      showTurn(ev==="pointerup" && held.amount>=.45 ? held.target : turn,260);
+    });
   }
   $("reset").onclick=()=>render(scene,true);
-  $("attach").onclick=()=>{if(scene===1)moveSum(phase<1.5?2:1)};
+  // A text control can be visible just before its plate comes into view.
+  // Synchronize even when the reader jumps there by tabbing.
+  function ensure(which) {
+    if (scene!==which) {
+      sections[which].scrollIntoView({behavior:"instant"});
+      render(which);
+    }
+  }
+  $("attach").onclick=()=>{ensure(1);moveSum(phase<1.5?2:1)};
   all("#scale button").forEach(b=>b.onclick=()=>{
+    ensure(3);
     kind=b.dataset.value;trail=[map];showPentagon(map,0);
   });
   all("#compare button").forEach(b=>b.onclick=()=>{
-    stop();side=+b.dataset.value;showRounding(0,900);
+    ensure(4);stop();side=+b.dataset.value;showRounding(0,900);
   });
-  all("#routes button").forEach(b=>b.onclick=()=>takeRoute(b.dataset.path));
-  $("bits").oninput=e=>{bits=+e.target.value;showPaths()};
-  $("tiny").onclick=()=>{bits=4;showPaths()};
-  $("binary").onclick=()=>{bits=53;showPaths()};
+  all("#routes button").forEach(b=>b.onclick=()=>{ensure(5);takeRoute(b.dataset.path)});
+  function setBits(n) { ensure(5);bits=n;showPaths(); }
+  $("bits").oninput=e=>setBits(+e.target.value);
+  $("tiny").onclick=()=>setBits(4);
+  $("binary").onclick=()=>setBits(53);
 
   const drawer=$("drawer");
   function open(title,body) {
@@ -292,6 +317,19 @@
   }
   $("close").onclick=()=>drawer.close();
   drawer.onclick=e=>{ if (e.target===drawer) drawer.close(); };
+  $("why").onclick=()=>{
+    ensure(5);
+    const m=sample("exact",bits)[2];
+    const [a,b,c]=resultsFor("exact",bits);
+    open("Moving the gap",`
+      <p>Four significant bits let us keep a leading one and three more binary digits. Near sixteen, we can write 1.000 × 2⁴ and 1.001 × 2⁴. Those numbers are 16 and 18. There’s no room for 17.</p>
+      <p>Give us one more bit. Now we can store 17. But double the starting number to 32 and we’re back to a spacing of two.</p>
+      <p class="formula">M = 2<sup>${bits}</sup> = ${m}</p>
+      <p>That’s what the slider does. It keeps the leaves at 1, 5, <i>M</i>, <i>M</i> + 6. Above <i>M</i> the spacing is two. Above 2<i>M</i> it’s four.</p>
+      <p>Take the first step in C. Adding the last two leaves gives 2<i>M</i> + 6. That sits exactly halfway between 2<i>M</i> + 4 and 2<i>M</i> + 8. The second has the even last bit.</p>
+      <p class="formula">${c.steps[0].sum} → ${c.steps[0].value}</p>
+      <p>B makes the same rounding decision. Adding 6 all at once rounds up again, giving ${b.value}. In C, adding 5 and then 1 loses a unit each time. We’re back at ${a.value}, exactly.</p>`);
+  };
   $("contents").onclick=()=>{
     open("In this passage",sections.map((s,i)=>`<a href="#${s.id}">0${i+1} 　${titles[i]}</a>`).join("")+
       `<label><input type="checkbox" id="motion" ${Figure.reduced()?"checked":""}> Reduce motion</label>`);
@@ -340,9 +378,11 @@
     pending=true;
   }
   addEventListener("scroll",queue,{passive:true}); addEventListener("resize",queue);
-  all('a[href="#calls"]').forEach(a=>a.addEventListener("click",e=>{
-    e.preventDefault();history.replaceState(null,"","#calls");window.scrollTo(0,0);
-  }));
+  document.addEventListener("click",e=>{
+    if (e.target.closest('a[href="#calls"]')) {
+      e.preventDefault();history.replaceState(null,"","#calls");window.scrollTo(0,0);
+    }
+  });
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
   sync();
 })();

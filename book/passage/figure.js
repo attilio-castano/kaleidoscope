@@ -17,6 +17,7 @@ const Figure = (() => {
     `role="button" tabindex="0" data-key="${key}" aria-label="${label}"`;
   const mix = (a,b,f) => a+(b-a)*f;
   const lerp = (a,b,f) => a.map((v,i) => mix(v,b[i],f));
+  const clamp = f => Math.max(0,Math.min(1,f));
   let frame, links=[], current={}, lastView="";
   function animate(ms, draw) {
     cancelAnimationFrame(frame);
@@ -71,8 +72,8 @@ const Figure = (() => {
     let out=group(4,5,circle(0,0,r,"url(#hatch)",color,1),`style="color:${color}"`)+
       circle(0,0,r,fill,color,2);
     if (active) out+=circle(0,0,r+7,"none",color,1);
-    if (call && f<1) out+=group(0,-15*f,text(0,0,`fib(${call.n})`,front+" math",r*.57),`opacity="${1-f}"`);
-    if (f>0) out+=group(0,15*(1-f),text(0,0,labels[id],front,leaf?r*.96:r*1.17),`opacity="${f}"`);
+    if (call && f<1) out+=group(0,-29*f,text(0,0,`fib(${call.n})`,front+" math",r*.57),`opacity="${clamp(1.4-2*f)}"`);
+    if (f>0) out+=group(0,29*(1-f),text(0,0,labels[id],front,leaf?r*.96:r*1.17),`opacity="${clamp(2*f-.55)}"`);
     if (opts.done?.has(id)) out+=group(r*.79,-r*.69,circle(0,0,17,ink,paper,2)+text(0,0,call.value,"light",23));
     if (opts.describe) out+=circle(0,0,r+10,"none","none",1,"focus");
     return out;
@@ -98,7 +99,7 @@ const Figure = (() => {
     const inEdges=list=>([a,b])=>list.some(([c,d])=>a===c&&b===d);
     const stale=old.filter(([a,b])=>points[a]&&points[b]&&!inEdges(edges)([a,b]));
     const keep=edges.filter(inEdges(old)),fresh=edges.filter(e=>!inEdges(old)(e));
-    animate(ms,f=>{
+    function draw(f) {
       current={};
       keys.forEach((id,i)=>{
         const p=points[id];
@@ -119,7 +120,13 @@ const Figure = (() => {
           `opacity="${Math.sin(Math.PI*f)}"`);
       }
       if (opts.extra) opts.extra(f);
-    });
+    }
+    if (opts.manual) {
+      cancelAnimationFrame(frame);
+      draw(0);
+      return draw;
+    }
+    animate(ms,draw);
   }
   function showCalls(index,ms) {
     const {events,calls:list}=Sums;
@@ -154,6 +161,10 @@ const Figure = (() => {
   function showRotation(index,visited,ms) {
     const tree=Sums.trees[index],{points,edges}=layout(tree);
     const name=Sums.names[index];
+    if (lastView==="map") {
+      current=thumbnail(index);
+      links=edges;
+    }
     prepare("rotation",`Tree ${name}, ${Sums.expression(tree,["x",1,1,1])}. Two possible rotations.`);
     $("construction").innerHTML=path("M32 356H568","#9ba8c2",1,'stroke-dasharray="3 6"')+
       text(55,42,`Tree ${name}`,"math accent",25)+miniature(index,visited);
@@ -167,12 +178,34 @@ const Figure = (() => {
     drawTree(points,edges,{extra:f=>$("handles").setAttribute("opacity",Math.max(0,2*f-1))},ms);
   }
 
+  // A drag can be reversed all the way back to the original bracketing.
+  function previewRotation(from,to) {
+    const source=layout(Sums.trees[from]);
+    const target=layout(Sums.trees[to]);
+    current=source.points;
+    links=source.edges;
+    return drawTree(target.points,target.edges,{manual:true,extra:f=>{
+      $("handles").setAttribute("opacity",clamp(1-4*f));
+      links=f<.5?source.edges:target.edges;
+    }},0);
+  }
+
   const positions = [[300,51],[492,157],[421,336],[179,336],[108,157]];
   const polygon = "M"+positions.map(p=>p.join(" ")).join("L")+"Z";
   function miniature(index,visited) {
-    const dots = positions.map(([x,y],i) => circle(x,y,23,
-      i===index?orange:visited.has(i)?blue:paper,blue,5));
-    return group(486,8,`<g transform="scale(.175)">${path(polygon,blue,6)}${dots.join("")}</g>`);
+    const dots = positions.map(([x,y],i) => !visited.has(i)?"":circle(x,y,23,
+      i===index?orange:blue,blue,5));
+    const segments = positions.map(([x,y],i)=>{
+      const j=(i+1)%5;
+      return visited.has(i)&&visited.has(j) ? path(`M${x} ${y}L${positions[j].join(" ")}`,blue,6):"";
+    });
+    return group(486,8,`<g transform="scale(.175)">${segments.join("")}${dots.join("")}</g>`);
+  }
+  function thumbnail(i) {
+    const [x,y]=positions[i];
+    const {points}=layout(Sums.trees[i],x-28,56,y-22,43);
+    for (const p of Object.values(points)) p[2]=3.6;
+    return points;
   }
   function glyph(tree,active) {
     const {points,edges}=layout(tree,-28,56,-22,43);
@@ -188,16 +221,45 @@ const Figure = (() => {
     return content;
   }
 
+  // Shrink the actual large tree into its place on the map, then grow the
+  // boundary in both directions from that vertex.
+  function unfold(index, origin, ms) {
+    const end=thumbnail(index);
+    const {edges}=layout(Sums.trees[index]);
+    const map=$("map");
+    const nodes=[...map.querySelectorAll("[data-key]")];
+    const sides=[...map.querySelectorAll(":scope > path")].slice(1);
+    const details=[...map.querySelectorAll(":scope > text")];
+    animate(ms, f=>{
+      const t=clamp(f*2);
+      const points={};
+      for (const key in end) points[key]=lerp(origin[key],end[key],t);
+      const wires=edges.map(([l,r])=>path(`M${points[l].slice(0,2).join(" ")}L${points[r].slice(0,2).join(" ")}`,blue,2));
+      const dots=Object.entries(points).map(([key,[x,y,r]])=>group(x,y,
+        circle(0,0,r,paper,key[0]==="p"?blue:orange,2)+text(0,0,labels[key],"",r)));
+      $("flights").innerHTML=t<1?group(0,0,wires.join("")+dots.join(""),`opacity="${clamp((1-t)*8)}"`):"";
+      const distance=i=>Math.min((i-index+5)%5,(index-i+5)%5);
+      nodes.forEach((node,i)=>node.setAttribute("opacity",clamp((f-.47-.18*distance(i))*6)));
+      sides.forEach((side,i)=>{
+        const d=Math.min(distance(i),distance((i+1)%5));
+        side.style.opacity=clamp((f-.46-.17*d)*6)*.7;
+      });
+      details.forEach(el=>el.setAttribute("opacity",clamp((f-.78)*5)));
+      map.firstElementChild.setAttribute("opacity",clamp((f-.78)*5));
+    });
+  }
+
   let oldVertex;
   function showMap(index, results, trail, paths, ms) {
     const {names,trees,expression} = Sums;
     const start = (lastView==="map") ? oldVertex : index;
+    const origin=lastView==="rotation" ? current : null;
+    const click = document.activeElement?.dataset.key;
     oldVertex=index;
     prepare("map","The five bracketings in order, with rotations between neighbours. "+(paths?"Signed errors.":"Computed answers."));
     const [a,b] = positions[start], [x,y] = positions[index];
     const tags = paths ? ["a","b","c","d"] : ["x",1,1,1];
     const show = r => paths ? signed(r.error) : small(r.value,results[0].exact-3n);
-    const click = document.activeElement?.dataset.key;
     let body = path(polygon,blue,0,'style="fill:#244cc208"');
     for (let i=0;i<5;i++) {
       const j=(i+1)%5, changed=results[i].value!==results[j].value;
@@ -213,16 +275,17 @@ const Figure = (() => {
       const description=`${names[i]} · ${val}`;
       body += group(u,v,circle(0,0,42,active?color:paper,color,active?2.5:1.5) +
         glyph(trees[i],active) + circle(0,0,48,"none","none",1,"focus") +
-        text([104,46,0,0,-46][i],i===0?0:60,description,bad?"rust":"accent",24),
+        text([110,40,0,0,-40][i],i===0?0:60,description,bad?"rust":"accent",23),
         button("vertex-"+i,`Inspect tree ${names[i]}, ${expression(trees[i],tags)}, ${paths?"error":"answer"} ${val}`));
     }
-    body+=text(300,173,`TREE ${names[index]}`,"tiny accent") +
+    body+=text(300,167,`TREE ${names[index]}`,"tiny accent",17) +
       text(300,213,expression(trees[index],tags),"",25) +
-      text(300,255,paths ? (results[index].error===0n?"Exact":"Error "+show(results[index])) :
-        "= "+show(results[index]),paths&&results[index].error?"rust":"accent",28);
+      text(300,254,"= "+(paths?results[index].value:show(results[index])),
+        paths&&results[index].error?"rust":"accent",paths && results[index].value>100000000000n?19:27);
     $("map").innerHTML=body;
     if (click?.startsWith("vertex-")) $("map").querySelector('[data-key="'+click+'"]')?.focus({preventScroll:true});
     $("construction").innerHTML = `<ellipse cx="300" cy="209" rx="202" ry="158" class="guide"/>`;
+    if (origin && !paths) return unfold(index,origin,1400);
     animate(ms,f=>{
       $("flights").innerHTML=start===index||f===1?"":circle(mix(a,x,f),mix(b,y,f),8,ink,paper,2);
     });
@@ -297,5 +360,5 @@ const Figure = (() => {
       });
     });
   }
-  return {showCalls,showSum,showRotation,showMap,showRounding,showLedger,small,signed,animate,reduced};
+  return {showCalls,showSum,showRotation,previewRotation,showMap,showRounding,showLedger,small,signed,reduced};
 })();
