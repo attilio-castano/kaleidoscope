@@ -10,6 +10,21 @@ What would the Kaleidoscope tutorial look like if we wrote it today?
 
 This project is an attempt to find out.
 
+[Our vision](docs/vision.md) · [The Craft of Kaleidoscope](docs/craft.md) · [The Rhythm of Kaleidoscope](docs/rhythm.md)
+
+## Toolchain
+
+Kaleidoscope is a Mojo source library. We target **Mojo 1.3** and use [uv](https://docs.astral.sh/uv/getting-started/installation/) to install the compiler pinned in [uv.lock](uv.lock).
+
+With uv and a C linker installed, run the import test from the repository root.
+
+```sh
+uv sync --locked
+uv run --locked mojo run -I src tests/test_import.mojo
+```
+
+Expect one passing test. The [development guide](docs/development.md) explains the setup, how to inspect generated code and how we evaluate newer toolchains.
+
 ## What we'll build
 
 We'll start with a familiar little program.
@@ -24,21 +39,49 @@ def fib(x)
 fib(10);
 ```
 
-We'll build everything we need to execute it, from the first character of source code to native machine instructions.
+How do we get from the first character of this program to the answer `55`?
 
-Along the way, we'll write a small interpreter so we can experiment with our language before our compiler works.
+We can write an **interpreter** that reads the structure of each expression and evaluates it. When it reaches `x < 3`, it compares the current value of `x` with 3.
 
-**Keep that interpreter. Later we'll try to turn it into our second compiler.**
+We can write a **compiler** that translates each expression into instructions. When it reaches `x < 3`, it generates a comparison that will run when we call the function.
+
+**Keep that interpreter.** Suppose we give it the definition of `fib` long before we give it the number `10`. How much of its work can we do in advance?
+
+We can ask Mojo to **specialize** the interpreter for this one definition. Mojo can then generate a function that does the work that still depends on `x`. That gives us a second way to compile a program.
+
+We'll explore all three ways to run the same program.
+
+```text
+                   Kaleidoscope source
+                            │
+                       Syntax tree
+                            │
+               Program with names resolved
+                            │
+         ┌──────────────────┼──────────────────┐
+         ▼                  ▼                  ▼
+    Interpreter     Explicit compiler    Specialization
+         │                  │                  │
+         │                 MLIR          Mojo compiler
+         │                  │                  │
+         │                 LLVM               LLVM
+         │                  │                  │
+         │           Native function    Native function
+         │                  │                  │
+         └──────────────────┼──────────────────┘
+                            ▼
+                       fib(10) = 55
+```
 
 ## Part I — Building a language
 
 We'll learn how to represent programs and give them meaning.
 
-| Chapter | Topic |
-| --- | --- |
-| 01 | The Kaleidoscope language and lexer |
-| 02 | Parsing and abstract syntax trees |
-| 03 | Writing an interpreter |
+| Chapter | Topic | Guiding question |
+| --- | --- | --- |
+| 01 | The Kaleidoscope language and lexer | How do we discover words in a sequence of characters? |
+| 02 | Parsing and abstract syntax trees | How do we represent the structure of a program? |
+| 03 | Writing an interpreter | What does it mean to execute a program? |
 
 We'll explore Mojo's unions, pattern matching, ownership and value semantics as we encounter problems they help solve.
 
@@ -109,11 +152,7 @@ We'll explore a classical idea from programming language theory known as the **f
 | 16 | Specializing an interpreter with Mojo |
 | 17 | Comparing generated code and performance |
 
-We'll compare three implementations of the same computation.
-
-- Handwritten Mojo.
-- Explicit compilation through MLIR.
-- Compilation through interpreter specialization.
+We'll check the answers from both compilers against our interpreter. Then we'll compare the code they produce with a handwritten Mojo implementation of the same computation.
 
 We'll inspect the generated IR and assembly, look for traces of the interpreter and measure runtime performance. How close can we get?
 
@@ -144,6 +183,10 @@ Try giving both arguments the largest finite number your floating-point type can
 We'll return to the question we started with. What does it mean for our two ways of compiling a program to agree? What can we learn by running them side by side, and what would it take to prove that an optimization preserves the meaning of every program it transforms?
 
 We'll explore how mathematical reasoning can become part of the compiler itself.
+
+## Beyond the book
+
+Our [experiments](experiments/README.md) give us room to explore open questions in any order. In our [first investigation](experiments/specialization/README.md), we gave Mojo the definition of `fib` and left out the `10`. The resulting native function made direct recursive calls. The work of looking up nodes in the syntax tree had disappeared.
 
 ## Acknowledgments
 
