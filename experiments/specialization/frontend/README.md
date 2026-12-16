@@ -64,3 +64,26 @@ the tree shape and resolved calls against independent expectations.
 They include halfway decimals, the least positive binary64 subnormal,
 overflow, malformed expressions and invalid names. They do not exercise
 the evaluator.
+
+## Check the last bit
+
+A shared parser could make the same rounding mistake at both stages.
+The optional [decimal check](decimal_check.py) uses Python integer
+arithmetic to compute the expected binary64 bits. It generates pairs of
+neighboring floats, writes the exact decimal halfway between them and
+moves the last decimal digit one step in each direction. This probes which
+way a tie rounds and whether a very late digit changes the result.
+
+```sh
+uv run --locked --offline python experiments/specialization/frontend/decimal_check.py
+```
+
+The generated Mojo client checks 30 hard cases at compile time. It then
+reads those cases and a larger seeded corpus from a file at runtime.
+Overflow must produce the parser's diagnostic. Every other input must
+match the exact calculation and CPython's conversion bit for bit.
+
+With the locked Mojo 1.3.0rc1 and CPython 3.13.5 on Apple silicon, all
+30 compile-time checks and all 41,708 distinct runtime spellings passed.
+These are sample checks for literal conversion. Arithmetic performed
+after parsing needs its own tests.
