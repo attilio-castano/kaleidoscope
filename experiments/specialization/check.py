@@ -122,6 +122,7 @@ CLIENT = """
 from std.sys import argv
 from engine import frozen, interpret, specialize
 from frontend import parse
+from postorder import postorder, straight_line
 
 def check[source: StaticString]() raises:
     var args = argv()
@@ -132,7 +133,11 @@ def check[source: StaticString]() raises:
         var x = Float64(from_bits=Int64(Int(args[i])))
         print(interpret(p, x).to_bits[.uint64](), frozen[source](x).to_bits[.uint64](),
               specialize[source](x).to_bits[.uint64](),
-              specialize[source, True](x).to_bits[.uint64]())
+              specialize[source, True](x).to_bits[.uint64](), end=" ")
+        comptime if straight_line(parse(source)):
+            print(postorder[source](x).to_bits[.uint64]())
+        else:
+            print("-")
 
 def main() raises:
     var index = Int(argv()[1])
@@ -151,6 +156,7 @@ def check(programs, opt):
     )
     build(source, target, opt=opt)
     n = 0
+    extra = 0
     for i, (s, reference, inputs) in enumerate(programs):
         results = subprocess.check_output(
             [target, str(i), s, *(str(bits(x)) for x in inputs)], text=True, timeout=15
@@ -158,8 +164,14 @@ def check(programs, opt):
         for x, row in zip(inputs, results, strict=True):
             expected = reference(float(x))
             for mode, field in zip(
-                ("runtime", "frozen", "static", "outlined"), row.split(), strict=True
+                ("runtime", "frozen", "static", "outlined", "postorder"),
+                row.split(),
+                strict=True,
             ):
+                if mode == "postorder":
+                    if field == "-":
+                        continue
+                    extra += 1
                 actual = int(field)
                 if actual >= 2**63:
                     actual -= 2**64
@@ -168,7 +180,11 @@ def check(programs, opt):
                 ):
                     raise AssertionError((s, mode, x, expected, value(actual)))
                 n += 1
-    print(f"O{opt}: {len(programs)} programs, {n} binary64 comparisons passed")
+    if extra < 6 * len(programs[0][2]):
+        raise AssertionError("Expected at least six straight-line programs")
+    print(
+        f"O{opt}: {len(programs)} programs, {n - extra} core and {extra} postorder comparisons passed"
+    )
 
 
 def contraction():
@@ -180,11 +196,16 @@ def contraction():
     )
     build(source, target, contract="fast")
     for i, (program, expected) in enumerate(
-        [(POLY, [0.0, 0.0, 2.0**-53, 2.0**-53]), (BRANCH, [9.0, 9.0, 7.0, 7.0])]
+        [
+            (POLY, [0.0, 0.0, 2.0**-53, 2.0**-53, 2.0**-53]),
+            (BRANCH, [9.0, 9.0, 7.0, 7.0]),
+        ]
     ):
         words = subprocess.check_output(
             [target, str(i), program, str(bits(WITNESS))], text=True, timeout=10
         ).split()
+        if words[-1] == "-":
+            words.pop()
         print(
             f"contract=fast at {WITNESS.hex()}: {program}",
             [value(int(w)) for w in words],
@@ -196,10 +217,20 @@ def contraction():
 
 def reject():
     invalid = "def f(x) x * ;"
-    for mode in ("specialize", "frozen"):
+    message = "expected an expression at byte 13"
+    straight = "requires one straight-line definition"
+    for mode, program, diagnostic in [
+        ("specialize", invalid, message),
+        ("frozen", invalid, message),
+        ("postorder", invalid, message),
+        ("postorder", BRANCH, straight),
+        ("postorder", "def f(x) f(x);", straight),
+        ("postorder", "def f(x) x; def g(y) y;", straight),
+    ]:
+        module = "postorder" if mode == "postorder" else "engine"
         source = WORK / "invalid.mojo"
         source.write_text(
-            f'from engine import {mode}\n\ndef main():\n    print({mode}["{invalid}"](7))\n'
+            f'from {module} import {mode}\n\ndef main():\n    print({mode}["{program}"](7))\n'
         )
         result = subprocess.run(
             [*MOJO, "build", *FLAGS, source, "-o", WORK / "invalid"],
@@ -208,12 +239,10 @@ def reject():
             check=False,
             timeout=60,
         )
-        if (
-            result.returncode != 1
-            or "expected an expression at byte 13" not in result.stderr
-        ):
+        if result.returncode != 1 or diagnostic not in result.stderr:
             raise AssertionError(result.stderr)
-    print("Both static entries reject malformed source at byte 13")
+    print("All three static entries reject malformed source at byte 13")
+    print("Postorder also rejects branches, calls and multiple definitions")
 
 
 if __name__ == "__main__":
