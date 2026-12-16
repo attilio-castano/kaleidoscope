@@ -55,8 +55,8 @@ its result and the exact sum. Try $a=1$, $b=5$, $c=2^{53}$ and $d=c+6$.
 | D | `a+((b+c)+d)` |
 | E | `(a+(b+c))+d` |
 
-Every edge moves one pair of parentheses by the rule $(xy)z\leftrightarrow
-x(yz)$. The two exact vertices are isolated from each other among exact
+Every edge moves one pair of parentheses by the rule
+$(xy)z\leftrightarrow x(yz)$. The two exact vertices are isolated among exact
 answers. Any path between them incurs a maximum absolute error of four.
 Three leaves have just one edge, so four is minimal.
 
@@ -85,18 +85,18 @@ factors uniquely through this map. The pentagon shows why rounded addition
 cannot do this in general. The trees above **one fixed word** form the
 vertices of an associahedron. How much can we still forget?
 
-[FPRev, `4.1](https://www.usenix.org/system/files/atc25-xie.pdf) recovers
+[FPRev, Section 4.1](https://www.usenix.org/system/files/atc25-xie.pdf) recovers
 information about an unknown reduction tree by burying small numbers under
 two large opposite summands. We repeat the masks and vary the tree instead.
-One block has two outcomes.
+Choose a larger $M=2^{110}$ for this experiment. One block has two outcomes.
 
 ```text
 (M + (−M)) + 1  →  1
  M + ((−M) + 1) →  0
 ```
 
-With four blocks and a correction inside the first pair, the exact sum is
-two. There are 208,012 trees. Of these, 18,478 return two, distributed among
+With four blocks, insert $-2$ between the first $M$ and $-M$. The exact sum
+is two. There are 208,012 trees. Of these, 18,478 return two, distributed among
 six connected components. Each component remembers **which two** ones
 survived, even when rotations cross block boundaries.
 
@@ -111,8 +111,8 @@ python3 experiments/reassociation/sums.py
 
 [The program](sums.py) enumerates every rotation edge, builds components
 using numerical equality alone and checks their classification by visible
-sets. It compares binary64 addition with independent integer rounding after
-each addition in the reference evaluator. The integer model assumes exact
+sets. At every internal node it compares binary64 addition with an independent
+integer rounding calculation. The integer model assumes exact
 integer leaves and enough exponent range. It also checks all 65,534 choices
 of $M$ above for precisions 4 through 18 and three examples at precision 53.
 
@@ -122,8 +122,11 @@ of $M$ above for precisions 4 through 18 and three examples at precision 53.
 | 10 | 4,862 | 19,448 | 1, 3, 3, 1 | 18 |
 | 13 | 208,012 | 1,144,066 | 1, 4, 6, 4, 1 | 56 |
 
-Observed on Apple silicon with CPython 3.13.5, starting from `b406eaa`.
-For the exact script revision in a checkout use
+We first reproduced all three numerical checks and the diagram from an archive
+of `4979726` on Apple silicon with CPython 3.13.5, uv 0.12.5 and Mojo
+1.3.0rc1 (`14506857`). That version checked the final sum against the
+integer model. The node-by-node check gives the same counts. Find the
+script revision in any checkout with
 `git log -1 --format=%H -- experiments/reassociation/sums.py`.
 
 ## Read the arguments

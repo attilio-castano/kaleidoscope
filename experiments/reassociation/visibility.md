@@ -120,28 +120,46 @@ decorated tree model, or with suitably growing precision and exponent range.
 
 ## A universal property
 
+The arithmetic lemma gives a factorization in sets
+
+$$
+\operatorname{Vert}(G)\xrightarrow{\ V\ }\mathcal P([k])
+\xrightarrow{\ S\mapsto |S|\ }\{0,\ldots,k\}.
+$$
+
+The composite is $E$. Why keep the intermediate object when the last map
+already gives the number the program returns?
+
 Let $H$ retain all the vertices of $G$ and only rotations preserving $E$.
 Take either orientation on each undirected edge. In sets we now have a
 coequalizer
 
 $$
 \operatorname{Edges}(H)
-\;\substack{\xrightarrow{\ s\ }\\[-2pt]\xrightarrow[\ t\ ]{}}
+\overset{s}{\underset{t}{\rightrightarrows}}
 \operatorname{Vert}(G)
 \xrightarrow{\ V\ }\mathcal P([k]).
 $$
 
-Indeed, an edge-invariant map into any set is constant on components.
+Here $s$ and $t$ take the source and target of an edge. A map into any
+set that agrees at both ends of every edge of $H$ is constant on components.
 Theorem A identifies these with the fibers of the surjection $V$, so
 the induced map out of the power set exists and is unique. The coequalizer
 is familiar. Identifying its elements by the input positions that survive
 is the content of the theorem.
 
+For instance, “did the first unit survive?” factors through $V$ but cannot
+factor through $E$ alone. The sets $\{1\}$ and $\{2\}$ give different
+answers. Compare the [free algebra](../../book/free-algebra.md#what-can-we-forget).
+There we impose an equation on all words in every context. Here the
+relations are particular rotations of one word, tested at its root. We
+have made no claim that they hold after substituting new inputs.
+
 ## The quotient graph
 
 Contract each component of $H$ in $G$, dropping loops and repeated edges.
 This is the construction called a [contracted solution graph](https://drops.dagstuhl.de/storage/00lipics/lipics-vol058-mfcs2016/LIPIcs.MFCS.2016.20/LIPIcs.MFCS.2016.20.pdf)
-by Bonsma and Paulusma, `2.
+by Bonsma and Paulusma in Section 2.
 
 **Theorem B.** Two distinct sets are adjacent precisely when one is obtained
 from the other by deleting one nonempty consecutive run in the **ordered

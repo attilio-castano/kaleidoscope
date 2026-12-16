@@ -52,12 +52,15 @@ def evaluate(t: Tree, values, add):
 
 
 def check_sum(t, values, precision=53):
-    """For these integer inputs all leaves and rounded results are in range."""
-    ref = evaluate(t, values, lambda a, b: rounded(a + b, precision))
-    if precision == 53:
-        actual = evaluate(t, values, lambda a, b: float(a) + float(b))
-        assert actual == ref, (t, values, ref, actual)
-    return ref
+    """Check every addition, even when later rounding hides its error."""
+    def add(a, b):
+        ref = rounded(a + b, precision)
+        if precision == 53:
+            actual = float(a) + float(b)
+            assert actual == ref, (a, b, ref, actual)
+        return ref
+
+    return evaluate(t, values, add)
 
 
 # Order around the boundary, starting at the left comb.
@@ -92,14 +95,30 @@ def masked_word(k, r):
     return [m, r - k, -m, 1] + [m, -m, 1] * (k - 1)
 
 
-def visibility(t: Tree, values):
+def decoration(values):
+    """Mark cuts by the prefix coefficient of M. Assign one bit per unit."""
+    m = max(values)
+    coefficient = 0
+    masked = set()
+    units = {}
+    for i, value in enumerate(values):
+        if value == 1:
+            units[i] = 1 << len(units)
+        coefficient += (value == m) - (value == -m)
+        assert coefficient in (0, 1)
+        if coefficient:
+            masked.add(i + 1)
+    assert coefficient == 0
+    return masked, units
+
+
+def visibility(t: Tree, masked, units):
     """Return the right boundary of the subtree and the surviving unit bits."""
     if isinstance(t, int):
-        return t + 1, (1 << (t // 3 - 1) if values[t] == 1 else 0)
-    cut, left = visibility(t[0], values)
-    end, right = visibility(t[1], values)
-    masked = sum(values[:cut]) > (1 << 109)
-    return end, 0 if masked else left | right
+        return t + 1, units.get(t, 0)
+    cut, left = visibility(t[0], masked, units)
+    end, right = visibility(t[1], masked, units)
+    return end, 0 if cut in masked else left | right
 
 
 def delete_runs(k):
@@ -113,11 +132,13 @@ def delete_runs(k):
 
 def components(k):
     values = masked_word(k, k // 2)
+    assert all(float(x) == x for x in values)
+    masked, units = decoration(values)
     n = len(values)
     vertices = trees(0, n)
     index = {v: i for i, v in enumerate(vertices)}
     sums = [check_sum(v, values) for v in vertices]
-    sets = [visibility(v, values)[1] for v in vertices]
+    sets = [visibility(v, masked, units)[1] for v in vertices]
     assert all(s.bit_count() == result for s, result in zip(sets, sums))
 
     # Build components from numerical equality alone. Then test the proposed
