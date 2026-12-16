@@ -1,0 +1,100 @@
+# The geometry of floating-point reassociation
+
+*Can two additions agree on the exact answer and still have no way to get
+from one expression to the other without making a rounding error?*
+
+[All investigations](../README.md) · [The two compiler paths](../../README.md#what-well-build)
+
+## Five ways to add four numbers
+
+Keep the leaves in order. At each internal node, add in binary64 and round
+to nearest, breaking ties to even. Label each tree by the difference between
+its result and the exact sum. Try $a=1$, $b=5$, $c=2^{53}$ and $d=c+6$.
+
+```text
+                       A   0
+                     /       \
+                   /           \
+              E  −4             B  +4
+                 \             /
+                   D  −4 ── C  0
+```
+
+| Vertex | Expression |
+| --- | --- |
+| A | `((a+b)+c)+d` |
+| B | `(a+b)+(c+d)` |
+| C | `a+(b+(c+d))` |
+| D | `a+((b+c)+d)` |
+| E | `(a+(b+c))+d` |
+
+Every edge moves one pair of parentheses by the rule $(xy)z\leftrightarrow
+x(yz)$. The two exact vertices are isolated from each other among exact
+answers. Any path between them incurs a maximum absolute error of four.
+Three leaves have just one edge, so four is minimal.
+
+Here's a way to check an entire family by hand. For precision $p\ge4$,
+let $M$ be any multiple of eight in $[2^p,2^{p+1}-8]$ and take $c=M$.
+Assume enough exponent range. The spacing around $M$ on its right is two
+and above $2M$ it is four. The exact sum is $S=2M+12$.
+
+- **A** forms $6$ and then $M+6$, both exactly, and ends at $S$.
+- **B** rounds $2M+6$ to $2M+8$, then $2M+14$ to $2M+16$.
+- **C** starts with the same $2M+8$, but adding five rounds to $S$.
+  The last one disappears.
+- **D** and **E** both round $M+5$ to $M+4$. In E the next one disappears
+  there. Both trees round $2M+10$ to $2M+8$, where the last one in D
+  disappears.
+
+This gives $2^{50}$ positive binary64 examples. The discrepancy arises
+without cancellation. Equality on an input says nothing by itself about
+equality as functions, or the validity of the individual steps of a rewrite.
+
+## From one pentagon to many trees
+
+The free magma on an alphabet consists of binary trees. Forgetting brackets
+maps it to the free semigroup of nonempty words. Interpretation in a semigroup
+factors uniquely through this map. The pentagon shows why rounded addition
+cannot do this in general. The trees above **one fixed word** form the
+vertices of an associahedron. How much can we still forget?
+
+[FPRev, `4.1](https://www.usenix.org/system/files/atc25-xie.pdf) recovers
+information about an unknown reduction tree by burying small numbers under
+two large opposite summands. We repeat the masks and vary the tree instead.
+One block has two outcomes.
+
+```text
+(M + (−M)) + 1  →  1
+ M + ((−M) + 1) →  0
+```
+
+With four blocks and a correction inside the first pair, the exact sum is
+two. There are 208,012 trees. Of these, 18,478 return two, distributed among
+six connected components. Each component remembers **which two** ones
+survived, even when rotations cross block boundaries.
+
+## Reproduce the computation
+
+Use CPython 3.13 with assertions enabled. No external packages or compiler
+are needed. Run from the repository root.
+
+```sh
+python3 experiments/reassociation/sums.py
+```
+
+[The program](sums.py) enumerates every rotation edge, builds components
+using numerical equality alone and checks their classification by visible
+sets. It compares binary64 addition with independent integer rounding after
+each addition in the reference evaluator. The integer model assumes exact
+integer leaves and enough exponent range. It also checks all 65,534 choices
+of $M$ above for precisions 4 through 18 and three examples at precision 53.
+
+| Leaves | Trees | Edges | Components by result, starting at zero | Edges after contraction |
+| ---: | ---: | ---: | --- | ---: |
+| 7 | 132 | 330 | 1, 2, 1 | 5 |
+| 10 | 4,862 | 19,448 | 1, 3, 3, 1 | 18 |
+| 13 | 208,012 | 1,144,066 | 1, 4, 6, 4, 1 | 56 |
+
+Observed on Apple silicon with CPython 3.13.5, starting from `b406eaa`.
+For the exact script revision in a checkout use
+`git log -1 --format=%H -- experiments/reassociation/sums.py`.

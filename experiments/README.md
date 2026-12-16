@@ -10,6 +10,7 @@ experiments.
 | Question | Status |
 | --- | --- |
 | [How much of an interpreter can Mojo eliminate?](specialization/README.md) | Completed |
+| [What survives floating-point reassociation?](reassociation/README.md) | Under investigation |
 
 ## Start with a question
 
