@@ -231,3 +231,5 @@ We have discovered the words. Have we understood the program?
 
 We can now print all five tokens. To decide whether the answer is seven
 or nine we will have to discover something between them.
+
+[Next · Parsing and abstract syntax trees](02-parser.md)

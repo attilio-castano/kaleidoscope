@@ -82,12 +82,12 @@ We'll learn how to represent programs and give them meaning.
 | Chapter | Topic | Guiding question |
 | --- | --- | --- |
 | 01 | [The Kaleidoscope language and lexer](book/01-lexer.md) | How do we discover words in a sequence of characters? |
-| 02 | Parsing and abstract syntax trees | How do we represent the structure of a program? |
+| 02 | [Parsing and abstract syntax trees](book/02-parser.md) | How do we represent the structure of a program? |
 | 03 | Writing an interpreter | What does it mean to execute a program? |
 
 We'll explore Mojo's unions, pattern matching, ownership and value semantics as we encounter problems they help solve.
 
-Optional mathematical interludes will take a second look at things we've built. Why do printing a tree, counting its operations and evaluating it have so much in common? You can follow the compiler tutorial without a background in category theory.
+An optional interlude on [the universal property of a syntax tree](book/free-algebra.md) takes a second look at what we've built. Why do printing a tree, counting its operations and evaluating it have so much in common? You can follow the compiler tutorial without a background in category theory.
 
 ## Part II — Building a compiler
 
