@@ -112,6 +112,17 @@ static traversal it is about **two million**. Both estimates assume a
 fresh build, this input and this caller. A program already compiled for
 other reasons faces a different tradeoff.
 
+## Did the result repeat?
+
+We [repeated the full comparison](repeat.csv) from a clean archive of
+`59337fd`, with a fresh environment on the same computer. All 38 libraries
+reproduced the section sizes and the same matches against handwritten
+code. At 64 steps the static and postorder builds took 5.92 and 2.67 s
+respectively. Their throughput was 22.61 and 22.93 ns per call. The
+second run supports the build-time difference. The small change in
+throughput is a useful reminder that even identical instruction words can
+give different timings.
+
 ## Reproduce the comparison
 
 We used revision `007805a` of this experiment with the lockfile from
@@ -154,3 +165,9 @@ uv run --locked --offline python experiments/specialization/report.py
 
 For a shorter trial add `--repeats 1 --sizes 4 16` to the first command.
 The two commands replace the previous run's output in the build directory.
+
+We also checked the largest setting the script accepts with
+`--repeats 1 --sizes 128` on `d83f724`. The 513-node expression produced
+the same 1,032 bytes of instructions in the handwritten, static and
+postorder cases. This was a single build per case. The limit of 128 steps
+is a choice of test budget. The compiler's limit remains open.

@@ -157,6 +157,66 @@ Here, exposing the computation to the optimizer changes whether a subsequent
 test for zero would succeed. A claim that specialization preserves results
 needs a floating-point contract.
 
+### How many inputs change the branch?
+
+Put the polynomial in a conditional and ask which arm it selects.
+
+```text
+def f(x) if x*x + 2*x + 1 then 7 else 9;
+```
+
+There is a whole interval around our example. Write
+$x=-1-k\,2^{-52}$, so an increment of one in the positive integer $k$
+takes us to the next binary64 value away from zero. The rounding argument
+above applies whenever
+
+$$
+2^{-54} < (k\,2^{-52})^2 < 2^{-53}
+\quad\Longleftrightarrow\quad
+2^{50} < k^2 < 2^{51}.
+$$
+
+The solutions are 33,554,433 through 47,453,132. Our original witness
+has $k=41{,}943{,}040$. At the lower neighbor the fused sum is exactly
+halfway between two values. Rounding ties to even gives $-1$. At the upper
+neighbor the separately rounded square moves up one unit and both answers
+are nonzero.
+
+| $k$ | Separate multiply and add | Fused multiply-add | Branch results |
+| ---: | ---: | ---: | --- |
+| 33,554,432 | $+0$ | $+0$ | 9 and 9 |
+| 33,554,433 through 47,453,132 | $+0$ | $2^{-53}$ | 9 and 7 |
+| 47,453,133 | $2^{-52}$ | $2^{-53}$ | 7 and 7 |
+
+[Walk the interval](../rounding.mojo) with the source evaluator. Construct
+$x$ directly from its bits and check the polynomial and conditional in
+separate, non-inlined functions. The argument to each executable tells
+the test which arithmetic to expect in the specialized version.
+
+```sh
+lab=experiments/specialization
+out=build/specialization
+mkdir -p "$out"
+uv run --locked --offline mojo build -j 2 -O3 --fp-mode contract=off \
+    -I "$lab" "$lab/rounding.mojo" -o "$out/separate"
+"$out/separate" separate
+uv run --locked --offline mojo build -j 2 -O3 --fp-mode contract=fast \
+    -I "$lab" "$lab/rounding.mojo" -o "$out/fused"
+"$out/fused" fused
+```
+
+On the M4 Pro the run with contraction off found 0 changed branches
+in 13,898,702 inputs. With contraction permitted the count was
+**13,898,700**. The two neighbors agreed on the branch. This count
+describes the tested interval. It says nothing about how often a real
+program encounters such inputs.
+
+The [replay](../replay.py) also disassembles the test executables on
+Apple silicon. Look for `fmadd` in both specialized functions in
+`build/specialization/replay/rounding-fast.disasm`. The conditional uses
+`fcmp` and `fcsel`. Changing the selected arm needn't involve a machine
+branch instruction.
+
 ## Calling the kernels
 
 The exported C names are `straight_{square,poly}_{variant}`. All take a

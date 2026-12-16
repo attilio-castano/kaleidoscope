@@ -174,7 +174,10 @@ and an add. One rounding changed a zero to $2^{-53}$. The condition
 tests whether the result differs from zero. Look for `fmadd` in
 `"$out/fast" asm` and compare it with `"$out/off" asm`.
 [Work through the rounding](straight/README.md#a-difference-that-changes-the-answer)
-to see why that last bit matters.
+to see why that last bit matters. It predicts a whole interval.
+[We checked every one of its 13,898,700 binary64 inputs](straight/README.md#how-many-inputs-change-the-branch)
+and the neighbors just outside. The selected arm changed throughout the
+interval and agreed at both neighbors.
 
 `contract=fast` is the default of this build. It permits fusion without
 requiring it. We use `contract=off` throughout the comparisons that expect
@@ -247,13 +250,14 @@ uv run --locked --offline python experiments/specialization/replay.py
 
 Expect `Replay passed.` at the end. [The script](replay.py) runs the
 examples, parser and literal checks, differential tests, inline MLIR
-probes, arithmetic interpretations and loops. Some checks concern the
-specific Apple arm64 code shapes we observed. Other targets may differ.
-Files under `build/specialization/` are disposable. The [cost study](results.md#reproduce-the-comparison)
-and [Lean proof](model.md#check-the-proof) have separate commands.
+probes, rounding sweep, arithmetic interpretations and loops. Some checks
+concern the specific Apple arm64 code shapes we observed. Other targets
+may differ. Files under `build/specialization/` are disposable. The
+[cost study](results.md#reproduce-the-comparison) and
+[Lean proof](model.md#check-the-proof) have separate commands.
 
 The original proposal is at `1841118`, the locked toolchain at `cb877ec`
-and the executable checks at `d83f724`. See
+and the executable checks at `af914d9`. See
 [the measurement setup](results.md#reproduce-the-comparison) for the host
 and compiler versions.
 
