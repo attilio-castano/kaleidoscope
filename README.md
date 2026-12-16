@@ -14,9 +14,16 @@ This project is an attempt to find out.
 
 ## Toolchain
 
-Kaleidoscope targets **Mojo 1.3**. We'll regularly try the latest releases and nightly builds of Mojo, MLIR and LLVM to explore new compiler techniques.
+Kaleidoscope is a Mojo source library. We target **Mojo 1.3** and use [uv](https://docs.astral.sh/uv/getting-started/installation/) to install the compiler pinned in [uv.lock](uv.lock).
 
-Once we have runnable examples, we'll pin the exact toolchain we've tested so readers can reproduce them. We'll check the library and book examples together before updating those versions.
+With uv and a C linker installed, run the import test from the repository root.
+
+```sh
+uv sync --locked
+uv run --locked mojo run -I src tests/test_import.mojo
+```
+
+Expect one passing test. The [development guide](docs/development.md) explains the setup, how to inspect generated code and how we evaluate newer toolchains.
 
 ## What we'll build
 
