@@ -245,8 +245,9 @@ The tie breaks toward the even last significand bit, which here takes us
 back to where we started. Add one again and we face the same tie.
 
 We have changed which branch runs by changing the shape of a tree. With
-[four summands](../experiments/reassociation/README.md) the question gets
-even more interesting.
+four summands we can [run a whole diagram](../experiments/reassociation/README.md#run-the-diagram)
+using the executable you just built. Try to get from one exact answer
+to another, keeping the answer exact at every step.
 
 ## Keep the interpreter
 

@@ -60,15 +60,18 @@ def check_sum(t, values, precision=53):
     return ref
 
 
+# Order around the boundary, starting at the left comb.
+PENTAGON = (
+    (((0, 1), 2), 3),
+    ((0, 1), (2, 3)),
+    (0, (1, (2, 3))),
+    (0, ((1, 2), 3)),
+    ((0, (1, 2)), 3),
+)
+
+
 def pentagon():
-    # Order around the boundary, starting at the left comb.
-    cycle = [
-        (((0, 1), 2), 3),
-        ((0, 1), (2, 3)),
-        (0, (1, (2, 3))),
-        (0, ((1, 2), 3)),
-        ((0, (1, 2)), 3),
-    ]
+    cycle = PENTAGON
     edges = {frozenset((t, u)) for t in trees(0, 4) for u in rotations(t)}
     assert edges == {frozenset((cycle[i - 1], t)) for i, t in enumerate(cycle)}
 

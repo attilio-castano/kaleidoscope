@@ -1,6 +1,6 @@
 # The geometry of floating-point reassociation
 
-*Can two additions agree on the exact answer and still have no way to get
+*Can two trees agree on the exact answer and still have no way to get
 from one expression to the other without making a rounding error?*
 
 [All investigations](../README.md) · [The two compiler paths](../../README.md#what-well-build)
@@ -8,6 +8,29 @@ from one expression to the other without making a rounding error?*
 Start in [Chapter 3](../../book/03-interpreter.md#does-grouping-matter-for-addition)
 to see how moving parentheses changes a branch. The [interpreter tests](../../tests/test_interpreter.mojo)
 run the five trees below as actual Kaleidoscope functions.
+
+## Run the diagram
+
+After [setup](../../docs/development.md), build the interpreter and use it
+to prepare a self-contained page. From the repository root run
+
+```sh
+mkdir -p build
+uv run --locked mojo build --fp-mode contract=off -I src examples/run.mojo -o build/kaleidoscope
+uv run --locked python experiments/reassociation/diagram.py
+```
+
+Open `build/pentagon.html` locally in a browser. Try **Round trip** and
+compare the two routes from A to C. Select a vertex to inspect the three
+rounded additions or copy its expression into the interpreter.
+
+[The generator](diagram.py) runs the Chapter 3 executable on the fully
+parenthesized subexpressions, compares the answers against an integer
+reference and embeds the records in a [template](pentagon.html.in).
+The page displays those observations offline. Rebuild after editing the
+interpreter. The two errors we show have different meanings. A step error
+compares with the exact sum of the already rounded children. The vertex
+error compares with the exact sum of the four original inputs.
 
 ## Five ways to add four numbers
 

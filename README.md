@@ -196,7 +196,7 @@ Our [experiments](experiments/README.md) give us room to explore open questions 
 
 Our [second investigation](experiments/reassociation/README.md) starts with five ways to add four numbers. Two give the exact sum. Can we move from one to the other by changing one pair of parentheses at a time, keeping the answer right at every step?
 
-We want to let readers [run the diagrams](docs/vision.md#a-playground-for-executable-diagrams), from the first characters of a program to the comparison of two compilers.
+We want to let readers [run the diagrams](docs/vision.md#a-playground-for-executable-diagrams), from the first characters of a program to the comparison of two compilers. Try the [interactive pentagon](experiments/reassociation/README.md#run-the-diagram) with results computed by the Chapter 3 interpreter.
 
 ## Acknowledgments
 
