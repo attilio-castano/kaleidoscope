@@ -27,6 +27,10 @@ def main():
         assert mojo(f"{fib} fib({i});") == value
     nodes = 0
     programs = set()
+    for orbit in payload["orbits"]:
+        a, b, c = orbit["values"]
+        assert (2 * a, 2 * b) == (b, c)
+        programs.add((orbit["source"], c))
     for probe in payload["probes"]:
         x, d = int(probe["x"]), probe["offset"]
         assert x == 2**probe["e"]

@@ -50,13 +50,27 @@ const Sums = (() => {
     return {lo, hi, tie, value, error: value - n};
   }
 
+  // Each normal interval [2^e, 2^(e+1)) is a scaled copy of [1,2).
+  // The index k names the same significand at every exponent.
+  function grid(e, bits) {
+    const count=2 ** (bits-1), start=2 ** e, gap=start/count;
+    return {e, count, start, gap, at:k=>start+k*gap};
+  }
+  const miniature=[3,4,5].map(e=>grid(e,4));
+  function doubling(k) {
+    const values=miniature.map(row=>row.at(k));
+    const digits="1."+k.toString(2).padStart(3,"0");
+    const source=`def twice(x) x * 2; twice(twice(${values[0]}));`;
+    return {digits, values, source};
+  }
+
   // At 2^e, consecutive Float64 values are separated by 2^(e-52)
   // on the right, half that on the left. Only the small displacements
   // use Number. Adding them to x in Number would erase the missing ones.
   const powers = [50, 51, 52, 53, 54];
   function neighbourhood(e, offset) {
     const x = 1n << BigInt(e);
-    const right = 2 ** (e - 52), left = right / 2;
+    const right = grid(e,53).gap, left = grid(e-1,53).gap;
     const exact = x + BigInt(offset);
     const {lo, hi, value, tie} = round(exact, 53);
     return {e, x, left, right, offset, exact, value, tie,
@@ -111,6 +125,6 @@ const Sums = (() => {
   const root = fib(4);
   const start = shapes.findIndex(t => JSON.stringify(t) === JSON.stringify([0, root.shape]));
   return {names, shapes, trees, expression, moves, round, evaluate, sample,
-    powers, neighbourhood, calls, events, start};
+    miniature, doubling, powers, neighbourhood, calls, events, start};
 })();
 if (typeof module !== "undefined") module.exports = Sums;

@@ -1,7 +1,7 @@
 // node book/passage/check.cjs emits the arithmetic for the independent replay.
 const assert = require("node:assert/strict");
 const {shapes, trees, moves, sample, evaluate, events, start, expression,
-  powers, neighbourhood} = require("./sums.js");
+  round, miniature, doubling, powers, neighbourhood} = require("./sums.js");
 assert.equal(start, 3);
 assert.deepEqual(events.map(({call, returning}) => returning ? -call.value : call.n),
   [4, 3, 2, -1, 1, -1, -2, 2, -1, -3]);
@@ -25,6 +25,21 @@ for (let p = 4; p <= 53; p++) {
     data.push({p, kind, leaves, results});
   }
 }
+const orbits=Array.from({length:8},(_,k)=>doubling(k));
+for (const [r,row] of miniature.entries()) {
+  assert.equal(row.count,8);
+  assert.equal(row.at(row.count),2*row.start);
+  const points=orbits.map(o=>o.values[r]);
+  const representable=[];
+  for (let n=row.start;n<2*row.start;n++) {
+    if (round(BigInt(n),4).value===BigInt(n)) representable.push(n);
+  }
+  assert.deepEqual(points,representable);
+  for (const [k,n] of points.entries()) {
+    assert.equal(n,orbits[k].values[0]*2**r);
+    assert.equal(n,parseInt(orbits[k].digits.replace(".",""),2)*2**r);
+  }
+}
 const probes = [];
 for (const e of powers) {
   for (let d=-4; d<=4; d++) {
@@ -40,4 +55,4 @@ for (const e of powers) {
     probes.push(n);
   }
 }
-console.log(JSON.stringify({shapes, data, probes}, (_, x) => typeof x === "bigint" ? String(x) : x));
+console.log(JSON.stringify({shapes, data, probes, orbits}, (_, x) => typeof x === "bigint" ? String(x) : x));
