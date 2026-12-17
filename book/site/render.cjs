@@ -47,6 +47,11 @@ function render([slug,chapter,subject,previous,next]) {
   html=html.replace(/href="(01-lexer|02-parser|03-interpreter|free-algebra|language)\.md/g,'href="$1.html')
     .replaceAll('href="passage/README.md"','href="passage/index.html"');
   const scanner=slug==="01-lexer";
+  const parser=slug==="02-parser";
+  if (parser) {
+    html=html.replace(/<!-- tree:([a-z]+) -->([\s\S]*?)<!-- \/tree -->/g,(_,id,fallback)=>
+      `<figure hidden class="tree-demo" id="${id}"></figure>\n<div class="tree-fallback">${fallback.trim()}</div>`);
+  }
   if (scanner) {
     const figure=readFileSync(resolve(__dirname,"lexer.html"),"utf8");
     const lines=readFileSync(resolve(__dirname,"..",mojo),"utf8").split("\n");
@@ -73,7 +78,12 @@ function render([slug,chapter,subject,previous,next]) {
 <link rel="icon" href="passage/mark.svg">
 <link rel="stylesheet" href="site/book.css">
 <link rel="stylesheet" href="site/reader.css">
-${scanner?`<link rel="stylesheet" href="site/lexer.css">
+${parser?`<link rel="stylesheet" href="site/parser.css">
+<script defer src="site/scan.js"></script>
+<script defer src="site/trees.js"></script>
+<script defer src="site/record.js"></script>
+<script defer src="site/parser.js"></script>
+`:""}${scanner?`<link rel="stylesheet" href="site/lexer.css">
 <script defer src="site/scan.js"></script>
 <script defer src="site/lexer.js"></script>
 `:""}<script defer src="site/nav.js"></script>

@@ -2,13 +2,13 @@
 
 [Previous · The lexer](01-lexer.md) · [Language reference](language.md) · [Mojo source](../src/kaleidoscope/syntax/parser.mojo)
 
+The lexer left us `1 + 2 * 3`. Which operator gets the `2`?
+
+<!-- tree:grouping -->
+
 ```text
 1 + 2 * 3
 ```
-
-Put a finger over the multiplication sign. `1 + 2` looks like a perfectly
-good expression. Cover the addition sign instead. So does `2 * 3`. The
-trouble is that both want the two.
 
 ```text
         +                   *
@@ -19,10 +19,24 @@ trouble is that both want the two.
 ```
 
 Read each picture from the leaves up. On the left we get seven. On the
-right we get nine. Every token is accounted for in both pictures. Which
-picture will we build?
+right we get nine.
+
+<!-- /tree -->
+
+Try covering one operator at a time in `1 + 2 * 3`. Both `1 + 2` and
+`2 * 3` look complete. The trouble is that both want the two.
+Our parser lets the multiplication have it. How do we tell the machine
+to make that choice, and how do we ask it to choose differently?
 
 ## A tree you can print
+
+Give each expression a number as we finish building it. That number
+tells us where to find the expression in a list. Which expression
+will be last?
+
+<!-- tree:numbering -->
+
+<!-- /tree -->
 
 ```sh
 uv run --locked mojo run -I src examples/tree.mojo
@@ -154,6 +168,8 @@ The whole puzzle is in `minimum`. When we start an expression we accept
 precedence one or higher. Once we've seen a plus sign, which operators
 should be allowed to reach into its right operand?
 
+<!-- tree:climbing -->
+
 | Call | What it reads | Where it stops |
 | --- | --- | --- |
 | `expression(1)` | `1 +` | asks for the right operand |
@@ -162,10 +178,14 @@ should be allowed to reach into its right operand?
 | back in `expression(3)` | builds `#1 * #2` | returns `#3` |
 | back in `expression(1)` | builds `#0 + #3` | returns `#4` |
 
+<!-- /tree -->
+
 Try `8 - 3 - 2`. The second minus has precedence two. It fails the
 minimum of three, so the first subtraction gets built before the second.
 We have chosen *left associativity*. What would happen if you removed
-`+ 1` from the recursive call?
+`+ 1` from the recursive call? The right operand could take the second
+minus. Compare `(8 - 3) - 2` with `8 - (3 - 2)`. The small change in our
+parser changes the answer from three to seven.
 
 ## How can a finite tree contain recursion?
 
@@ -174,6 +194,8 @@ uv run --locked mojo run -I src examples/tree.mojo 'def fib(x) if x < 3 then 1 e
 ```
 
 Find these lines amid the output.
+
+<!-- tree:recursion -->
 
 ```text
 #6 = #4 - #5
@@ -185,6 +207,8 @@ Find these lines amid the output.
 def fib(x) = #13
 result = #15
 ```
+
+<!-- /tree -->
 
 The call at `#7` has just one child, the argument `#6`. The name `fib`
 is a question we still need to answer. Which definition should run?
