@@ -374,6 +374,7 @@ must our two answers agree? Each tree has its own commuting square.
 Nothing in the proof required addition to be associative.
 
 Keep that question. We'll put it to our interpreter.
+There we'll be able to [run the two squares side by side](03-interpreter.md#which-square-broke).
 
 First there is a more immediate difficulty. In our little client we
 read both children before we combined their answers. Suppose we did

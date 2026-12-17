@@ -58,6 +58,10 @@
 .ev-pair { display:grid; grid-template-columns:1fr 1fr; margin:18px auto; gap:12px }
 .ev-pair>div+div { border-left:1px solid var(--rule); padding-left:8px }
 .ev-stack { color:var(--blue); letter-spacing:-.04em }
+#ev-squares strong { font:normal 22px/1.18 var(--serif); letter-spacing:-.02em }
+#ev-squares .ev-paper { max-width:345px }
+#ev-squares .ev-options button { font-family:var(--mono) }
+#ev-squares .ev-paper .label { font-family:var(--sans); font-weight:500 }
 #ev-advance .ev-options,#ev-factor .ev-options:first-child { font-family:var(--mono) }
 @media(max-width:620px) {
  .ev { margin:24px 0 }

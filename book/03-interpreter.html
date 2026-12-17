@@ -276,6 +276,7 @@ html.still { scroll-behavior:auto }
 <a href="#one-body-many-calls">One body, many calls</a>
 <a href="#how-often-did-we-add">How often did we add?</a>
 <a href="#does-grouping-matter-for-addition">Does grouping matter for addition?</a>
+<a href="#which-square-broke">Which square broke?</a>
 <a href="#one-more-summand">One more summand</a>
 <a href="#study">The shape of a sum</a>
 <a href="#keep-the-interpreter">Keep the interpreter</a></nav>
@@ -528,9 +529,28 @@ our argument.</p>
 The tie breaks toward the even last significand bit, which here takes us
 back to where we started. Add one again and we face the same tie.</p>
 <p>We have changed which branch runs by changing the shape of a tree.</p>
+<h2 id="which-square-broke">Which square broke?</h2>
+<p>In <a href="02-parser.html#the-universal-property">Chapter 2</a> we promised that
+two routes would always agree. Did we just break that promise?</p>
+<p>Follow blue across the top of each square and orange down the side.
+In the first square we join <code>x</code> and the tree <code>1 + 1</code>, or read the two
+children first. In the second we start with three numbers and choose
+which pair to add first.</p>
+<figure hidden class="ev" id="ev-squares"></figure>
+<div class="ev-fallback"><p>At <span class="math">x=2<sup>53</sup></span>, both routes around the first square give <code>x + 2</code>.
+In the second square, adding the last two numbers first gives <code>x + 2</code>.
+Adding the first two first gives <code>x</code>.</p></div>
+
+<p>The first square says how to read <strong>one tree</strong>. It still commutes.
+The second asks two different trees to give the same answer.
+That&#39;s <strong>associativity</strong>. One disagreement settles the question.
+We kept the numbers in the same order throughout.</p>
 <h2 id="one-more-summand">One more summand</h2>
-<p>Change just one digit. In <code>x + fib(3)</code> make the three a four. The
-two ones on the right become three. How many shapes can this sum take?</p>
+<p>Remember throwing away the parentheses in Chapter 2? Where did they
+go? Their work survived in the shape of the tree. Now we&#39;re asking
+whether we can forget the shape itself.</p>
+<p>Change just one digit. In <code>x + fib(3)</code> make the three a four.
+How many shapes can this sum take?</p>
 </article>
 </div>
 <div id="study" role="region" aria-label="The shape of a sum">

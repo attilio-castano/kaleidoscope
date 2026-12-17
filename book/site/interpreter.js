@@ -386,6 +386,74 @@
     track.reset(3,3);
   }
 
+  function squares() {
+    const el=mount("squares","Interpretation and associativity",`
+      ${options("Choose x for both squares",["x = 4","x = 2⁵³","x = 2⁵³ + 2"])}
+      <div class="ev-pair">${["Read one tree","Regroup three numbers"].map(label=>
+        `<div><strong>${label}</strong>${art(352,254,label)}</div>`).join("")}</div>`);
+    const drawings=el.querySelectorAll("svg");
+    let x=2n**53n;
+    const track=player(el,"Compare both squares",(step,animate)=>{
+      const grouped=Execution.advance(x,true);
+      const moved=Execution.advance(x,false);
+      const display=n=>x===4n?String(n):n===x?"x":`x+${n-x}`;
+      // Join and read with native binary64. The lower route combines
+      // the children in the independently rounded integer model.
+      const top=BigInt(Number(x)+(1+1));
+      const pair=`(${display(x)}, 2)`;
+      const shape=x===4n?"4":"x";
+      const routes=[
+        [`(${shape}, 1+1)`,`${shape}+(1+1)`,pair,grouped.last.value,"join","read both","read"],
+        [`(${shape}, 1, 1)`,pair,`(${display(moved.first.value)}, 1)`,moved.last.value,"last two","first two","add"]
+      ];
+      routes.forEach(([a,b,c,bottom,across,down,right],k)=>{
+        const svg=drawings[k],same=top===bottom;
+        const split=step===2&&!same;
+        const acrossY=split?217:190;
+        const label=(u,v,s)=>text(u,v,s,"label",15);
+        const arrow=(d,orange=false,lit=true)=>path(d,lit?orange?"rust":"":"guide");
+        const boxAt=(u,v,s,lit)=>box(u,v,132,s,lit?"":"ghost",19);
+        svg.innerHTML=`${arrow("M148 48H199M190 42l9 6 -9 6",false,step>=1)}
+          ${label(174,23,across)}
+          ${arrow("M78 73V164M72 155l6 9 6 -9",true,step>=1)}
+          ${label(131,118,down)}
+          ${arrow(`M272 73V${split?141:164}m-6 -9l6 9 6 -9`,false,step===2)}
+          ${label(309,110,right)}
+          ${arrow(`M148 190Q182 190 198 ${acrossY}H217m-9 -6l9 6 -9 6`,true,step===2)}
+          ${label(178,166,"add")}
+          ${boxAt(78,48,a,true)}${boxAt(272,48,step?b:"?",step)}
+          ${boxAt(78,190,step?c:"?",step)}
+          ${step<2?boxAt(272,190,"?",false):
+            same?box(272,190,100,display(top),"lit"):
+            box(272,166,100,display(top),"lit")+box(272,217,100,display(bottom),"warm")}`;
+        svg.setAttribute("aria-label",`${a}. ${step?`Across to ${b}, down to ${c}.`:""} ${step===2?
+          `Blue gives ${display(top)}. Orange gives ${display(bottom)}.`:""}`);
+        if(animate&&step===1) {
+          flight(svg,"M145 48H206","");
+          flight(svg,"M78 72V167","",true);
+        }
+        if(animate&&step===2) {
+          flight(svg,`M272 72V${same?166:142}`,"");
+          flight(svg,`M145 190Q182 190 198 ${acrossY}H222`,"",true);
+        }
+      });
+      const mismatch=top!==moved.last.value;
+      say(el,...[
+        ["Where will the two paths meet?","Start with two trees on the left and three numbers on the right."],
+        ["Watch the first addition.",`In the second square, blue has 1 + 1 = 2. Orange has ${shape} + 1 → ${display(moved.first.value)}.`],
+        mismatch?["Only the second square breaks.",`In that square, blue reaches ${display(top)} and chooses ${grouped.branch}. Orange reaches ${display(moved.last.value)} and chooses ${moved.branch}.`]:
+          ["Both pairs agree for this input.",x===4n?"All the sums are exact. Now change x to 2⁵³.":"On the orange route, the first addition rounds up. The second rounds down. Their errors cancel."]
+      ][step]);
+    },1700);
+    const select=bind(el.querySelector(".ev-options"),i=>{
+      x=[4n,2n**53n,2n**53n+2n][i];
+      track.go(2);
+      if(!still())track.start();
+    });
+    select(1);
+    track.reset(2,2);
+  }
+
   function factor() {
     const el=mount("factor","Can a single word determine an answer?",
       options("Value of x",["4","2⁵³","2⁵³ + 2"])+
@@ -452,6 +520,7 @@
   frames();
   calls();
   advance();
+  squares();
   factor();
   document.addEventListener("bookmenuopen",pauseAll);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseAll()});

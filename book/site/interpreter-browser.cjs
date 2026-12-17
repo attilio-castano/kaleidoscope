@@ -20,7 +20,7 @@ async function check(browser,width,height,touch) {
   const player=id=>get(`#ev-${id} .ev-player input`);
   const checkWidth=async()=>assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
   await page.goto(url);
-  assert.equal(await get(".ev:visible").count(),6);
+  assert.equal(await get(".ev:visible").count(),7);
   assert.equal(await get(".ev-fallback:visible").count(),0);
   await checkWidth();
   await player("choice").press("End");
@@ -79,6 +79,15 @@ async function check(browser,width,height,touch) {
   await option("advance",4);
   await player("advance").press("End");
   assert.match(await title("advance"),/return 7/);
+  const answers=()=>get("#ev-squares .ev-pair svg").evaluateAll(list=>list.map(s=>s.getAttribute("aria-label")));
+  assert.match((await answers())[0],/Blue gives x\+2. Orange gives x\+2/);
+  assert.match((await answers())[1],/Blue gives x\+2. Orange gives x\./);
+  await option("squares",1);
+  await player("squares").press("End");
+  for(const answer of await answers())assert.match(answer,/Blue gives 6. Orange gives 6/);
+  await option("squares",3);
+  await player("squares").press("End");
+  assert.match(await title("squares"),/agree/);
   await pick("header [data-contents]");
   await pick('#book-menu a[href$="#study"]');
   await page.waitForURL(url+"#study");

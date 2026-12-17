@@ -309,10 +309,37 @@ back to where we started. Add one again and we face the same tie.
 
 We have changed which branch runs by changing the shape of a tree.
 
+## Which square broke?
+
+In [Chapter 2](02-parser.md#the-universal-property) we promised that
+two routes would always agree. Did we just break that promise?
+
+Follow blue across the top of each square and orange down the side.
+In the first square we join `x` and the tree `1 + 1`, or read the two
+children first. In the second we start with three numbers and choose
+which pair to add first.
+
+<!-- run:squares -->
+
+At $x = 2^{53}$, both routes around the first square give `x + 2`.
+In the second square, adding the last two numbers first gives `x + 2`.
+Adding the first two first gives `x`.
+
+<!-- /run -->
+
+The first square says how to read **one tree**. It still commutes.
+The second asks two different trees to give the same answer.
+That's **associativity**. One disagreement settles the question.
+We kept the numbers in the same order throughout.
+
 ## One more summand
 
-Change just one digit. In `x + fib(3)` make the three a four. The
-two ones on the right become three. How many shapes can this sum take?
+Remember throwing away the parentheses in Chapter 2? Where did they
+go? Their work survived in the shape of the tree. Now we're asking
+whether we can forget the shape itself.
+
+Change just one digit. In `x + fib(3)` make the three a four.
+How many shapes can this sum take?
 
 <!-- study -->
 
