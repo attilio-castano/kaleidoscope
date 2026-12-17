@@ -91,7 +91,7 @@ The first draft of Part I is ready to read and run. In the [opening](book/part-i
 | 02 | [Parsing and abstract syntax trees](book/02-parser.md) | How do we represent the structure of a program? |
 | 03 | [Writing an interpreter](book/03-interpreter.md) | What does it mean to execute a program? |
 
-In [Chapter 3](book/03-interpreter.html), trace a return to its caller and see how regrouping a sum can change which branch runs. Follow `fib(4)` into a pentagon of possible computations in [The shape of a sum](book/03-interpreter.html#study). The [site guide](book/site/README.md) explains how the chapters and figures are built and checked.
+In [Chapter 3](book/03-interpreter.html), trace a return to its caller and see how regrouping a sum can change which branch runs. Draw the map of possible computations one rotation at a time in [The shape of a sum](book/03-interpreter.html#study). The [site guide](book/site/README.md) explains how the chapters and figures are built and checked.
 
 We'll explore Mojo's unions, pattern matching, ownership and value semantics as we encounter problems they help solve.
 

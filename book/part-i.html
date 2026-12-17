@@ -105,11 +105,29 @@
     <div class="eyebrow">Inside Chapter 03 <i></i> The interpreter</div>
     <h2>The shape<br>of a <em>sum</em></h2>
     <p>The interpreter turns a tree into a number. How much of the tree can a compiler change and still get the same answer?</p>
-    <a class="row-link" href="03-interpreter.html#study">Follow fib(4) into a pentagon <span>→</span></a>
+    <a class="row-link" href="03-interpreter.html#study">Try moving one pair of parentheses <span>→</span></a>
   </div>
-  <a class="pentagon" href="03-interpreter.html#study" aria-label="The shape of a sum in Chapter 3">
+  <a class="first-tree" href="03-interpreter.html#study" aria-label="Explore the two rotations of x + fib(4) in Chapter 3">
     <svg viewBox="0 0 480 310" aria-hidden="true">
-      <g id="five"></g>
+      <path class="unknown" d="M50 210 Q90 120 240 120 T430 210"/>
+      <g class="neighbours">
+        <circle cx="50" cy="210" r="26"/><text x="50" y="210">?</text>
+        <circle cx="430" cy="210" r="26"/><text x="430" y="210">?</text>
+      </g>
+      <circle cx="240" cy="120" r="111"/>
+      <path d="M175 183 240 52 262 95 305 183 M262 95 240 139 218 183 M240 139 262 183"/>
+      <circle cx="240" cy="52" r="15"/><text x="240" y="52">+</text>
+      <g class="visits">
+        <circle cx="262" cy="95" r="15"/><text x="262" y="95">+</text>
+        <circle cx="240" cy="139" r="15"/><text x="240" y="139">+</text>
+      </g>
+      <g class="leaves">
+        <circle cx="175" cy="183" r="14"/><text x="175" y="183">x</text>
+        <circle cx="218" cy="183" r="14"/><text x="218" y="183">1</text>
+        <circle cx="262" cy="183" r="14"/><text x="262" y="183">1</text>
+        <circle cx="305" cy="183" r="14"/><text x="305" y="183">1</text>
+      </g>
+      <text x="240" y="273">x + ((1 + 1) + 1)</text>
     </svg>
   </a>
 </section>

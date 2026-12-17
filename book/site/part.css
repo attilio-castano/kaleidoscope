@@ -43,12 +43,17 @@
 #lexed span { background:var(--pale); padding:6px 12px; border-bottom:1px solid #b6c4e5 }
 .lessons .row-link { margin:0 0 16px 12% }
 .lessons p.hint { margin-top:20px }
-.pentagon { display:grid; place-items:center; color:var(--blue); background:radial-gradient(#52658433 .74px,transparent .95px) center/16px 16px }
-.pentagon svg { width:min(100%,520px); overflow:visible }
-#five text { font:23px var(--serif); fill:currentColor; text-anchor:middle; dominant-baseline:central }
-#five .math { font-style:italic; font-size:27px }
-#five circle { transition:stroke .3s }
-.pentagon:hover #five circle { stroke:var(--hot) }
+.first-tree { display:grid; place-items:center; color:var(--blue); background:radial-gradient(#52658433 .74px,transparent .95px) center/16px 16px }
+.first-tree svg { width:min(100%,520px); overflow:visible }
+.first-tree text { font:21px var(--mono); fill:currentColor; text-anchor:middle; dominant-baseline:central }
+.first-tree path,.first-tree circle { stroke:currentColor; fill:var(--paper); stroke-width:1.7 }
+.first-tree path { fill:none }
+.first-tree .unknown { stroke-dasharray:4 6; transition:stroke-dashoffset .6s }
+.first-tree .neighbours text { font:italic 33px var(--serif) }
+.first-tree .leaves,.first-tree:is(:hover,:focus-visible) .neighbours { color:var(--hot) }
+.first-tree .visits circle { fill:currentColor }
+.first-tree .visits text { fill:white }
+.first-tree:is(:hover,:focus-visible) .unknown { stroke-dashoffset:40 }
 @media(max-width:900px) {
  .overture { gap:24px }
  .source { margin:0; order:0 }

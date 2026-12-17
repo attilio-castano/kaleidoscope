@@ -90,7 +90,17 @@ async function walkthrough(browser,width,height,reduced) {
     await pick(".turn a:last-child");
   }
   await page.waitForSelector("#part-2[open]");
-  await page.goto(file("book/03-interpreter.html")+"#study");
+  await page.goto(file("book/part-i.html"));
+  await pick(".first-tree");
+  await page.waitForURL(file("book/03-interpreter.html")+"#study");
+  assert.equal(await page.locator(".rot-vertex").count(),1);
+  assert.equal(await page.locator(".rot-side").count(),0);
+  assert.equal(await page.locator("main.reading article").count(),1);
+  await pick('a[href="passage/index.html#paths"]');
+  await page.waitForURL(file("book/passage/index.html")+"#paths");
+  await page.waitForFunction(()=>document.querySelector("#figNo").textContent==="07");
+  await pick('.afterword a[href$="#what-can-the-program-observe"]');
+  await page.waitForURL(file("book/03-interpreter.html")+"#what-can-the-program-observe");
   await pick('a[href="passage/index.html"]');
   await check("book/passage/index.html");
   await pick("header [data-contents]");

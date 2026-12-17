@@ -157,9 +157,4 @@
   $("parsed").textContent=[7,11,15].map(i=>tree[i]).join("\n");
   $("resolved").textContent=`${tree[16]}\n#7, #11, #15 → function ${targets[7]}\nfib(10) → ${Exhibit.result.toFixed(1)}`;
 
-  const points=Array.from({length:5},(_,i)=>polar(i*tau/5-Math.PI/2,122));
-  $("five").innerHTML=`<g transform="translate(240 155)"><circle r="122" fill="none" stroke="#8397bc" stroke-dasharray="3 5"/>
-    <path d="M${points.join("L")}Z" stroke="currentColor" stroke-width="1.6" fill="#244cc210"/>
-    ${points.map((p,i)=>`<g transform="translate(${p})"><circle r="25" fill="var(--paper)" stroke="currentColor" stroke-width="2"/><text y="1">${"ABCDE"[i]}</text></g>`).join("")}
-    <text class="math">x + fib(4)</text></g>`;
 })();
