@@ -552,7 +552,8 @@
           <text x="517" y="${changed?184:199}" class="pt-h">${changed?"h′":"h"}</text>
         </g>
         <g class="pt-route pt-lower">
-          <path d="M130 163V234M243 296H${changed?310:377}${changed?"Q340 296 365 343":""}"/>
+          <path d="M130 163V234"/>
+          <path id="pt-combine" d="M243 296H${changed?310:377}${changed?"Q340 296 365 343":""}"/>
           <path class="pt-tip" d="M130 237l-6 -13h12z ${changed?"M367 346l-12 -8 11 -6z":"M380 296l-13 -6v12z"}"/>
           <text x="77" y="199" class="pt-h">${changed?"h′ × h′":"h × h"}</text>
           <text x="310" y="263" class="pt-rule">${rule(n.text)}</text>
@@ -596,8 +597,21 @@
         ball.setAttribute("cx",c);
         ball.setAttribute("cy",d);
         ball.getAnimations().forEach(anim=>anim.cancel());
-        if(moving && !reduced.matches) ball.animate([{transform:`translate(${a-c}px,${b-d}px)`},{transform:"translate(0,0)"}],
-          {duration:1100,easing:"ease-in-out"});
+        if(moving && !reduced.matches) {
+          const offset=(x,y)=>({transform:`translate(${x-c}px,${y-d}px)`});
+          const frames=[offset(a,b)];
+          // When the answers diverge, follow the curved orange arrow
+          // before carrying the answer to its separate landing point.
+          if(changed && i===3 && j===1) {
+            const path=$("pt-combine");
+            for(let k=1;k<=16;k++) {
+              const {x,y}=path.getPointAtLength(path.getTotalLength()*k/16);
+              frames.push({...offset(x,y),offset:k/30});
+            }
+          }
+          frames.push(offset(c,d));
+          ball.animate(frames,{duration:1100,easing:"ease-in-out"});
+        }
       });
       if(i===4 && forward && !reduced.matches) {
         diagramSvg.querySelector(".pt-destination").animate(
