@@ -67,7 +67,6 @@
       i=n;
       if(i===max) pause();
       bar.value=i;
-      bar.style.setProperty("--played",100*i/max+"%");
       prev.disabled=!i;
       next.disabled=i===max;
       out.value=`${i+1} / ${max+1}`;
@@ -89,6 +88,10 @@
     next.onclick=()=>go(i+1,true);
     reset.onclick=()=>go(0);
     pauses.push(pause);
+    const observer=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting&&timer) pause();
+    });
+    observer.observe(el);
     return {go,start,reset:(last,n=0)=>{max=last;bar.max=max;go(n)}};
   }
 
@@ -119,7 +122,7 @@
         ["The whole expression returns 7.","Now try visiting every child. What would the parent have to wait for?"]
       ];
       svg.innerHTML=`<circle cx="300" cy="140" r="124" class="guide"/>
-        ${path(condition,i>=1?"":"guide")}${path(answer,i>=2?"":"guide")}${path(other,loop||missing?"rust":"guide")}
+        ${path(condition,i>=1&&!missing?"":"guide")}${path(answer,i>=2&&!missing?"":"guide")}${path(other,loop||missing?"rust":"guide")}
         ${disc(300,61,39,hasResult?"7":"if",hasResult?"warm":missing?"":"lit")}
         ${text(103,127,"test","label",18)}${text(256,127,"then","label",18)}${text(497,127,"else","label",18)}
         ${disc(103,183,31,1,i===1?"lit":"")}
@@ -147,6 +150,15 @@
       if(i!==2&&!still()) track.start();
     });
     track.reset(3,3);
+    if(!still()&&!location.hash) {
+      const once=new IntersectionObserver(([entry])=>{
+        if(!entry.isIntersecting)return;
+        once.disconnect();
+        if(!still()&&!document.hidden&&!document.querySelector("dialog[open]")) track.start();
+      },{threshold:.55});
+      once.observe(svg);
+      for(const event of ["pointerdown","keydown"]) el.addEventListener(event,()=>once.disconnect(),{once:true});
+    }
   }
 
   function slots() {
@@ -363,12 +375,73 @@
     track.reset(3,3);
   }
 
+  function factor() {
+    const el=mount("factor","Can a single word determine an answer?",
+      options("Value of x",["4","2⁵³","2⁵³ + 2"])+
+      art(600,460,"Five trees with one word of leaves.")+
+      options("Observation",["Show the sum","Run the if"]));
+    const svg=el.querySelector("svg");
+    const [scale,reading]=el.querySelectorAll(".ev-options");
+    const row=i=>70+i*66;
+    function glyph(tree,x,y) {
+      if(!tree.left) return `<circle cx="${x}" cy="${y}" r="4" class="result"/>`;
+      const draw=t=> {
+        const u=x+19*((t.first+t.last)-(tree.first+tree.last))/2;
+        return path(`M${x} ${y}L${u} ${y+14}`)+glyph(t,u,y+14);
+      };
+      return draw(tree.left)+draw(tree.right)+`<circle cx="${x}" cy="${y}" r="4" class="tick"/>`;
+    }
+    let kind="lost",test=false,previous=[];
+    const select=bind(scale,i=>{kind=["small","lost","round"][i];draw(true)});
+    bind(reading,i=>{test=!!i;draw(true)});
+    function draw(animate) {
+      const inputs=Sums.sample(kind), x=inputs[0];
+      const answers=Sums.trees.map((_,i)=>{
+        const n=Sums.evaluate(i,inputs).value;
+        return test?Sums.observe(x,n):n;
+      });
+      const distinct=[...new Set(answers)];
+      const y=n=>200+(distinct.indexOf(n)-(distinct.length-1)/2)*95;
+      const label=n=>test||x===4n?String(n):n===x?"x":`x + ${n-x}`;
+      const route=n=>`M206 421H484Q524 421 524 381V${y(n)+26}`;
+      const direct=answers.map((n,i)=>`M192 ${row(i)}C316 ${row(i)} 315 ${y(n)} 448 ${y(n)}`);
+      const single=distinct.length===1;
+      const link=single?route(answers[0]):"M206 421H486";
+      svg.innerHTML=text(123,20,"Trees","label",19)+text(524,20,test?"Branch":"Sum","label",19)+
+        path("M37 70V390Q37 421 68 421H82M70 413L82 421L70 429")+
+        Sums.trees.map((t,i)=>`${path(`M37 ${row(i)}H68`)}${text(85,row(i),Sums.names[i],"",18)}
+          ${glyph(t,143,row(i)-20)}${path(direct[i])}${path(`M436 ${y(answers[i])-6}l12 6 -12 6`)}`).join("")+
+        distinct.map(n=>box(524,y(n),138,label(n),single?"lit":"")).join("")+
+        path(link,single?"":"rust missing")+
+        (single?path("M516 236L524 225L532 236"):disc(524,421,25,"?","warm"))+
+        box(144,421,124,"x 1 1 1")+text(144,381,"One word","label",18)+
+        text(350,398,single?"forced":"no single answer",single?"label":"rust",18);
+      if(animate&&!still()) {
+        // Keep each tree fixed while its image moves to a new height.
+        direct.forEach((d,i)=>{
+          const curve=svg.querySelector(`path[d="${d}"]`);
+          curve.animate([previous[i],d].map(p=>({d:`path("${p}")`})),
+            {duration:440,easing:"ease-in-out"});
+        });
+        flight(svg,link,"",!single);
+      }
+      previous=direct;
+      say(el,single?`One possible image · ${label(answers[0])}`:`One word, ${distinct.length} answers`,
+        single?"Every tree gives this answer. The bottom arrow has no choice.":
+          `Tree A gives ${label(answers[0])} and B gives ${label(answers[1])}. Where could the word go?`);
+      svg.setAttribute("aria-label",answers.map((n,i)=>Sums.names[i]+" gives "+label(n)).join(". ")+". All have the same leaves.");
+    }
+    select(1);
+    draw(false);
+  }
+
   choice();
   slots();
   environment();
   frames();
   calls();
   advance();
+  factor();
   document.addEventListener("bookmenuopen",pauseAll);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseAll()});
 })();

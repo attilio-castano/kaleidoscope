@@ -21,6 +21,7 @@
 .ev-paper .halo { stroke-width:1; stroke-dasharray:2 3 }
 .ev-paper :is(.lit,.warm) text { fill:#fff }
 .ev-paper path.rust { stroke:var(--hot) }
+.ev-paper .missing { stroke-dasharray:6 6 }
 .ev-paper text.rust { fill:var(--hot) }
 .ev-flight path { opacity:0 }
 .ev .faded,.ev .ghost { opacity:.46 }
@@ -57,7 +58,7 @@
 .ev-pair { display:grid; grid-template-columns:1fr 1fr; margin:18px auto; gap:12px }
 .ev-pair>div+div { border-left:1px solid var(--rule); padding-left:8px }
 .ev-stack { color:var(--blue); letter-spacing:-.04em }
-#ev-advance .ev-options { font-family:var(--mono) }
+#ev-advance .ev-options,#ev-factor .ev-options:first-child { font-family:var(--mono) }
 @media(max-width:620px) {
  .ev { margin:24px 0 }
  .ev-options { gap:5px }
@@ -91,6 +92,12 @@ html.still { scroll-behavior:auto }
 #study .figure-head button:hover { text-decoration:underline }
 .coda article { grid-column:2 }
 .coda h2 { margin-top:0 }
+.ev-proof { padding:18px 0; border-block:1px solid var(--rule) }
+.ev-proof summary { color:var(--blue); cursor:pointer }
+.reading .ev-proof pre { font-size:clamp(10px,1.4vw,17px); padding:16px 0; background:none; color:var(--blue) }
+@media(max-width:550px) {
+ .reading .ev-proof pre { font-size:3.14vw }
+}
 @media(max-width:600px) {
  #study .figure-head button:not(#reset) { font-size:13px; padding-inline:2px }
  #study .figure-head b:before { content:"" }

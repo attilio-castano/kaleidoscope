@@ -101,6 +101,7 @@ ${yoneda}
   });
   if(interpreter) {
     contents.splice(-1,0,'<a href="#study">The shape of a sum</a>');
+    html=html.replace('href="passage/index.html#pentagon"','href="#pentagon"');
     if(!html.includes("<!-- study -->")) throw Error("Missing sum passage in Chapter 3");
     html=html.replace(/<!-- study -->[\s\S]*?<!-- \/study -->/,()=>`</article>
 </div>

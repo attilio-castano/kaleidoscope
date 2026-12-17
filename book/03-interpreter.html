@@ -307,8 +307,9 @@ at <code>_eval</code>. Here&#39;s the choice it made.</p>
 </code></pre>
 <p>A comparison returns one or zero. Any number different from zero counts
 as true. A conditional evaluates its condition and then exactly one arm.
-A call evaluates every argument before entering the body. A function with
-three ordinary parameters would have a hard time implementing our <code>if</code>.</p>
+A call evaluates every argument before entering the body. If we wrote
+<code>choose(1, 7, forever(0))</code> as an ordinary call, we&#39;d never even reach
+the body of <code>choose</code>.</p>
 <p>Now remove the definition of the function in the unselected arm.</p>
 <pre><code class="language-sh">./build/kaleidoscope &#39;if 1 then 7 else missing(0);&#39;
 </code></pre>
@@ -475,7 +476,11 @@ How many times did we enter it?</p>
           #12     1 + 1                         → 2
 </code></pre></div>
 
-<p>The same expression number appears three times with three different
+<p>Press play to follow the blue argument down and the orange result back up.
+The left drawing groups the argument expressions inside their calls.
+On the right, every circle is a fresh visit to <code>#13</code>. Drag the input
+to ten to see the whole computation.</p>
+<p>At three, the same expression number appears three times with three different
 environments. Now count calls instead of additions. Each base case
 makes one call counting itself. Each larger input contributes one plus
 the counts for its two children. From one through ten we get</p>
@@ -586,6 +591,12 @@ two ones on the right become three. How many shapes can this sum take?</p>
         <button data-value="lost"><i>x</i> = 2<sup>53</sup></button>
         <button data-value="round"><i>x</i> = 2<sup>53</sup> + 2</button>
       </div>
+      <p>Now put each sum inside the same test. Which changes can the program still see?</p>
+      <pre><code>if x &lt; sum then 7 else 9</code></pre>
+      <div class="choice" id="observe" aria-label="What should each vertex report?">
+        <button data-value="sum">Show the sum</button>
+        <button data-value="branch">Run the if</button>
+      </div>
       <p id="mapNote" class="hint"></p>
       <a href="#spacing" class="next">Why this particular number?</a>
     </section>
@@ -674,13 +685,63 @@ two ones on the right become three. How many shapes can this sum take?</p>
 <article>
 
 <h2 id="keep-the-interpreter">Keep the interpreter</h2>
-<p>Remember the seven we were trying to reach? A compiler that moves a
-pair of parentheses might send us to the nine. Even if it happens to
-recover the seven after a second move, how could we justify the first?</p>
+<p>Remember the seven we were trying to reach? Go back to
+<a href="#pentagon">the five trees</a> and put <span class="math">x=2<sup>53</sup></span>.
+Look at C and D. Two different trees give the same <code>x + 4</code>.
+Now step from C to B. The sum drops to <code>x + 2</code>, yet both trees
+still choose seven. Take one more step to A and the answer flips
+to nine.</p>
+<p>There are three questions here. Did we preserve the tree? Did we
+preserve its value? Did we preserve what this particular program
+does with the value? Each yes implies the next. We have just seen
+both converses fail.</p>
 <p>You can <a href="../experiments/reassociation/README.md#run-the-diagram">reproduce the five computations</a>
 using the executable you built at the beginning of this chapter.
-The square gave each tree a meaning. The pentagon showed us why a
-compiler needs an argument before replacing one tree by another.</p>
+The <a href="02-parser.html#the-universal-property">square in Chapter 2</a> still
+commutes for each addition tree. It says that joining two trees and
+evaluating gives the same answer as evaluating each and adding in
+<code>Float64</code>. To forget all the parentheses we would need something more.
+Evaluation would have to give equal answers on every edge of every
+such pentagon. We can already point to an edge where it fails.</p>
+<details class="ev-proof">
+<summary>When can we forget the parentheses?</summary>
+
+<p>Take a set of labels and build finite binary trees with those labels
+at the leaves. Reading off the leaves from left to right gives a
+nonempty word. Suppose we have evaluated each tree. When is there a
+function on words that gives the same answers?</p>
+<figure hidden class="ev" id="ev-factor"></figure>
+<div class="ev-fallback"><pre><code class="language-text">trees  ──── evaluate ────→  answers
+  │                           ↑
+  │ read the leaves           ┆ ?
+  ↓                           ┆
+nonempty words ───────────────┘
+</code></pre></div>
+
+<p>For one word we can check all its trees. At <span class="math">x=2<sup>53</sup></span> there
+is nowhere to send the word <code>x 1 1 1</code> that would agree with all
+five sums. At the next representable value of <code>x</code> the sums still
+disagree, but all five branches agree. That&#39;s enough to give this
+word a single branch. When does the construction work for every word?</p>
+<p><strong>Exactly when every rotation preserves the answer</strong>, including
+rotations deep inside a larger tree. Necessity follows because a
+rotation leaves the word alone.</p>
+<p>For sufficiency, pick a way to put all the parentheses back. Whenever
+the left child of the root is a sum, turn <code>(a + b) + c</code> into
+<code>a + (b + c)</code>. The left child loses at least one leaf at each step.
+Once it&#39;s a single leaf, repeat on the smaller tree to its right.
+We end up with the same fully right-associated tree for every
+bracketing of our word.</p>
+<p>Evaluate that tree. Our hypothesis says that we got the original
+answer. And the function is unique because every nonempty word comes
+from a tree.</p>
+<p>If labels range over all elements of a set with a binary operation,
+the three-leaf case already forces associativity. Conversely,
+associativity makes every local rotation invisible, and using equal
+values in the surrounding operations preserves equality. This is how
+the free semigroup on the labels emerges from the free binary algebra.</p>
+</details>
+
 <p><a href="passage/index.html">Open The shape of a sum on its own</a></p>
 <p>You can also supply the input from Mojo. The <a href="../tests/test_interpreter.mojo">interpreter tests</a>
 use <code>call</code> to run a named function several times after a single parse and

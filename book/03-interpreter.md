@@ -42,8 +42,9 @@ case .conditional(condition, yes, no):
 
 A comparison returns one or zero. Any number different from zero counts
 as true. A conditional evaluates its condition and then exactly one arm.
-A call evaluates every argument before entering the body. A function with
-three ordinary parameters would have a hard time implementing our `if`.
+A call evaluates every argument before entering the body. If we wrote
+`choose(1, 7, forever(0))` as an ordinary call, we'd never even reach
+the body of `choose`.
 
 Now remove the definition of the function in the unselected arm.
 
@@ -241,7 +242,12 @@ fib(3)    #13     3 < 3 is false   choose #12
 
 <!-- /run -->
 
-The same expression number appears three times with three different
+Press play to follow the blue argument down and the orange result back up.
+The left drawing groups the argument expressions inside their calls.
+On the right, every circle is a fresh visit to `#13`. Drag the input
+to ten to see the whole computation.
+
+At three, the same expression number appears three times with three different
 environments. Now count calls instead of additions. Each base case
 makes one call counting itself. Each larger input contributes one plus
 the counts for its two children. From one through ten we get
@@ -304,14 +310,75 @@ exact at every step?
 
 ## Keep the interpreter
 
-Remember the seven we were trying to reach? A compiler that moves a
-pair of parentheses might send us to the nine. Even if it happens to
-recover the seven after a second move, how could we justify the first?
+Remember the seven we were trying to reach? Go back to
+[the five trees](passage/index.html#pentagon) and put $x = 2^{53}$.
+Look at C and D. Two different trees give the same `x + 4`.
+Now step from C to B. The sum drops to `x + 2`, yet both trees
+still choose seven. Take one more step to A and the answer flips
+to nine.
+
+There are three questions here. Did we preserve the tree? Did we
+preserve its value? Did we preserve what this particular program
+does with the value? Each yes implies the next. We have just seen
+both converses fail.
 
 You can [reproduce the five computations](../experiments/reassociation/README.md#run-the-diagram)
 using the executable you built at the beginning of this chapter.
-The square gave each tree a meaning. The pentagon showed us why a
-compiler needs an argument before replacing one tree by another.
+The [square in Chapter 2](02-parser.md#the-universal-property) still
+commutes for each addition tree. It says that joining two trees and
+evaluating gives the same answer as evaluating each and adding in
+`Float64`. To forget all the parentheses we would need something more.
+Evaluation would have to give equal answers on every edge of every
+such pentagon. We can already point to an edge where it fails.
+
+<details class="ev-proof">
+<summary>When can we forget the parentheses?</summary>
+
+Take a set of labels and build finite binary trees with those labels
+at the leaves. Reading off the leaves from left to right gives a
+nonempty word. Suppose we have evaluated each tree. When is there a
+function on words that gives the same answers?
+
+<!-- run:factor -->
+
+```text
+trees  ──── evaluate ────→  answers
+  │                           ↑
+  │ read the leaves           ┆ ?
+  ↓                           ┆
+nonempty words ───────────────┘
+```
+
+<!-- /run -->
+
+For one word we can check all its trees. At $x = 2^{53}$ there
+is nowhere to send the word `x 1 1 1` that would agree with all
+five sums. At the next representable value of `x` the sums still
+disagree, but all five branches agree. That's enough to give this
+word a single branch. When does the construction work for every word?
+
+**Exactly when every rotation preserves the answer**, including
+rotations deep inside a larger tree. Necessity follows because a
+rotation leaves the word alone.
+
+For sufficiency, pick a way to put all the parentheses back. Whenever
+the left child of the root is a sum, turn `(a + b) + c` into
+`a + (b + c)`. The left child loses at least one leaf at each step.
+Once it's a single leaf, repeat on the smaller tree to its right.
+We end up with the same fully right-associated tree for every
+bracketing of our word.
+
+Evaluate that tree. Our hypothesis says that we got the original
+answer. And the function is unique because every nonempty word comes
+from a tree.
+
+If labels range over all elements of a set with a binary operation,
+the three-leaf case already forces associativity. Conversely,
+associativity makes every local rotation invisible, and using equal
+values in the surrounding operations preserves equality. This is how
+the free semigroup on the labels emerges from the free binary algebra.
+
+</details>
 
 [Open The shape of a sum on its own](passage/index.html)
 

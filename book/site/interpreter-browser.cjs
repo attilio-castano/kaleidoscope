@@ -1,0 +1,127 @@
+// Replay the chapter from disk. The eight scenes also have their own
+// end-to-end walkthrough in ../passage/browser.cjs.
+const assert=require("node:assert/strict");
+const {chromium}=require("playwright");
+const {resolve}=require("node:path");
+const {pathToFileURL}=require("node:url");
+const url=pathToFileURL(resolve(__dirname,"../03-interpreter.html")).href;
+
+async function check(browser,width,height,touch) {
+  const page=await browser.newPage({viewport:{width,height},offline:true,hasTouch:touch,
+    reducedMotion:touch?"reduce":"no-preference"});
+  page.setDefaultTimeout(5500);
+  const failures=[];
+  page.on("pageerror",e=>failures.push(e.message));
+  page.on("requestfailed",r=>failures.push(r.url()));
+  const get=s=>page.locator(s);
+  const pick=s=>touch?get(s).tap():get(s).click();
+  const option=(id,i,group=1)=>pick(`#ev-${id} .ev-options:nth-child(${group}) button:nth-child(${i})`);
+  const title=id=>get(`#ev-${id} figcaption b`).textContent();
+  const player=id=>get(`#ev-${id} .ev-player input`);
+  const checkWidth=async()=>assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
+  await page.goto(url);
+  assert.equal(await get(".ev:visible").count(),6);
+  assert.equal(await get(".ev-fallback:visible").count(),0);
+  await checkWidth();
+  await player("choice").press("End");
+  assert.match(await title("choice"),/returns 7/);
+  await option("choice",2,3);
+  await player("choice").press("End");
+  assert.match(await title("choice"),/forever\(0\) calls/);
+  await option("choice",3,3);
+  assert.match(await title("choice"),/Undefined/);
+  assert(!await player("choice").isVisible());
+  await option("choice",1,3);
+  await player("choice").press("Home");
+  await player("choice").press("ArrowRight");
+  assert.match(await title("choice"),/condition returns 1/);
+  await pick("#ev-names button:nth-of-type(2)");
+  assert.match(await title("slots"),/slot 1/);
+  await pick("#ev-names button:last-of-type");
+  assert.match(await title("slots"),/Function 0/);
+  await pick("#ev-notation sub button");
+  assert.match(await title("environment"),/environment/);
+  await get("#ev-environment .ev-values input").first().press("Home");
+  await get("#ev-environment .ev-values input").last().press("End");
+  assert.match(await title("environment"),/0 − 12 = -12/);
+  await option("frames",1,3);
+  assert.match(await title("frames"),/child/);
+  await option("frames",2,3);
+  assert.match(await title("frames"),/Three/);
+  assert.match(await title("calls"),/fib\(3\) returns 2/);
+  const input=get("#ev-calls .ev-tally input");
+  await input.press("ArrowRight");
+  assert.match(await title("calls"),/fib\(4\) returns 3/);
+  await player("calls").press("Home");
+  for(let i=0;i<3;i++)await player("calls").press("ArrowRight");
+  assert.equal(await get(".ev-stack").innerText(),"fib(4) → fib(3)");
+  await player("calls").press("ArrowLeft");
+  assert.equal(await get(".ev-stack").innerText(),"fib(4)");
+  await input.press("End");
+  assert.match(await title("calls"),/returns 55/);
+  assert.equal(await get(".ev-tally label span").innerText(),"fib(10)");
+  assert.equal(await get(".ev-tally > span").innerText(),"109 / 109 entered");
+  assert.equal(await get("#ev-calls .ev-pair svg:last-of-type .ev-disc").count(),109);
+  await input.press("Home");
+  assert.match(await title("calls"),/returns 1/);
+  await pick("#ev-calls .ev-play");
+  await pick("header [data-contents]");
+  assert(!await get('#ev-calls .ev-play[title=Pause]').count());
+  await page.keyboard.press("Escape");
+  await option("advance",3);
+  await player("advance").press("End");
+  assert.match(await title("advance"),/return 7/);
+  await option("advance",2,3);
+  await player("advance").press("End");
+  assert.match(await title("advance"),/return 9/);
+  await player("advance").press("ArrowLeft");
+  assert.match(await get("#ev-advance figcaption").innerText(),/halfway/);
+  await option("advance",4);
+  await player("advance").press("End");
+  assert.match(await title("advance"),/return 7/);
+  await pick("header [data-contents]");
+  await pick('#book-menu a[href$="#study"]');
+  await page.waitForURL(url+"#study");
+  await page.waitForFunction(()=>Math.abs(document.querySelector("#study").getBoundingClientRect().top-
+    document.querySelector("header").offsetHeight)<2);
+  await pick("#source");
+  assert.match(await get("#snippet").innerText(),/fib\(4\)/);
+  await pick('#panel a[href="#ev-calls"]');
+  await page.waitForURL(url+"#ev-calls");
+  await page.goto(url+"#return");
+  await pick('#return a[href="#keep-the-interpreter"]');
+  await pick(".ev-proof summary");
+  assert.match(await title("factor"),/3 answers/);
+  await option("factor",2,3);
+  assert.match(await title("factor"),/2 answers/);
+  await option("factor",3);
+  assert.match(await title("factor"),/One possible image · 7/);
+  await option("factor",1,3);
+  assert.match(await title("factor"),/2 answers/);
+  await option("factor",1);
+  assert.match(await title("factor"),/One possible image · 7/);
+  await checkWidth();
+  assert.deepEqual(await page.evaluate(()=>{
+    const ids=[...document.querySelectorAll("[id]")].map(el=>el.id);
+    return ids.filter((id,i)=>ids.indexOf(id)!==i);
+  }),[]);
+  assert.deepEqual(failures,[]);
+  await page.close();
+  console.log(width+" × "+height+" interpreter passed");
+}
+
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
+  try {
+    await check(browser,1366,890,false);
+    await check(browser,390,844,true);
+    await check(browser,320,640,true);
+    const page=await browser.newPage({javaScriptEnabled:false,offline:true});
+    await page.goto(url);
+    assert.equal(await page.locator(".ev:visible").count(),0);
+    assert.match(await page.locator(".ev-fallback").first().innerText(),/forever/);
+    await page.locator(".ev-proof summary").click();
+    assert.match(await page.locator(".ev-proof pre").innerText(),/nonempty words/);
+    console.log("Static edition passed");
+  } finally {await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
