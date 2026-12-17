@@ -1,0 +1,73 @@
+name: Kaleidoscope
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the checked book from main to GitHub Pages
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: '0.12.5'
+          enable-cache: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22.17.1'
+      - name: Install the locked tools
+        run: |
+          uv sync --locked
+          npm ci --prefix book --ignore-scripts
+          PLAYWRIGHT_SKIP_BROWSER_GC=1 book/node_modules/.bin/playwright install chromium --only-shell
+      - name: Test the library and replay the figures
+        run: make test figures
+      - name: Check the reading editions and walk through the book offline
+        run: make browser
+      - name: Check links in the committed book
+        run: |
+          make book
+          unzip -q build/book.zip -d build/reader
+          uv run --locked python book/site/links.py build/reader
+      - name: Offer the offline book for review
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: kaleidoscope-book
+          path: build/reader/
+          include-hidden-files: true
+          if-no-files-found: error
+      - name: Prepare the Pages upload on explicit request
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: build/reader/
+
+  publish:
+    needs: check
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: github-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the checked book
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

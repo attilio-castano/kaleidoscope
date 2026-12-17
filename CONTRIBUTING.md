@@ -63,3 +63,24 @@ give individual commands if you don't use Make.
 To share the book offline, commit your changes and run `make book` in a
 Git checkout. Extract `build/book.zip` and open `index.html`. The archive
 uses the committed tree at `HEAD` and excludes installed dependencies.
+
+## Review and publication
+
+The Kaleidoscope workflow runs the library, figure and browser checks
+on pull requests and pushes to `main`. It also checks the local links in
+an unpacked copy of the book, then offers that directory as the
+`kaleidoscope-book` artifact. Download it from the workflow run, extract
+it and open `index.html`. To repeat the link check locally, extract
+`build/book.zip` into a fresh directory and pass its path to
+`uv run --locked python book/site/links.py`.
+
+The workflow leaves native MLIR execution and research computations to
+separate local checks. Report those results explicitly when changing them.
+
+Publishing is a separate maintainer decision. The Pages deployment uses
+the same checked directory, including the linked source code and research
+notes. Once Pages is configured to use GitHub Actions and the workflow
+is on `main`, a maintainer can manually run **Kaleidoscope** on `main`
+with **Publish the checked book** selected. A pull request, a merge or
+a manual run with the default settings cannot deploy the book. Check the
+deployed cover and a chapter link before adding a public URL to the README.
