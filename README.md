@@ -97,4 +97,4 @@ The project grew out of Chris Lattner’s [Kaleidoscope tutorial](https://llvm.o
 the [MLIR Toy tutorial](https://mlir.llvm.org/docs/Tutorials/Toy/) and Yoshihiko
 Futamura’s work on partial evaluation.
 
-[Our vision](docs/vision.md) · [The craft of Kaleidoscope](docs/craft.md) · [The rhythm of the book](docs/rhythm.md)
+[Contribute](CONTRIBUTING.md) · [Our vision](docs/vision.md) · [The craft of Kaleidoscope](docs/craft.md) · [The rhythm of the book](docs/rhythm.md)

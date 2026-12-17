@@ -56,7 +56,7 @@ The check compares complete token listings or the diagnostic message and locatio
 mkdir -p build
 uv run --locked mojo build -I src examples/tree.mojo -o build/book-tree
 uv run --locked mojo build -I src examples/interpretations.mojo -o build/book-read
-uv run --locked mojo build --fp-mode contract=off -I src examples/run.mojo -o build/book-evaluate
+uv run --locked mojo build --fp-mode contract=off -I src examples/run.mojo -o build/kaleidoscope
 node book/site/check-trees.cjs
 ```
 
@@ -92,11 +92,10 @@ The opening and final square use [results.js](results.js). The Python check requ
 
 ## Build and check the reading editions
 
-The HTML editions are checked in. Only contributors rebuilding or testing them need Node. We used Node 22.17.1. To keep the tools under the ignored `build/` directory, run
+The HTML editions are checked in. Only contributors rebuilding or testing them need Node. We used Node 22.17.1. Install the locked tools under the ignored `book/node_modules/` directory.
 
 ```sh
-npm install --prefix build/book-tools --no-save marked@17.0.5 playwright@1.62.1
-export NODE_PATH="$PWD/build/book-tools/node_modules"
+npm ci --prefix book --ignore-scripts
 node book/site/render.cjs --check
 ```
 
@@ -105,7 +104,7 @@ Omit `--check` after editing Markdown to update the HTML. Commit the two edition
 For the browser walkthrough, install Playwright’s Chromium once or set `CHROMIUM` to an existing Chromium executable and skip the install command.
 
 ```sh
-build/book-tools/node_modules/.bin/playwright install chromium
+PLAYWRIGHT_SKIP_BROWSER_GC=1 book/node_modules/.bin/playwright install chromium --only-shell
 node book/site/browser.cjs
 node book/site/lexer-browser.cjs
 node book/site/parser-browser.cjs
@@ -115,7 +114,7 @@ node book/site/compiler-browser.cjs
 node book/passage/browser.cjs
 ```
 
-The book walkthrough blocks network requests, checks local links and horizontal overflow, and follows the reading path from the cover through Part I and back. The lexer walkthrough tests the pause at byte 3, both predictions, reversible motion, editable examples and the Mojo view. The parser walkthrough covers grouping, list numbering, recursive calls, diagnostics, the four readings, the square and the static fallback. The interpreter walkthrough exercises the doubling grid, both squares, reversible rotations, the closing edge in both directions and the proof. The plus walkthrough checks every addition and the round trip from the cover. The last command replays the independent essay. See the [essay checks](../passage/README.md) for numerical comparisons and the single-file edition.
+The book walkthrough blocks network requests, checks local links and horizontal overflow, and follows the reading path from the cover through Part I and into Chapter 4. The lexer walkthrough tests the pause at byte 3, both predictions, reversible motion, editable examples and the Mojo view. The parser walkthrough covers grouping, list numbering, recursive calls, diagnostics, the four readings, the square and the static fallback. The interpreter walkthrough exercises the doubling grid, both squares, reversible rotations, the closing edge in both directions and the proof. The plus walkthrough checks every addition and the round trip from the cover. The compiler walkthrough follows emitted operands and changes the grouping on one side of the square. The last command replays the independent essay. See the [essay checks](../passage/README.md) for numerical comparisons and the single-file edition.
 
 ## Film the README preview
 

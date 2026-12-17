@@ -5,10 +5,14 @@ The [import test](../tests/test_import.mojo) is its first client. It checks
 that Mojo can find the package from outside `src/`. Start with the
 [first chapter](../book/01-lexer.md) to read the language implementation.
 
+See [Contributing](../CONTRIBUTING.md#reproduce-the-checks) for the combined
+checks, including the offline browser walkthrough.
+
 ## Which tools do I need?
 
 | What you want to do | Tools |
 | --- | --- |
+| Read the interactive book offline | A browser with JavaScript enabled |
 | Use the library and follow Chapters 1–3 | uv, the locked Mojo compiler and a system linker |
 | Emit the first MLIR module in Chapter 4 | The same tools as Part I |
 | Check and execute Chapter 4 modules | `mlir-opt` for verification and `mlir-runner` for the recorded comparisons |

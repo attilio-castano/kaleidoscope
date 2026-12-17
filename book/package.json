@@ -1,0 +1,8 @@
+{
+  "name": "kaleidoscope-book",
+  "private": true,
+  "devDependencies": {
+    "marked": "17.0.5",
+    "playwright": "1.62.1"
+  }
+}
