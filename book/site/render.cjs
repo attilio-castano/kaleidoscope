@@ -46,6 +46,16 @@ function render([slug,chapter,subject,previous,next]) {
   })).replace(/FORMULA(\d+)END/g,(_,i)=>formulas[i]);
   html=html.replace(/href="(01-lexer|02-parser|03-interpreter|free-algebra|language)\.md/g,'href="$1.html')
     .replaceAll('href="passage/README.md"','href="passage/index.html"');
+  const scanner=slug==="01-lexer";
+  if (scanner) {
+    const figure=readFileSync(resolve(__dirname,"lexer.html"),"utf8");
+    const lines=readFileSync(resolve(__dirname,"..",mojo),"utf8").split("\n");
+    const code=lines.slice(61,119).map((line,j)=>
+      `<span data-line="${j+62}">${line.replaceAll("&","&amp;").replaceAll("<","&lt;")}</span>`).join("");
+    const marker=/<!-- lexer-figure -->([\s\S]*?)<!-- \/lexer-figure -->/;
+    if (!marker.test(html)) throw Error("Missing lexer figure in Chapter 1");
+    html=html.replace(marker,(_,fallback)=>figure.replace("<!-- mojo -->",()=>code)+fallback);
+  }
   const contents=[];
   html=html.replace(/<h2>(.+?)<\/h2>/g,(_,text)=>{
     const id=text.replace(/<[^>]+>/g,"").toLowerCase().replace(/[^\w -]/g,"").replaceAll(" ","-");
@@ -63,7 +73,10 @@ function render([slug,chapter,subject,previous,next]) {
 <link rel="icon" href="passage/mark.svg">
 <link rel="stylesheet" href="site/book.css">
 <link rel="stylesheet" href="site/reader.css">
-<script defer src="site/nav.js"></script>
+${scanner?`<link rel="stylesheet" href="site/lexer.css">
+<script defer src="site/scan.js"></script>
+<script defer src="site/lexer.js"></script>
+`:""}<script defer src="site/nav.js"></script>
 <script defer src="site/reader.js"></script>
 </head>
 <body>

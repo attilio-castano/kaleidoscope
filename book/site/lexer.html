@@ -1,0 +1,49 @@
+<figure id="lexer" hidden aria-label="From characters to tokens">
+  <div class="lx-heading">
+    <span class="eyebrow">Source <i></i> <span id="lx-length"></span></span>
+    <button id="lx-edit" aria-expanded="false" aria-controls="lx-editor">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m2 14 1-4 9-9 3 3-9 9z M10 3l3 3" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      Edit source
+    </button>
+  </div>
+  <form id="lx-editor" hidden>
+    <div><input id="lx-code" type="text" value="fib(x-1)" maxlength="48" aria-label="Source, up to 48 characters" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"><button>Scan</button></div>
+    <div class="lx-presets">
+      <button type="button">fib(x-1)</button>
+      <button type="button">if if2</button>
+      <button type="button">1.2.3;</button>
+      <button type="button">x # π</button>
+    </div>
+  </form>
+  <div class="lx-plate">
+    <div id="lx-scroll">
+      <div id="lx-field">
+        <svg id="lx-stage" aria-hidden="true"></svg>
+        <div id="lx-tokens" role="group" aria-label="Tokens. Select one to see its source."></div>
+      </div>
+    </div>
+  </div>
+  <figcaption>
+    <div id="lx-explain">
+      <div id="lx-caption" aria-live="polite" aria-atomic="true"><b id="lx-main"></b><span id="lx-note"></span></div>
+      <div id="lx-choice" hidden><button id="lx-yes">Yes</button><button id="lx-no">No</button></div>
+    </div>
+    <div class="lx-controls">
+      <button id="lx-play" aria-label="Play" title="Play">
+        <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path fill="currentColor" d="M7 4 20 12 7 20Z"/></svg>
+      </button>
+      <button id="lx-prev" aria-label="Previous step" title="Previous step">←</button>
+      <button id="lx-next" aria-label="Next step" title="Next step">→</button>
+      <input id="lx-time" type="range" min="0" step="0.01" value="0" aria-label="Lexer timeline">
+      <span id="lx-counter"></span>
+      <button id="lx-reset" aria-label="Rewind" title="Rewind">
+        <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M4 9a8.5 8.5 0 1 1 .5 7M4 3v6h6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      </button>
+    </div>
+    <details id="lx-mojo">
+      <summary>Follow the Mojo <span id="lx-line"></span></summary>
+      <pre aria-label="Selected lines of the Mojo lexer"><code><!-- mojo --></code></pre>
+      <div>Browser replay of <a href="../src/kaleidoscope/syntax/lexer.mojo">lexer.mojo</a>. The highlighted line shows the current step.</div>
+    </details>
+  </figcaption>
+</figure>

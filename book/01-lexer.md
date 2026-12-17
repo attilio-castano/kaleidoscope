@@ -2,7 +2,18 @@
 
 [Contents](../README.md#part-i--building-a-language) · [Language reference](language.md) · [Mojo source](../src/kaleidoscope/syntax/lexer.mojo)
 
-How many times do you see the name `fib`?
+There are no spaces in `fib(x-1)`. How did you know to stop at the `b`?
+
+<!-- lexer-figure -->
+
+```text
+    f i b ( x - 1 )
+    0 1 2 3 4 5 6 7
+```
+
+<!-- /lexer-figure -->
+
+Now look at the whole program. How many times do you see the name `fib`?
 
 ```text
 def fib(x)
@@ -19,15 +30,6 @@ Yet I expect a computer to do considerably less work the second time.
 We'll return to that puzzle in Chapter 3. For now I'd be delighted if we
 could teach the computer to count to four.
 
-Let's take a piece of the fifth line and number its characters.
-
-```text
-    f i b ( x - 1 )
-    0 1 2 3 4 5 6 7
-```
-
-There are no spaces here. How did you know to stop at the `b`?
-
 ## Our first client
 
 Kaleidoscope is the language we're building. Mojo is the language we're
@@ -35,7 +37,8 @@ using to build it. You'll find the library in [src/kaleidoscope](../src/kaleidos
 and the little programs that use it in [examples](../examples).
 
 With [uv and a C linker](../docs/development.md#which-tools-do-i-need)
-installed, run these commands from the repository root.
+installed, run these commands from the repository root. We'll start with
+just the eight characters of `fib(x-1)` from the fifth line.
 
 ```sh
 uv sync --locked
