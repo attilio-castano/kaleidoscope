@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf8f1">
+<title>The shape of a sum · Kaleidoscope</title>
+<link rel="stylesheet" href="paper.css">
+<!-- book-only -->
+<link rel="stylesheet" href="../site/menu.css">
+<script defer src="../site/nav.js"></script>
+<!-- /book-only -->
+<link rel="icon" href="mark.svg">
+<script defer src="sums.js"></script>
+<script defer src="figure.js"></script>
+<script defer src="passage.js"></script>
+</head>
+<body>
+<header>
+  <div class="mast">
+    <a class="brand" href="../../index.html"><img src="mark.svg" width="38" height="38" alt="">Kaleidoscope</a>
+    <nav aria-label="Passage">
+      <a href="#calls">Calls</a><a href="#sum">Sum</a><a href="#rotate">Rotations</a>
+      <a href="#pentagon">Pentagon</a><a href="#spacing">Spacing</a><a href="#rounding">Rounding</a><a href="#paths">Paths</a>
+    </nav>
+    <div class="utilities">
+      <!-- book-only -->
+      <button data-contents aria-label="Book contents" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg><span>Book</span></button>
+      <!-- /book-only -->
+      <button id="source"><svg viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>Source</button>
+      <button id="contents" aria-label="Contents and settings"><svg viewBox="0 0 24 24"><path d="M1 6h22M1 12h22M1 18h14"/></svg></button>
+    </div>
+  </div>
+  <div id="progress"></div>
+</header>
+<noscript>This essay uses JavaScript for its figures. The text and the <a href="../03-interpreter.md">interpreter chapter</a> can be read without it.</noscript>
+<main>
+  <figure id="plate" aria-label="Interactive illustration">
+    <div class="figure-head"><span><b id="figNo">01</b> <span id="figTitle">Call tree</span></span>
+      <button id="reset" aria-label="Reset figure" title="Reset this figure"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .5 5"/></svg></button>
+    </div>
+    <div id="drawing">
+      <i></i><i></i><i></i><i></i>
+      <svg id="art" viewBox="0 0 600 410" aria-label="Fibonacci call tree" role="group">
+        <defs>
+          <clipPath id="span"><rect x="25" width="550" height="410"/></clipPath>
+          <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <path d="M0 0V5" stroke="currentColor" stroke-width="1.4"/>
+          </pattern>
+        </defs>
+        <g id="construction"></g><g id="map"></g>
+        <g id="branches"></g><g id="vertices"></g><g id="handles"></g>
+        <g id="flights"></g><g id="lens"></g>
+      </svg>
+    </div>
+    <figcaption id="caption" role="status" aria-atomic="true"></figcaption>
+    <div id="tools"></div>
+  </figure>
+
+  <article>
+    <section id="calls">
+      <div class="intro">
+        <div class="kicker"><a href="../part-i.html">Part I</a> <span></span> Mathematical finale</div>
+        <h1>The shape <br>of a <em>sum</em></h1>
+        <p>What does a Fibonacci number have to do with a pentagon?</p>
+      </div>
+      <div class="body">
+        <p>Let’s ask a little program. There’s just one addition sign in the definition of <i>fib</i>. How many times will we use it?</p>
+        <pre id="code" aria-label="Fibonacci in Kaleidoscope"><code><span><b>def</b> fib(x)</span>
+<span>    <b>if</b> x &lt; 3 <b>then</b> <strong>1</strong></span>
+<span>    <b>else</b> fib(x-1) <strong>+</strong> fib(x-2);</span>
+
+<span>fib(<strong>4</strong>);</span></code></pre>
+        <p class="hint">Play the calls or pick a circle to step inside it.</p>
+        <a href="#sum" class="next">Keep the additions</a>
+      </div>
+    </section>
+    <section id="sum">
+      <div class="kicker">02 <span></span> Unfolding</div>
+      <h2>What’s left<br>of <em>fib?</em></h2>
+      <p>Five calls. Two of them add. The other three return one.</p>
+      <p>Let the names fall away. Where a call made two more calls, leave a plus sign. Where it stopped, leave a one.</p>
+      <p class="formula">(1 + 1) + 1</p>
+      <p>Now give the tree a new neighbour, <i>x</i>. We know the entire right side of <i>x</i> + fib(4) before we know anything about the left.</p>
+      <button class="action" id="attach">Add <i>x</i> on the left</button>
+      <a href="#rotate" class="next">Move a pair of parentheses</a>
+    </section>
+    <section id="rotate">
+      <div class="kicker">03 <span></span> A local move</div>
+      <h2>Hold the leaves<br><em>still.</em></h2>
+      <p>Take three pieces of a sum. Any piece can be a whole tree. We can join the first two, or the last two.</p>
+      <div class="formula">(a + b) + c <span>↔</span> a + (b + c)</div>
+      <p>That change is a <strong>rotation</strong>. Drag either marked edge slowly. Watch which branches move and which keep their shape.</p>
+      <p>With four leaves, how many different trees can you reach? And can you get home without retracing a step?</p>
+      <a href="#pentagon" class="next">See the whole map</a>
+    </section>
+    <section id="pentagon">
+      <div class="kicker">04 <span></span> The associahedron</div>
+      <h2>Five ways<br>to <em>add.</em></h2>
+      <p>There are five trees. Each has two moves. Follow them around and they close into a pentagon.</p>
+      <p>The trees are its vertices, the rotations its edges. Fill in the pentagon and you have the <strong>associahedron</strong> for four inputs. Our Fibonacci tree is D.</p>
+      <p>Put <i>x</i> = 4. Every tree gives seven. Keep the number type, <code>Float64</code>, and change just the value of <i>x</i>. Try 2<sup>53</sup>.</p>
+      <div class="choice" id="scale" aria-label="Choose x">
+        <button data-value="small"><i>x</i> = 4</button>
+        <button data-value="lost"><i>x</i> = 2<sup>53</sup></button>
+        <button data-value="round"><i>x</i> = 2<sup>53</sup> + 2</button>
+      </div>
+      <p>Now put each sum inside the same test. Which changes can the program still see?</p>
+      <pre><code>if x &lt; sum then 7 else 9</code></pre>
+      <div class="choice" id="observe" aria-label="What should each vertex report?">
+        <button data-value="sum">Show the sum</button>
+        <button data-value="branch">Run the if</button>
+      </div>
+      <p id="mapNote" class="hint"></p>
+      <a href="#spacing" class="next">Why this particular number?</a>
+    </section>
+    <section id="spacing">
+      <div class="beat" id="doubling">
+        <div class="kicker">05 <span></span> Multiplicative symmetry</div>
+        <h2>One grid,<br><em>doubled.</em></h2>
+        <p>Why should adding one be hard? To see the trouble, try something the machine does beautifully. <strong>Multiply by two.</strong></p>
+        <p>Imagine a machine with four significant binary digits. We write a leading 1, three more digits, and a power of two. Those three digits give us eight choices.</p>
+        <p class="formula">1.000₂, 1.001₂, …, 1.111₂</p>
+        <p>Multiply each by 2³ and we get the eight numbers from 8 through 15. The open circle at 16 belongs to the next row.</p>
+        <p>Press play. Follow the orange point. Its four digits stay the same as the exponent changes. Each new row has twice the length and exactly as many points.</p>
+        <button class="explain" id="symmetry">What exactly is the symmetry?</button>
+        <a href="#float64" class="next">Find the same grid in Float64</a>
+      </div>
+      <div class="beat" id="float64">
+        <div class="kicker">05 <span></span> The number line</div>
+        <h2>Where the gaps<br><em>double.</em></h2>
+        <p>Every row begins where the previous one ends. At 16, you could step back to 15, but the next step forward took you all the way to 18.</p>
+        <p>Our interpreter uses <code>Float64</code>. With 53 significant binary digits, each row now holds 2<sup>52</sup> points. Put your finger on the number we chose for the pentagon.</p>
+        <p class="formula"><i>x</i> = 2<sup>53</sup> = 9,007,199,254,740,992</p>
+        <p>The row ending here has length 2<sup>52</sup>. Its points are one unit apart. The row starting here is twice as long. Its points are two units apart.</p>
+        <p>Try <strong>2<sup>52</sup></strong>, then <strong>2<sup>53</sup></strong>. The blue grid stretches. The lower ruler still counts by ones. Where does <i>x</i>&nbsp;+&nbsp;1 land?</p>
+        <button class="explain" id="why53">Why does this happen at 53?</button>
+        <a href="#rounding" class="next">Follow the missing one</a>
+      </div>
+    </section>
+    <section id="rounding">
+      <div class="kicker">06 <span></span> Two geometries</div>
+      <h2>Where did the<br><em>ones go?</em></h2>
+      <p>The tree decides <em>when</em> to add. The number line decides <em>which answer</em> can travel on.</p>
+      <p>Keep <i>x</i> = 2<sup>53</sup>. Play tree A. The first two leaves meet at the blue ring. Their sum, <i>x</i>&nbsp;+&nbsp;1, falls in the gap.</p>
+      <p>In a tie we choose the neighbour whose last stored bit is zero, marked <em>even</em>. The node returns <i>x</i>. The orange −1 records the loss. It happens three times.</p>
+      <div class="choice" id="compare" aria-label="Compare groupings">
+        <button data-value="0">A · One at a time</button>
+        <button data-value="4">E · Two first</button>
+        <button data-value="3">D · Together</button>
+      </div>
+      <p>Move one edge from A to E. Now two ones meet each other first. Together they span the gap, and the second node returns <i>x</i>&nbsp;+&nbsp;2.</p>
+      <p>In D, our Fibonacci tree, all three ones survive until the last addition. Which way does the tie break now?</p>
+      <p class="hint">Drag the slider to pause before rounding. Tap a node to replay it, or a letter to compare the same step in another tree.</p>
+      <button class="explain" id="inherited">Why is B one short after an exact last step?</button>
+      <a href="#paths" class="next">Take two paths</a>
+    </section>
+    <section id="paths">
+      <div class="kicker">07 <span></span> Reassociation</div>
+      <h2>Two routes.<br><em>One answer?</em></h2>
+      <p>Keep the trees. Give them four new leaves, <i>a</i> through <i>d</i>. Start with just four binary digits of precision so we can see every mistake.</p>
+      <div class="formula" id="inputs"></div>
+      <p>Both A and C give the exact sum. Can you get from one to the other, moving one edge at a time, and stay exact all the way?</p>
+      <div id="routes">
+        <button data-path="ABC"><span>A → B → C</span><small>Take the short route</small></button>
+        <button data-path="AEDC"><span>A → E → D → C</span><small>Take the long route</small></button>
+      </div>
+      <label class="precision" for="bits">Significant bits <output for="bits" id="precision">4</output></label>
+      <input id="bits" type="range" min="4" max="53" value="4">
+      <div class="ends"><button id="tiny">4 · miniature</button><button id="binary">53 · binary64</button></div>
+      <p class="hint" id="total"></p>
+      <button class="explain" id="why">Why does the pattern survive?</button>
+      <a href="#return" class="next">Look inside A and C</a>
+    </section>
+    <section id="return">
+      <div class="kicker">08 <span></span> The return</div>
+      <h2>Exactly right,<br><em>twice.</em></h2>
+      <p>Every addition in A is exact. Every addition in C rounds away from the sum of its two operands. Yet those three errors cancel.</p>
+      <div class="formula">+2 <span>−</span> 1 <span>−</span> 1 = 0</div>
+      <p>No path between the two stays exact. The short route overshoots by four. The long route falls short by four.</p>
+      <p>We began with one plus sign. We ended up asking which paths through a space of programs preserve an answer.</p>
+      <p>What would a compiler have to know before it could move the parentheses for <em>every</em> input?</p>
+      <div class="links">
+        <button class="explain" id="algebra">Which diagram still commutes?</button>
+        <button class="explain" id="geometry">Beyond the pentagon</button>
+      </div>
+      <!-- book-only -->
+      <div class="afterword">
+        <div class="kicker">Back to the book</div>
+        <p>What if the program only uses the sum to choose a branch? Which rotations can it still detect?</p>
+        <a href="../03-interpreter.html#what-can-the-program-observe">Chapter 3 · What can the program observe? →</a>
+        <a href="../part-ii.html">Part II · Building a compiler →</a>
+        <a href="../../index.html#part-4">Part IV · Deriving a compiler →</a>
+      </div>
+      <!-- /book-only -->
+      <a href="#calls" class="next again">Back to the beginning</a>
+    </section>
+  </article>
+</main>
+<dialog id="drawer" aria-labelledby="panelTitle">
+  <div class="sheet"><button id="close" aria-label="Close">×</button>
+  <h2 id="panelTitle"></h2>
+  <div id="panel"></div></div>
+</dialog>
+</body>
+</html>

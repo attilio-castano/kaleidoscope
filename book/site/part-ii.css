@@ -1,0 +1,32 @@
+.eyebrow a { text-decoration:none }
+#fork { height:clamp(400px,58vh,550px); text-anchor:middle }
+#fork .draft { fill:none; stroke:#7387b0; stroke-width:1; opacity:.5; stroke-dasharray:3 6 }
+#fork #ticks { stroke-dasharray:none }
+#fork .tracks,#fork .sigil { fill:none; stroke:var(--blue); stroke-width:2.25 }
+#fork .sigil { stroke-width:3; stroke-linecap:round }
+#fork .face { stroke:var(--blue); stroke-width:2; fill:var(--paper) }
+#fork .argument circle { fill:none; stroke:var(--hot); stroke-dasharray:2 5 }
+#fork .argument .face { fill:var(--paper); stroke-dasharray:none }
+#fork .code { font:24px var(--mono); fill:var(--blue); letter-spacing:-.045em }
+#fork .op { font-size:20px }
+#fork .value { font-size:26px }
+#fork #argument { font:italic 42px var(--serif); fill:var(--hot) }
+#fork #agreement { font:42px var(--serif); fill:var(--blue) }
+#fork #send,#fork #supply { stroke:var(--hot) }
+#fork:not(.running) :is(#send,#supply,#left,#right,#direct) { stroke-dasharray:5 7; opacity:.65 }
+#fork .particles circle { stroke:var(--paper); stroke-width:2; fill:var(--hot) }
+.supply { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; border-top:1px solid var(--rule); margin:14px 0; padding-top:16px }
+.supply button { padding:9px 15px; border-radius:28px; border:1px solid var(--rule); font:15px var(--mono) }
+.supply [aria-pressed=true] { color:white; background:var(--blue); border-color:var(--blue) }
+.comparison { text-align:center; text-wrap:balance; min-height:80px }
+.comparison b { font:normal 26px/1.2 var(--serif); letter-spacing:-.02em }
+.comparison small { display:block; margin:5px auto; color:var(--quiet); font-size:15px }
+.lead a { color:var(--blue) }
+@media(max-width:900px) {
+ #fork { height:auto }
+ .invitation .program { order:0 }
+ .overture { gap:24px }
+ .supply { gap:4px }
+ .supply button { padding:9px 10px; font-size:13px }
+ .comparison b { font-size:23px }
+}

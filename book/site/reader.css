@@ -1,0 +1,33 @@
+.reading { display:grid; grid-template-columns:minmax(170px,232px) minmax(0,710px); width:min(88%,1120px); gap:8%; padding:clamp(52px,7vw,100px) 0 }
+.reading aside { position:sticky; top:calc(var(--head) + 40px); align-self:start; max-height:calc(100svh - var(--head) - 60px); overflow:auto; color:var(--quiet); font:14px/1.45 var(--sans) }
+.reading a { color:var(--blue) }
+.reading aside a { color:inherit; text-decoration:none; display:block; padding:7px 0 }
+.reading aside nav { margin:14px 0 18px; border-block:1px solid var(--rule); padding:16px 0 }
+.reading aside .eyebrow { display:flex }
+.reading aside [aria-current], .reading aside a:hover { color:var(--blue) }
+.reading article { min-width:0; font:clamp(20px,1.65vw,23px)/1.52 var(--serif); overflow-wrap:anywhere }
+.reading .eyebrow a { text-decoration:none }
+.reading h1 { font-size:clamp(50px,6vw,88px); margin:24px 0 42px; text-wrap:balance }
+.reading h2 { margin:62px 0 24px; font-size:clamp(35px,3.6vw,50px); text-wrap:balance }
+.reading p,.reading ul { margin:1em 0 }
+.reading li { padding-left:6px; margin-bottom:8px }
+.reading code { font-size:.8em; color:#163a9d }
+.reading pre { font:clamp(14px,1.1vw,16px)/1.6 var(--mono); background:#eeefe9; margin:0; padding:16px 20px; overflow:auto; tab-size:4 }
+.reading pre code { font:inherit; color:inherit }
+.reading .language-sh,.reading .language-mojo { white-space:pre-wrap; overflow-wrap:anywhere }
+.reading .sample { margin:26px 0 }
+.sample div { display:flex; align-items:center; justify-content:space-between; color:var(--quiet); font:12px var(--mono); text-transform:uppercase; letter-spacing:.09em; padding-left:18px; background:#eeefe9; border-bottom:1px solid #d7dad9 }
+.sample button { font:14px var(--sans); height:38px; padding:0 18px; color:var(--blue) }
+.reading table { width:100%; font:16px/1.5 var(--sans); border-collapse:collapse; margin:26px 0; text-align:left }
+.reading th,.reading td { padding:10px 8px; border-bottom:1px solid var(--rule) }
+.math { font-style:italic }
+.equation { display:block; padding:16px 0; color:var(--blue); text-align:center; font-size:1.12em }
+.turn { display:flex; justify-content:space-between; gap:20px; border-top:1px solid var(--rule); margin:40px 0 10px; padding-top:24px; font:16px/1.4 var(--sans) }
+.turn a { text-decoration:none }
+.turn a:last-child { text-align:right }
+@media(max-width:840px) {
+ .reading { display:block; width:min(88%,680px) }
+ .reading aside { display:none }
+ .reading pre { padding:12px }
+ .reading table { font-size:14px; table-layout:fixed }
+}

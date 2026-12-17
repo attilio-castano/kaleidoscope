@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf9f3">
+<title>Part I · Building a language · Kaleidoscope in Mojo</title>
+<link rel="icon" href="passage/mark.svg">
+<link rel="stylesheet" href="site/book.css">
+<link rel="stylesheet" href="site/openings.css">
+<link rel="stylesheet" href="site/part.css">
+<script defer src="site/nav.js"></script>
+<script defer src="site/record.js"></script>
+<script defer src="passage/sums.js"></script>
+<script defer src="site/frames.js"></script>
+<script defer src="site/execution.js"></script>
+<script defer src="site/fibonacci.js"></script>
+<script defer src="site/part.js"></script>
+</head>
+<body>
+<header data-book="part"></header>
+<main class="wrap">
+<section class="overture" aria-labelledby="title">
+  <div class="opening">
+    <div class="eyebrow"><a href="../index.html#book">The book</a><i></i>Part I of V</div>
+    <h1 id="title">Building<br><em>a language</em></h1>
+    <p class="lede">How many times do you see the name <code>fib</code>?<br> How many times does it run?</p>
+  </div>
+  <div class="invitation">
+    <div class="source" id="plus">
+      <pre class="program" aria-label="Select a name or the addition sign"><code><b>def</b> <button data-site="def" aria-label="Definition of fib">fib</button>(x)
+    <b>if</b> x &lt; <strong>3</strong> <b>then</b>
+        <strong>1</strong>
+    <b>else</b>
+        <button data-site="left" aria-label="First recursive call">fib</button>(x-<strong>1</strong>) <button data-site="add" aria-label="Addition">+</button> <button data-site="right" aria-label="Second recursive call">fib</button>(x-<strong>2</strong>);
+
+<button data-site="entry" aria-label="Opening call">fib</button>(<strong id="literal">10</strong>);</code></pre>
+      <p class="hint">Select a <code>fib</code> or the <code>+</code> to light up the tree. <a href="01-lexer.html#plus">Follow the plus →</a></p>
+    </div>
+    <div class="actions">
+      <a class="button" href="01-lexer.html">Begin Chapter 1 <span>→</span></a>
+      <a class="row-link" href="#inside">Inside Part I <span>↓</span></a>
+    </div>
+  </div>
+  <figure class="atlas" aria-label="The calls made by Fibonacci">
+    <div class="plate">
+      <svg id="fan" viewBox="0 0 600 520" role="group" aria-label="Fibonacci call tree">
+        <defs>
+          <pattern id="weave" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+            <path d="M0 0V5" stroke="#244cc2" stroke-width="1.4"/>
+          </pattern>
+        </defs>
+        <g id="circles" transform="translate(300 260)" aria-hidden="true"></g>
+        <g id="spokes" transform="translate(300 260)"></g>
+        <g id="nodes" transform="translate(300 260)"></g>
+      </svg>
+      <button id="reset" title="Reset figure" aria-label="Reset figure"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .5 5" stroke="currentColor" fill="none" stroke-width="1.7"/></svg></button>
+    </div>
+    <figcaption>
+      <div id="observation" aria-live="polite"></div>
+      <div class="control-line">
+        <button id="play" class="play" aria-label="Play the calls"></button>
+        <label for="input">fib(<output for="input" id="arg">10</output>)</label>
+        <button id="less" aria-label="Decrease input">−</button>
+        <input type="range" id="input" min="1" max="10" value="10" aria-label="Fibonacci input">
+        <button id="more" aria-label="Increase input">+</button>
+      </div>
+    </figcaption>
+  </figure>
+</section>
+<section id="inside" class="below">
+  <div class="lead">
+    <div class="eyebrow">Part I <i></i> Three chapters</div>
+    <h2>What does the<br>machine <em>see?</em></h2>
+    <p>Return to <code>fib(10)</code>. We see a familiar sequence. A computer starts with 86 bytes of text. How do we get from those bytes to 55?</p>
+    <p>Kaleidoscope is the language we’ll build. Mojo is the language we’ll use to build it. By the end of Part I, our interpreter will run programs we hadn’t thought of when we wrote it.</p>
+    <a class="row-link" href="language.html">Read the language reference <span>→</span></a>
+  </div>
+  <div class="directory lessons">
+    <details open>
+      <summary><span>01</span><div>The lexer<small>Four occurrences of a word</small></div></summary>
+      <p>There are no spaces in <code>fib(x-1)</code>. How did you know to stop at the <code>b</code>?</p>
+      <div id="lexed" class="output"></div>
+      <a class="row-link" href="01-lexer.html">Where does a word end? <span>→</span></a>
+    </details>
+    <details>
+      <summary><span>02</span><div>The parser<small>Three places to make a call</small></div></summary>
+      <p>One name introduces a definition. Three more appear in calls. Each call fits in a finite tree. Where has the recursion gone?</p>
+      <div class="output" id="parsed"></div>
+      <a class="row-link" href="02-parser.html">Where does the multiplication belong? <span>→</span></a>
+      <a class="row-link" href="02-parser.html#the-universal-property">Run the commuting square <span>→</span></a>
+    </details>
+    <details>
+      <summary><span>03</span><div>The interpreter<small>109 calls from one definition</small></div></summary>
+      <p>All three calls refer to the same body. Each time we enter it, we give <code>x</code> a fresh value.</p>
+      <div class="output" id="resolved"></div>
+      <a class="row-link" href="03-interpreter.html">Which expressions run? <span>→</span></a>
+      <a class="row-link" href="03-interpreter.html#study">The shape of a sum <span>→</span></a>
+    </details>
+    <p class="hint">Examples from <code>fib(10)</code>, recorded with the <a href="site/record.mojo">Mojo library</a>. The figure reconstructs the calls in your browser.</p>
+  </div>
+</section>
+<section class="below finale">
+  <div class="lead">
+    <div class="eyebrow">Inside Chapter 03 <i></i> The interpreter</div>
+    <h2>The shape<br>of a <em>sum</em></h2>
+    <p>The interpreter turns a tree into a number. How much of the tree can a compiler change and still get the same answer?</p>
+    <a class="row-link" href="03-interpreter.html#study">Try moving one pair of parentheses <span>→</span></a>
+  </div>
+  <a class="first-tree" href="03-interpreter.html#study" aria-label="Explore the two rotations of x + fib(4) in Chapter 3">
+    <svg viewBox="0 0 480 310" aria-hidden="true">
+      <path class="unknown" d="M50 210 Q90 120 240 120 T430 210"/>
+      <g class="neighbours">
+        <circle cx="50" cy="210" r="26"/><text x="50" y="210">?</text>
+        <circle cx="430" cy="210" r="26"/><text x="430" y="210">?</text>
+      </g>
+      <circle cx="240" cy="120" r="111"/>
+      <path d="M175 183 240 52 262 95 305 183 M262 95 240 139 218 183 M240 139 262 183"/>
+      <circle cx="240" cy="52" r="15"/><text x="240" y="52">+</text>
+      <g class="visits">
+        <circle cx="262" cy="95" r="15"/><text x="262" y="95">+</text>
+        <circle cx="240" cy="139" r="15"/><text x="240" y="139">+</text>
+      </g>
+      <g class="leaves">
+        <circle cx="175" cy="183" r="14"/><text x="175" y="183">x</text>
+        <circle cx="218" cy="183" r="14"/><text x="218" y="183">1</text>
+        <circle cx="262" cy="183" r="14"/><text x="262" y="183">1</text>
+        <circle cx="305" cy="183" r="14"/><text x="305" y="183">1</text>
+      </g>
+      <text x="240" y="273">x + ((1 + 1) + 1)</text>
+    </svg>
+  </a>
+</section>
+</main>
+<footer class="wrap"><a href="../index.html">Kaleidoscope in Mojo</a><button data-contents>Book contents ↑</button><a href="01-lexer.html">Chapter 1 →</a></footer>
+</body>
+</html>

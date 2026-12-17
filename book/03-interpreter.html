@@ -1,0 +1,456 @@
+<!doctype html>
+<!-- Generated from 03-interpreter.md by site/render.cjs -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which expressions run? · Kaleidoscope</title>
+<link rel="icon" href="passage/mark.svg">
+<link rel="stylesheet" href="site/book.css">
+<link rel="stylesheet" href="site/reader.css">
+<link rel="stylesheet" href="site/plus.css">
+<script defer src="site/record.js"></script>
+<script defer src="passage/sums.js"></script>
+<script defer src="site/frames.js"></script>
+<script defer src="site/execution.js"></script>
+<script defer src="site/fibonacci.js"></script>
+<script defer src="site/plus.js"></script>
+<link rel="stylesheet" href="site/interpreter.css">
+<link rel="stylesheet" href="site/rotations.css">
+<script defer src="site/interpreter.js"></script>
+<script defer src="site/rotations.js"></script>
+<script defer src="site/nav.js"></script>
+<script defer src="site/reader.js"></script>
+</head>
+<body>
+<header data-book="part"></header>
+<main class="wrap reading">
+<aside><a class="eyebrow" href="part-i.html">Part I <i></i> Interpreter</a>
+<nav aria-label="In this chapter"><a href="#a-choice">A choice</a>
+<a href="#what-does-a-name-mean">What does a name mean?</a>
+<a href="#an-environment">An environment</a>
+<a href="#whose-environment">Whose environment?</a>
+<a href="#one-body-many-calls">One body, many calls</a>
+<a href="#how-often-did-we-add">How often did we add?</a>
+<a href="#does-grouping-matter-for-addition">Does grouping matter for addition?</a>
+<a href="#where-did-the-one-go">Where did the one go?</a>
+<a href="#which-square-broke">Which square broke?</a>
+<a href="#study">The shape of a sum</a>
+<a href="#what-can-the-program-observe">What can the program observe?</a>
+<a href="#keep-the-interpreter">Keep the interpreter</a></nav>
+<a class="pl-shortcut" href="#plus"><span class="pl-mark">+</span> Follow the plus</a>
+<a href="language.html">Language reference</a>
+<a href="../src/kaleidoscope/interpreter.mojo">Mojo source ↗</a>
+<a href="03-interpreter.md">Chapter source ↗</a></aside>
+<article>
+<div class="eyebrow"><a href="part-i.html">Building a language</a> <i></i> Chapter 03</div>
+<h1>Which expressions run?</h1>
+<p>At the end of Chapter 2 we left a seven waiting for us. Can we reach it
+without getting lost in the other branch?</p>
+<figure hidden class="ev" id="ev-choice"></figure>
+<div class="ev-fallback"><pre><code class="language-text">def forever(x) forever(x);
+if 1 then 7 else forever(0);
+</code></pre></div>
+
+<p>The printer in <a href="02-parser.html#what-can-a-tree-mean">Chapter 2</a> visited
+every child. Imagine trying to do that here before choosing an answer.
+We&#39;d keep entering <code>forever</code>. The interpreter gets its seven by leaving
+one expression entirely alone.</p>
+<h2 id="a-choice">A choice</h2>
+<p>Build our <a href="../examples/run.mojo">client</a> once. Then we can give it a
+succession of programs without invoking the Mojo compiler again.</p>
+<pre><code class="language-sh">mkdir -p build
+uv run --locked mojo build --fp-mode contract=off -I src examples/run.mojo -o build/kaleidoscope
+./build/kaleidoscope &#39;def forever(x) forever(x); if 1 then 7 else forever(0);&#39;
+</code></pre>
+<p>The client prints <code>7.0</code>. Open <a href="../src/kaleidoscope/interpreter.mojo">the interpreter</a>
+at <code>_eval</code>. Here&#39;s the choice it made.</p>
+<pre><code class="language-mojo">case .conditional(condition, yes, no):
+    if _eval(p, condition, env) != 0:
+        return _eval(p, yes, env)
+    return _eval(p, no, env)
+</code></pre>
+<p>A comparison returns one or zero. Any number different from zero counts
+as true. A conditional evaluates its condition and then exactly one arm.
+A call evaluates every argument before entering the body. If we wrote
+<code>choose(1, 7, forever(0))</code> as an ordinary call, we&#39;d never even reach
+the body of <code>choose</code>.</p>
+<p>Now remove the definition of the function in the unselected arm.</p>
+<pre><code class="language-sh">./build/kaleidoscope &#39;if 1 then 7 else missing(0);&#39;
+</code></pre>
+<pre><code class="language-text">line 1, byte 17: undefined function &#39;missing&#39;
+if 1 then 7 else missing(0);
+                 ^
+</code></pre>
+<p>We checked both arms for meaning before we executed either one.</p>
+<p>This gives us two different questions. <strong>Can we find the definition?</strong>
+We ask that of every call in the program. <strong>Will we enter the definition?</strong>
+We can answer that one as we run.</p>
+<p>There is a way back to our <a href="02-parser.html#the-universal-property">commuting square</a>.
+For a conditional, imagine giving the parent three <em>computations it can
+start</em> instead of three finished numbers. It can run the first, inspect
+the answer and start just one of the others. The choice of what travels
+up the tree matters.</p>
+<h2 id="what-does-a-name-mean">What does a name mean?</h2>
+<p>Consider a smaller program.</p>
+<pre><code class="language-text">def difference(x y) x - y;
+difference(10, 3);
+</code></pre>
+<p>When we reach <code>x - y</code> we need two things. We need to know which parameter
+each name refers to, and we need the values supplied for this particular
+call. We can answer the first question once. The second answer may change
+with every call.</p>
+<figure hidden class="ev" id="ev-slots"></figure>
+<div class="ev-fallback"></div>
+
+<p>The <a href="../src/kaleidoscope/resolution.mojo">resolver</a> builds a table indexed
+by expression number. Here is the whole table for this program.</p>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Expression</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td><code>x</code></td>
+<td>Parameter slot 0</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>y</code></td>
+<td>Parameter slot 1</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>#0 - #1</code></td>
+<td>Unused</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>10</code></td>
+<td>Unused</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>3</code></td>
+<td>Unused</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>difference(#3, #4)</code></td>
+<td>Function 0</td>
+</tr>
+</tbody></table>
+<p>How can we tell whether zero means a function or a parameter? Look at
+the expression that asked the question. A bare name looks up a parameter
+in the current definition. A call looks up a function in the whole program.
+We use <code>-1</code> for unused entries and never consult them.</p>
+<p>The parser collected all the definitions before we began resolving names.
+That means two functions can refer to each other. Try writing one function
+that asks whether a number is even by asking another whether its predecessor
+is odd. Give each a base case at zero.</p>
+<p>The resolver also checks for repeated declarations, checks argument counts
+and verifies that child references stay inside their body and precede their
+parent. For this small language a scan of the definitions is enough to find
+a name. If our programs grow, we can change the lookup strategy without
+changing the evaluator.</p>
+<p>After <code>resolve(parse(source))</code>, the <code>Resolved</code> value owns both the program
+and its table. Treat them as a pair. If you change the syntax, resolve it
+again. The table belongs to that particular numbering of those expressions.</p>
+<h2 id="an-environment">An environment</h2>
+<p>The call to <code>difference</code> creates a list of values.</p>
+<pre><code class="language-text">slot       0       1
+value     10.0    3.0
+</code></pre>
+<p>We call this list an <strong>environment</strong>. Together with the resolved program
+and an expression number, it tells us enough to start evaluating.</p>
+<figure hidden class="ev" id="ev-environment"></figure>
+<div class="ev-fallback"></div>
+
+<p>Follow the two arguments into the tree. Change either value. The name
+<code>x</code> always leads to slot zero, whatever number you find there.</p>
+<p>Open <a href="../src/kaleidoscope/interpreter.mojo">interpreter.mojo</a> at <code>_eval</code>.
+Here are its first three cases.</p>
+<pre><code class="language-mojo">case .number(value):
+    return value
+case .variable(_):
+    return env[p.targets[i]]
+case .binary(op, left, right):
+    var a = _eval(p, left, env)
+    var b = _eval(p, right, env)
+    return _apply(op, a, b)
+</code></pre>
+<p>The underscore says we have no further use for the spelling. To evaluate
+<code>#2</code> we read slot zero, read slot one and subtract. Value seven returns to
+the caller.</p>
+<p>There is a small piece of mathematics in this code. Write <span class="math">ρ</span> for
+the environment and <span class="math">⟦e⟧<sub>ρ</sub></span> for the result of
+evaluating <span class="math">e</span>. In the case of subtraction we have</p>
+<p><span class="equation">⟦e₁ − e₂⟧<sub>ρ</sub> = round<sub>64</sub>(⟦e₁⟧<sub>ρ</sub> − ⟦e₂⟧<sub>ρ</sub>)</span></p>
+<p>for finite operands, when both computations return. Their order is explicit
+in the Mojo code. The equation alone leaves that choice open.</p>
+<h2 id="whose-environment">Whose environment?</h2>
+<p>A call is the first place we need two environments at once.</p>
+<pre><code class="language-mojo">case .call(_, arguments):
+    var values = List[Float64]()
+    for arg in arguments:
+        values.append(_eval(p, arg, env))
+    var body = p.program.functions[p.targets[i]].body
+    return _eval(p, body, values)
+</code></pre>
+<p>Imagine <code>x</code> is three when we encounter <code>fib(x-1)</code>. We want the old value
+of <code>x</code> while we compute the argument. Then we want a new <code>x</code> equal to two
+while we evaluate the body. When we come back to compute <code>fib(x-2)</code>,
+which value of <code>x</code> should we use?</p>
+<figure hidden class="ev" id="ev-frames"></figure>
+<div class="ev-fallback"></div>
+
+<p>Each invocation owns its list of new values and lends it to the next
+invocation. The caller&#39;s environment is still there when the recursive
+call returns. This little division of ownership gives us the original
+three precisely when we need it.</p>
+<h2 id="one-body-many-calls">One body, many calls</h2>
+<p>Now give our executable the program on the first page of the book.</p>
+<pre><code class="language-text">def fib(x)
+    if x &lt; 3 then
+        1
+    else
+        fib(x-1) <a class="pl-glyph" href="#plus" aria-label="Follow the plus">+</a> fib(x-2);
+
+fib(10);
+</code></pre>
+<pre><code class="language-sh">./build/kaleidoscope
+</code></pre>
+<p>It prints <code>55.0</code>. The decimal point is a clue about our choice of
+<a href="language.html#meaning">arithmetic</a>. We asked Mojo to keep multiplication
+and addition separate with <code>--fp-mode contract=off</code>. We&#39;ll return to
+that choice when we <a href="../experiments/specialization/README.md">specialize the interpreter</a>.</p>
+<p>Change the final literal to three.</p>
+<pre><code class="language-sh">./build/kaleidoscope &#39;def fib(x) if x &lt; 3 then 1 else fib(x-1) <a class="pl-glyph" href="#plus" aria-label="Follow the plus">+</a> fib(x-2); fib(3);&#39;
+</code></pre>
+<p>The answer is <code>2.0</code>. The root of the function body is still <code>#13</code>,
+just where we left it in <a href="02-parser.html#how-can-a-finite-tree-contain-recursion">Chapter 2</a>.
+How many times did we enter it?</p>
+<figure hidden class="ev" id="ev-calls"></figure>
+<div class="ev-fallback"><pre><code class="language-text">fib(3)    #13     3 &lt; 3 is false   choose #12
+  fib(2)  #13     2 &lt; 3 is true    choose #3    → 1
+  fib(1)  #13     1 &lt; 3 is true    choose #3    → 1
+          #12     1 + 1                         → 2
+</code></pre></div>
+
+<p>Press play to follow the blue argument down and the orange result back up.
+The left drawing groups the argument expressions inside their calls.
+On the right, every circle is a fresh visit to <code>#13</code>. Drag the input
+to ten to see the whole computation.</p>
+<p>At three, the same expression number appears three times with three different
+environments. Now count calls instead of additions. Each base case
+makes one call counting itself. Each larger input contributes one plus
+the counts for its two children. From one through ten we get</p>
+<pre><code class="language-text">1  1  3  5  9  15  25  41  67  109
+</code></pre>
+<p>Four occurrences of a word. Three places to make a call. A hundred and
+nine actual invocations for <code>fib(10)</code>.</p>
+<h2 id="how-often-did-we-add">How often did we add?</h2>
+<p>One <code>+</code> at byte 65. One addition at <code>#12</code>. If we enter <code>#13</code> a
+hundred and nine times, how often do we reach the addition?</p>
+<figure hidden id="plus" data-chapter="3" aria-label="Follow the plus sign in Fibonacci"></figure>
+
+<p>Each blue branch point in the opening picture was a visit to <code>#12</code>.
+Each of the 55 leaves returned one. Every addition combines two
+answers into one, so getting from 55 answers down to one took 54
+additions. Pick any of them and follow its return to the caller.</p>
+<p>Now follow the left calls down to <code>fib(4)</code>. You&#39;ll find two
+additions there. Go one call deeper, to <code>fib(3)</code>, and there&#39;s just one.</p>
+<h2 id="does-grouping-matter-for-addition">Does grouping matter for addition?</h2>
+<p>Put a <strong>new</strong> <code>+</code> beside our call. In <code>x + fib(3)</code>, the outer addition
+is the one we just wrote. The inner one is our old friend at <code>#12</code>.
+Substitute the work it does and we get <code>x + (1 + 1)</code>. Can we move the
+parentheses?</p>
+<p>Try it first with <code>x</code> equal to four. Then keep the type <code>Float64</code>
+and change the <strong>value</strong> to <span class="math">2<sup>53</sup></span>, or <span class="math">9,007,199,254,740,992</span>.
+The comparison below asks whether our sum is larger than <code>x</code>.</p>
+<figure hidden class="ev" id="ev-advance"></figure>
+<div class="ev-fallback"></div>
+
+<p>At four, both trees choose seven. At <span class="math">2<sup>53</sup></span>, <code>x + (1 + 1)</code> still
+chooses seven, but <code>(x + 1) + 1</code> chooses nine. Somehow we added one
+twice and got back the number we started with.</p>
+<details class="ev-proof">
+<summary>Run the two trees in Mojo</summary>
+
+<pre><code class="language-sh">./build/kaleidoscope &#39;def fib(x) if x &lt; 3 then 1 else fib(x-1)+fib(x-2); def advance(x) if x &lt; x + fib(3) then 7 else 9; advance(9007199254740992);&#39;
+./build/kaleidoscope &#39;def advance(x) if x &lt; (x + 1) + 1 then 7 else 9; advance(9007199254740992);&#39;
+</code></pre>
+<p>The answers are <code>7.0</code> and <code>9.0</code>.</p>
+</details>
+
+<h2 id="where-did-the-one-go">Where did the one go?</h2>
+<p>Try multiplying by two. Imagine a little machine that keeps just four
+binary digits. Between eight and sixteen it can store every integer.
+Double all those numbers. The very same digits now pick out every
+<em>other</em> integer.</p>
+<figure hidden class="ev" id="ev-grid"></figure>
+<div class="ev-fallback"><pre><code class="language-text"> 8   9  10  11  12  13  14  15
+16  18  20  22  24  26  28  30
+
+    x − 1    x      x + 1    x + 2
+      ●──────●────────┆────────●
+</code></pre></div>
+
+<p>Our <code>Float64</code> keeps 53 significant binary digits. The first is a one
+in this range. Each of the other 52 can be zero or one. So there are
+<span class="math">2<sup>52</sup></span> points from <span class="math">2<sup>52</sup></span> up to, but excluding, <span class="math">2<sup>53</sup></span>. One
+point per integer. Double the interval and the gaps double with it.</p>
+<p>Put your finger on the join, <code>x</code>. One step back takes you to <code>x − 1</code>.
+One step forward takes you to <code>x + 2</code>. Where should <code>x + 1</code> go?</p>
+<p>In a tie we choose the neighbour whose last stored bit is zero.
+That&#39;s what <em>even</em> means on the ruler. Here the choice is <code>x</code>.
+The parent in the tree receives <code>x</code> and tries to add one
+again. It faces exactly the same tie. If the ones meet each other first,
+they make a two, just enough to span the gap.</p>
+<h2 id="which-square-broke">Which square broke?</h2>
+<p>In <a href="02-parser.html#the-universal-property">Chapter 2</a> we promised that
+two routes would always agree. Did we just break that promise?</p>
+<p>Follow blue across the top of each square and orange down the side.
+In the first square we join <code>x</code> and the tree <code>1 + 1</code>, or read the two
+children first. In the second we start with three numbers and choose
+which pair to add first.</p>
+<figure hidden class="ev" id="ev-squares"></figure>
+<div class="ev-fallback"><p>At <span class="math">x=2<sup>53</sup></span>, both routes around the first square give <code>x + 2</code>.
+In the second square, adding the last two numbers first gives <code>x + 2</code>.
+Adding the first two first gives <code>x</code>.</p></div>
+
+<p>The first square says how to read <strong>one tree</strong>. It still commutes.
+The second asks two different trees to give the same answer.
+That&#39;s <strong>associativity</strong>. One disagreement settles the question.
+We kept the numbers in the same order throughout.</p>
+<h2 id="study"><span id="sum"><span id="rotate">The shape of a sum</span></span></h2>
+<p>Change one digit. In <code>x + fib(3)</code>, make the three a four.
+The two visits to <a href="#how-often-did-we-add">our plus sign</a> give us <code>(1 + 1) + 1</code>.
+Put <code>x</code> back on the left. How many shapes can this sum take?</p>
+<p>Changing <code>(a + b) + c</code> into <code>a + (b + c)</code>, or back again, is a
+<strong>rotation</strong>. Any of the three pieces can itself be a tree.
+Keep the leaves in order. Can you find a way home without retracing
+a step?</p>
+<figure hidden class="ev" id="ev-rotate"></figure>
+<div class="ev-fallback"><p>Starting at D, one route goes D → E → A → B → C → D.</p>
+<pre><code class="language-text">D    x + ((1 + 1) + 1)
+E    (x + (1 + 1)) + 1
+A    ((x + 1) + 1) + 1
+B    (x + 1) + (1 + 1)
+C    x + (1 + (1 + 1))
+</code></pre></div>
+
+<p>Could we have missed a tree? Split the four leaves at the root.
+Leave one on the left and there are two ways to group the other
+three. Leave one on the right and we get two more. Split them evenly
+and there&#39;s just one way. Two, two and one. We&#39;ve found them all.</p>
+<p>Each tree has two edges joining additions, so each has just two
+neighbours. The five rotations trace the boundary of a pentagon.
+Fill it in and you have the <strong>associahedron</strong> for four inputs.</p>
+<h2 id="what-can-the-program-observe">What can the program observe?</h2>
+<p><span id="pentagon"></span>
+Keep <span class="math">x=2<sup>53</sup></span>. Our Fibonacci tree D adds three to <code>x</code>.
+That&#39;s the other tie on <a href="#where-did-the-one-go">the number line</a>.
+This time the neighbour whose last bit is zero is <code>x + 4</code>.</p>
+<p>Now put the sum back inside our <code>if</code>. Start with the threshold <code>t</code>
+equal to <code>x</code>. Pick D, then C, then B, then A. The additions that
+round are marked in orange below the trees. When does the sum
+change? When does the program stop returning seven?</p>
+<figure hidden class="ev" id="ev-observe"></figure>
+<div class="ev-fallback"><pre><code class="language-text">if t &lt; sum then 7 else 9
+
+tree     sum      t = x    t = x + 2
+ A        x         9          9
+ B      x + 2       7          9
+ C      x + 4       7          7
+ D      x + 4       7          7
+ E      x + 4       7          7
+</code></pre></div>
+
+<p>From D to C only the tree changes. From C to B the sum changes too,
+but we still get seven. From B to A even the branch changes.</p>
+<p>Now move <code>t</code> to <code>x + 2</code>. Look at B and C again. <strong>We can tell them
+apart by changing the question.</strong> For this input, replacing C with B
+in the first test preserves the result. In the second test the very
+same rewrite changes seven to nine.</p>
+<details class="ev-proof">
+<summary>When can we forget the parentheses?</summary>
+
+<p>Take a set of labels and build finite binary trees with those labels
+at the leaves. Reading off the leaves from left to right gives a
+nonempty word. Suppose we have evaluated each tree. When is there a
+function on words that gives the same answers?</p>
+<figure hidden class="ev" id="ev-factor"></figure>
+<div class="ev-fallback"><pre><code class="language-text">trees  ──── evaluate ────→  answers
+  │                           ↑
+  │ read the leaves           ┆ ?
+  ↓                           ┆
+nonempty words ───────────────┘
+</code></pre></div>
+
+<p>Here we set the threshold back to <code>x</code>. At <span class="math">x=2<sup>53</sup></span> there
+is nowhere to send the word <code>x 1 1 1</code> that would agree with all
+five sums. At the next representable value of <code>x</code> the sums still
+disagree, but all five branches agree. That&#39;s enough to give this
+word a single branch. When does the construction work for every word?</p>
+<p><strong>Exactly when every rotation preserves the answer</strong>, including
+rotations deep inside a larger tree. Necessity follows because a
+rotation leaves the word alone.</p>
+<p>For sufficiency, pick a way to put all the parentheses back. Whenever
+the left child of the root is a sum, turn <code>(a + b) + c</code> into
+<code>a + (b + c)</code>. The left child loses at least one leaf at each step.
+Once it&#39;s a single leaf, repeat on the smaller tree to its right.
+We end up with the same fully right-associated tree for every
+bracketing of our word.</p>
+<p>Evaluate that tree. Our hypothesis says that we got the original
+answer. And the function is unique because every nonempty word comes
+from a tree.</p>
+<p>If labels range over all elements of a set with a binary operation,
+the three-leaf case already forces associativity. Conversely,
+associativity makes every local rotation invisible, and using equal
+values in the surrounding operations preserves equality. This is how
+the free semigroup on the labels emerges from the free binary algebra.</p>
+</details>
+
+<p>You can <a href="../experiments/reassociation/README.md#run-the-diagram">run all five trees in Mojo</a>.
+In the <a href="passage/index.html">longer investigation</a> we change the four
+leaves. Two trees give the exact answer. Can you get from one to the
+other and stay exact all the way? <a href="passage/index.html#paths">Try the two routes</a>.</p>
+<h2 id="keep-the-interpreter">Keep the interpreter</h2>
+<p>We began by asking how a program acquires a meaning. We now have
+an interpreter that gives it one. In <a href="part-ii.html">Part II</a>
+we&#39;ll turn the same program into instructions. Keep the interpreter
+beside you. It gives us something to compare the instructions against.</p>
+<details class="ev-proof">
+<summary>Try more than one input</summary>
+
+<p>The <a href="../tests/test_interpreter.mojo">interpreter tests</a> use <code>call</code> to
+run a named function several times after a single parse and resolution.
+The <a href="../tests/test_resolution.mojo">resolution tests</a> let you inspect
+what was known before the first argument arrived.</p>
+<p>The implementation is meant for small examples. Deep trees and recursive
+calls use the host stack. A divergent call such as <code>forever(0)</code> on its own
+can exhaust it. Keep the example above in its unselected arm.</p>
+</details>
+
+<p>Return to <a href="../index.html#plus">the plus sign on the first page</a>.
+One byte, one token, one node, 54 additions. In
+<a href="../index.html#part-4">Part IV</a> we&#39;ll give Mojo the definition of
+<code>fib</code> and leave the input blank. How much of the interpreter can
+disappear before we supply <code>x</code>?</p>
+<p>And when we change the program, what exactly have we promised to
+preserve?</p>
+
+<nav class="turn" aria-label="Continue reading">
+<a href="02-parser.html">← Where does the multiplication belong?</a>
+<a href="part-ii.html">Part II · Building a compiler →</a>
+</nav>
+</article>
+</main>
+<footer class="wrap"><a href="../index.html">Kaleidoscope</a><button data-contents>Book contents ↑</button></footer>
+</body>
+</html>

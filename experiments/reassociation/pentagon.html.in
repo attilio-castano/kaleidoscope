@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five ways to add four numbers · Kaleidoscope</title>
+<style>
+:root{--paper:#faf8f1;--ink:#182e30;--quiet:#546666;--green:#00695c;--rust:#a13b20;--rule:#c9d1c9;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{width:min(1080px,94%);margin:0 auto;padding:28px 0}
+header,footer,nav,.row{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+header,.label,dt,.sub{font:600 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--quiet)}
+header{padding-bottom:12px;border-bottom:1px solid var(--ink)}
+header b{color:var(--green)}
+h1,h2{font-family:Georgia,serif;font-weight:400;margin:0;line-height:1.1}
+h1{font-size:clamp(35px,5vw,61px);letter-spacing:-.04em;margin:24px 0 10px}
+p{margin:0 0 16px}
+button{font:inherit;cursor:pointer;color:inherit;background:transparent;border:1px solid var(--rule);padding:7px 16px;border-radius:20px}
+button:hover{border-color:var(--green);background:#eff3eb}
+button:focus-visible{outline:3px solid #1567ba;outline-offset:4px}
+nav{justify-content:flex-start;font-size:14px;margin:18px 0}
+nav [aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+dl{display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:12px 0;gap:8px;border-block:1px solid var(--rule)}
+dd{font:15px/1.6 var(--mono);margin:0}
+dt{text-transform:none;font-size:15px;color:var(--green)}
+section{display:grid;grid-template-columns:1.16fr 1fr;gap:4%;margin:24px 0}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--quiet);max-width:62ch}
+#diagram{position:relative;aspect-ratio:5/4}
+svg{display:block;width:100%;height:100%}
+line{stroke-width:2.8;stroke:var(--green)}
+line.changed{stroke:var(--rust);stroke-dasharray:6 6}
+.node{border-radius:10px;position:absolute;transform:translate(-50%,-50%);background:var(--paper);width:21%;padding:6px 0;border-color:currentColor;font:600 clamp(13px,2vw,18px)/1.4 var(--mono);color:var(--green)}
+.node.off{color:var(--rust)}
+.node[aria-pressed=true]{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink);background:white}
+#center{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);text-align:center}
+#total{font:clamp(12px,1.6vw,17px)/2 var(--mono)}
+aside{padding-left:8%;border-left:1px solid var(--rule);min-width:0}
+h2{font-size:clamp(24px,3vw,34px);margin:10px 0 22px}
+ol{list-style:none;padding:0;margin:8px 0 16px}
+li{border-top:1px solid var(--rule);padding:10px 0}
+code{font:14px/1.5 var(--mono);overflow-wrap:anywhere}
+li code{font-size:15px}
+.value{font:16px/1.5 var(--mono)}
+.round{font-size:13px;color:var(--rust)}
+.exact{color:var(--green)}
+#source{display:block;background:#eeefe6;padding:10px;margin-top:6px}
+footer{border-top:1px solid var(--ink);padding-top:14px;font-size:13px;color:var(--quiet)}
+#note{font:21px/1.4 Georgia,serif;margin:24px 0;max-width:82ch}
+@media(max-width:780px){
+  section{grid-template-columns:1fr;gap:24px}
+  dl{grid-template-columns:repeat(2,1fr)}
+  aside{padding:20px 0 0;border-left:0;border-top:1px solid var(--rule)}
+  dd{font-size:clamp(11px,3.4vw,15px)}
+  figure{max-width:540px;width:100%;margin:auto}
+  nav button{padding:6px 10px}
+  nav{display:grid;grid-template-columns:1fr 1fr}
+  .node{min-height:40px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><b>Kaleidoscope</b><span>Part I &nbsp; / &nbsp; Reassociation</span></header>
+<h1>Five ways to add four numbers</h1>
+<p>Keep the inputs in order. Follow an edge to move one pair of parentheses.</p>
+<nav aria-label="Choose inputs"></nav>
+<dl></dl>
+<section>
+<figure>
+<div class="label">Error at each tree &nbsp;·&nbsp; computed − exact</div>
+<div id="diagram">
+<svg viewBox="0 0 500 400" aria-hidden="true"></svg>
+<div id="center"><div class="label">Exact sum</div><div id="total"></div></div>
+</div>
+<figcaption>Solid edges preserve the computed answer. Dashed edges change it.
+Select a vertex to inspect the three additions.</figcaption>
+</figure>
+<aside aria-live="polite">
+<div class="row"><span class="label" id="vertex"></span><span id="error"></span></div>
+<h2></h2>
+<div class="label">Rounded after each addition</div>
+<ol></ol>
+<div class="label">Try in Kaleidoscope</div>
+<code id="source"></code>
+</aside>
+</section>
+<p id="note"></p>
+<footer><span>Recorded by the Chapter 3 interpreter · Binary64 · Nearest, ties to even</span><span>Each step shows its own rounding error.</span></footer>
+</main>
+<script>
+const runs = /*DATA*/;
+const $ = selector => document.querySelector(selector);
+const signed = n => n > 0 ? "+" + n : String(n).replace("-", "−");
+const positions = [[250,55],[431,180],[363,350],[137,350],[69,180]];
+let sample = 1, vertex = 0;
+function button(parent, text, action) {
+    const b = document.createElement("button");
+    b.textContent = text;
+    b.addEventListener("click", action);
+    $(parent).append(b);
+    return b;
+}
+const tabs = runs.map((r,i) => button("nav", r.title, () => {sample=i; render()}));
+const lines = positions.map(([x,y],i) => {
+    const [u,v] = positions[(i+1)%5];
+    const line = document.createElementNS("http://www.w3.org/2000/svg","line");
+    for(const [key, value] of Object.entries({x1:x,y1:y,x2:u,y2:v})) {
+        line.setAttribute(key, value);
+    }
+    $("svg").append(line);
+    return line;
+});
+const nodes = positions.map(([x,y],i) => {
+    const b = button("#diagram", "", () => {vertex=i; render()});
+    b.style.left = x/5+"%";
+    b.style.top = y/4+"%";
+    return b;
+});
+function render() {
+    const run = runs[sample], t = run.trees[vertex];
+    tabs.forEach((tab,i) => tab.setAttribute("aria-pressed", sample===i));
+    $("dl").innerHTML = run.inputs.map((x,i) =>
+        "<div><dt>"+"abcd"[i]+"</dt><dd>"+x+"</dd></div>").join("");
+    $("#total").textContent = run.total;
+    $("#note").textContent = run.note;
+    nodes.forEach((node,i) => {
+        const error = run.trees[i].error;
+        const name = "ABCDE"[i];
+        node.textContent = name+"  "+signed(error);
+        node.className = error ? "node off" : "node";
+        const before = (i+4)%5, after = (i+1)%5;
+        node.setAttribute("aria-label","Tree "+name+", error "+signed(error)+
+            ", neighbors "+"ABCDE"[before]+" and "+"ABCDE"[after]);
+        node.setAttribute("aria-pressed", vertex===i);
+        lines[i].classList.toggle("changed",error!==run.trees[(i+1)%5].error);
+    });
+    $("#vertex").textContent = "Tree "+"ABCDE"[vertex];
+    $("#error").textContent = t.error ? "Total error "+signed(t.error) : "Exact answer";
+    $("h2").textContent = t.steps[2].expr;
+    $("#source").textContent = t.source;
+    $("ol").innerHTML = t.steps.map(s =>
+        '<li><code>'+s.expr+'</code><div class="row"><span class="value">'+s.value+
+        '</span><span class="round '+(s.local?"":"exact")+'">'+
+        (s.local?"Rounded "+signed(s.local):"Exact step")+'</span></div></li>').join("");
+}
+render();
+</script>
+</body>
+</html>

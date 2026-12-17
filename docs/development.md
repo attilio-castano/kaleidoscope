@@ -2,16 +2,20 @@
 
 The [library](../src/kaleidoscope/__init__.mojo) is a Mojo source package.
 The [import test](../tests/test_import.mojo) is its first client. It checks
-that Mojo can find the package from outside `src/`. The language
-implementation described in the [chapter outline](../README.md) is still
-ahead of us.
+that Mojo can find the package from outside `src/`. Start with the
+[first chapter](../book/01-lexer.md) to read the language implementation.
+
+See [Contributing](../CONTRIBUTING.md#reproduce-the-checks) for the combined
+checks, including the offline browser walkthrough.
 
 ## Which tools do I need?
 
 | What you want to do | Tools |
 | --- | --- |
+| Read the interactive book offline | A browser with JavaScript enabled |
 | Use the library and follow Chapters 1–3 | uv, the locked Mojo compiler and a system linker |
-| Build the explicit compiler from Chapter 4 onward | We'll introduce MLIR and LLVM command-line tools as we reach the stages that use them. |
+| Emit the first MLIR module in Chapter 4 | The same tools as Part I |
+| Check and execute Chapter 4 modules | `mlir-opt` for verification and `mlir-runner` for the recorded comparisons |
 | Reproduce an investigation | Follow its own instructions for additional tools such as a disassembler or Lean. |
 
 The first three chapters need no LLVM bindings. The linker helps Mojo
@@ -43,18 +47,72 @@ reinstalling anything.
 
 ```sh
 uv run --locked mojo run -I src tests/test_import.mojo
+uv run --locked mojo run -I src tests/test_lexer.mojo
+uv run --locked mojo run -I src tests/test_parser.mojo
+uv run --locked mojo run -I src tests/test_resolution.mojo
+uv run --locked mojo run --fp-mode contract=off -I src tests/test_interpreter.mojo
+uv run --locked mojo run -I src tests/test_mlir.mojo
 ```
 
-Expect one passing test. Mojo resolves the import during compilation.
+Expect 32 passing tests across the six clients. Mojo resolves the import
+during compilation.
 If it can't find `kaleidoscope`, check the working directory and the
 `-I src` argument. The executable uses `std.testing.TestSuite` to discover
-and run the tests in the file.
+and run the tests in the file. The [language reference](../book/language.md)
+specifies separate rounding. Use `--fp-mode contract=off` for evaluation.
+
+Follow a single expression through all three chapters.
+
+```sh
+uv run --locked mojo run -I src examples/tokens.mojo '1 + 2 * 3;'
+uv run --locked mojo run -I src examples/tree.mojo '1 + 2 * 3;'
+uv run --locked mojo run --fp-mode contract=off -I src examples/run.mojo '1 + 2 * 3;'
+```
 
 To format the library and tests in place, run
 
 ```sh
-uv run --locked mojo format src tests
+uv run --locked mojo format src tests examples
 ```
+
+## Check Chapter 4
+
+Generate [the first function](../book/04-mlir.html) using only the
+locked Mojo toolchain. These commands run from the repository root.
+
+```sh
+mkdir -p build
+uv run --locked mojo build -I src examples/emit.mojo -o build/emit
+./build/emit > build/advance.mlir
+cat build/advance.mlir
+```
+
+For independent verification, put the `bin` directory of an LLVM
+build with MLIR enabled on your `PATH`. The [upstream setup guide](https://mlir.llvm.org/getting_started/)
+describes building the tools. Use matching binaries from one build.
+We used `mlir-opt` and `mlir-runner` reporting LLVM 24.0.0git on
+Apple silicon. The MLIR tools are separate from the uv lock.
+
+```sh
+mlir-opt --version
+mlir-opt build/advance.mlir
+uv run --locked mojo build --fp-mode contract=off -I src examples/run.mojo -o build/kaleidoscope
+python3 book/site/check-mlir.py --check
+```
+
+The [replay](../book/site/check-mlir.py) emits each grouping once.
+It adds a zero-argument driver for each input, converts the module
+with `mlir-opt --convert-to-llvm` and executes it with `mlir-runner`.
+The driver bitcasts the result to `i64` so the runner can print it
+without losing a bit. We compare with the interpreter's printed
+`Float64` parsed back into binary64. We distinguish signed zeros
+and ignore NaN payloads as specified in the [language](../book/language.md#meaning).
+
+The replay compares each emitted function with **its own** source.
+The deliberately broken square pairs the unchanged source with the
+other function's result. The extra checks cover calls, comparisons,
+rounding and exceptional values. Agreement on these inputs does not
+prove preservation on other inputs or other targets.
 
 ## Inspect a native build
 

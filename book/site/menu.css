@@ -1,0 +1,12 @@
+#book-menu { padding:0; color:var(--ink); background:var(--paper); width:min(93vw,500px); border:none; max-height:90svh; box-shadow:0 18px 90px #14254c40 }
+#book-menu::backdrop { background:#17284f52; backdrop-filter:blur(4px) }
+#book-menu>div { padding:22px clamp(20px,4vw,36px) 32px }
+#book-menu a { text-decoration:none; color:inherit }
+#book-menu a:hover,#book-menu a[aria-current],#book-menu button:hover { color:var(--blue) }
+#book-menu .menu-title { display:flex; align-items:center; justify-content:space-between; font:28px/1.1 var(--serif); letter-spacing:-.04em; margin-bottom:16px }
+#book-menu .menu-title button { background:none; border:0; cursor:pointer; font:26px var(--sans); width:42px; height:42px; color:inherit }
+#book-menu nav { display:block; color:inherit }
+#book-menu h3 { font:12px/1.5 var(--mono); letter-spacing:.1em; text-transform:uppercase; margin:25px 0 7px; color:var(--quiet) }
+#book-menu nav a { position:static; display:flex; align-items:baseline; border-top:1px solid var(--rule); padding:11px 0; font:19px/1.23 var(--serif) }
+#book-menu nav a:before { display:none }
+#book-menu nav span { flex:none; width:40px; font:13px var(--mono); color:var(--blue) }

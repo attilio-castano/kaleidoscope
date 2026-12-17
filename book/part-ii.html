@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf9f3">
+<title>Building a compiler · Kaleidoscope in Mojo</title>
+<link rel="icon" href="passage/mark.svg">
+<link rel="stylesheet" href="site/book.css">
+<link rel="stylesheet" href="site/openings.css">
+<link rel="stylesheet" href="site/part-ii.css">
+<script defer src="site/nav.js"></script>
+<script defer src="site/results.js"></script>
+<script defer src="site/part-ii.js"></script>
+</head>
+<body>
+<header data-book="compiler"></header>
+<main class="wrap">
+<section class="overture" aria-labelledby="title">
+  <div class="opening">
+    <div class="eyebrow"><a href="../index.html#book">The book</a><i></i>Part II of V</div>
+    <h1 id="title">Building<br>a <em>compiler</em></h1>
+    <p class="lede">Keep the program. Take away the input.<br> How far can we get?</p>
+  </div>
+  <div class="invitation">
+    <pre class="program"><code><b>def</b> advance(x)
+    x <a href="04-mlir.html#ir-walk" aria-label="Follow this addition into MLIR">+</a> (<strong>1</strong> + <strong>1</strong>);</code></pre>
+    <div class="actions">
+      <a class="button" href="04-mlir.html">Begin Chapter 4 <span>→</span></a>
+      <a class="row-link" href="#inside">Inside Part II <span>↓</span></a>
+    </div>
+  </div>
+  <figure class="atlas" aria-label="Two ways to run advance">
+    <div class="plate">
+      <svg id="fork" viewBox="0 0 600 520" role="img" aria-label="An interpreter waits for x. A compiler can already produce instructions.">
+        <defs>
+          <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+            <path d="M0 0V5" stroke="var(--blue)" stroke-width="1.6"/>
+          </pattern>
+        </defs>
+        <g class="draft">
+          <circle cx="300" cy="260" r="218"/><circle cx="300" cy="260" r="172"/>
+          <path d="M54 260H546M300 30V487M145 105 455 415M145 415 455 105"/>
+          <g id="ticks"></g>
+        </g>
+        <g class="tracks">
+          <path id="direct" d="M300 48C179 48 94 140 94 260"/>
+          <path id="compile" d="M300 48C400 48 459 102 485 162"/>
+          <path id="ready" d="M485 162Q506 204 506 260"/>
+          <path id="send" d="M300 260C240 260 206 199 94 260"/>
+          <path id="supply" d="M300 260C360 260 394 199 506 260"/>
+          <path id="left" d="M94 260C94 377 186 470 300 470"/>
+          <path id="right" d="M506 260C506 377 414 470 300 470"/>
+        </g>
+        <g class="particles"></g>
+        <g transform="translate(300 48)">
+          <rect x="-88" y="-24" width="186" height="58" rx="29" fill="url(#hatch)"/>
+          <rect x="-93" y="-29" width="186" height="58" rx="29" class="face"/>
+          <text class="code">advance(x)</text>
+        </g>
+        <text x="133" y="124">Interpret</text>
+        <text x="467" y="124">Compile</text>
+        <g transform="translate(485 162)">
+          <rect class="face" x="-73" y="-19" width="146" height="38" rx="8"/>
+          <text class="code op">arith.addf</text>
+        </g>
+        <g transform="translate(94 260)">
+          <circle class="face" r="32"/>
+          <path class="sigil" d="M-14-14Q-6-22-1-5L6 10Q12 23 16 12M-12 14 -2-6"/>
+        </g>
+        <g transform="translate(506 260)">
+          <circle class="face" r="32"/>
+          <path class="sigil" d="M-13-10h26m-26 10h16m-16 10h26"/>
+        </g>
+        <g transform="translate(300 260)" class="argument">
+          <circle r="62"/><circle class="face" r="52"/>
+          <text id="argument">x</text>
+        </g>
+        <text x="96" y="366" class="code value" id="interpreted">?</text>
+        <text x="504" y="366" class="code value" id="executed">?</text>
+        <g transform="translate(300 470)">
+          <circle r="40" fill="url(#hatch)" cx="5" cy="6"/>
+          <circle class="face" r="40"/><text id="agreement">?</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>
+      <div class="supply" role="group" aria-label="Supply x to both routes">
+        <button aria-pressed="true">x unknown</button><button>x = 4</button><button>x = 2⁵³</button>
+      </div>
+      <div class="comparison" aria-live="polite"><b>One route can start now</b><small>Give both routes an input to compare their answers.</small></div>
+    </figcaption>
+  </figure>
+</section>
+<section class="below" id="inside">
+  <div class="lead">
+    <div class="eyebrow">Part II <i></i> 04 – 10</div>
+    <h2>Where did the<br><em>plus sign</em> go?</h2>
+    <p>In <a href="03-interpreter.html#plus">Part I</a> we watched the interpreter reach the same addition 54 times. Each time it had to look up the operation and find both children.</p>
+    <p>What if we did that walk once, leaving instructions for the next hundred calls?</p>
+    <p>We’ll start with two additions. Our first compiler will write <code>arith.addf</code>. By the time we return to Fibonacci, we’ll also know how to skip an entire branch.</p>
+  </div>
+  <div class="directory">
+    <details open>
+      <summary><span>04</span><div>Generating MLIR<small class="ready">Read now</small></div></summary>
+      <p>Give a future value a name. Follow that name into the next instruction, then run both routes with the same input.</p>
+      <nav><a class="row-link" href="04-mlir.html">What can we do without knowing x? <span>→</span></a><br>
+      <a class="row-link" href="04-mlir.html#can-we-make-the-square-commute">Run the square <span>→</span></a></nav>
+    </details>
+    <details>
+      <summary><span>05</span><div>Lowering to LLVM<small>Forthcoming</small></div></summary>
+      <p>What survives when one vocabulary of instructions gives way to another?</p>
+    </details>
+    <details>
+      <summary><span>06</span><div>Optimization and JIT compilation<small>Forthcoming</small></div></summary>
+      <p>Can we do the inner addition once, before the first call? Can we call the result from our own program?</p>
+    </details>
+    <details>
+      <summary><span>07</span><div>Structured control flow<small>Forthcoming</small></div></summary>
+      <p>We can finally return to <code>fib</code>. How do we write both arms of an <code>if</code> and run only one?</p>
+    </details>
+    <details>
+      <summary><span>08</span><div>Extending the language<small>Forthcoming · Chapters 8–10</small></div></summary>
+      <ol start="8"><li>User-defined operators</li><li>Mutable variables</li><li>Object files and debugging</li></ol>
+    </details>
+  </div>
+</section>
+</main>
+<footer class="wrap"><a href="03-interpreter.html">← Chapter 3</a><button data-contents>Book contents ↑</button><a href="04-mlir.html">Chapter 4 →</a></footer>
+</body>
+</html>
