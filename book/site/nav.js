@@ -22,7 +22,7 @@
   const menu=document.createElement("dialog");
   menu.id="book-menu";
   menu.setAttribute("aria-label","Book contents");
-  menu.innerHTML=`<div><div class="menu-title"><a href="${home}">Kaleidoscope in Mojo</a><button aria-label="Close contents" autofocus>×</button></div>
+  menu.innerHTML=`<div><div class="menu-title"><a href="${home}">Kaleidoscope in Mojo</a><button aria-label="Close contents">×</button></div>
     <nav aria-label="All chapters">
     ${items}
     <h3>Forthcoming</h3>${future}
@@ -49,7 +49,9 @@
   document.addEventListener("click",e=>{
     const open=e.target.closest("[data-contents]");
     if(!open) return;
+    document.dispatchEvent(new Event("bookmenuopen"));
     menu.showModal();
+    menu.querySelector("button").focus({preventScroll:true});
     menu.scrollTop=0;
   });
   document.querySelectorAll("[data-chapters]").forEach(el=>el.innerHTML=items);

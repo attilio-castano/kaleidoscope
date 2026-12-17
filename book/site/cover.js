@@ -1,15 +1,15 @@
 (() => {
   const $=id=>document.getElementById(id);
   const stops=[...document.querySelectorAll("[data-stop]")];
-  const {tree,tokens,result,targets}=Exhibit;
+  const {tokens,result}=Exhibit;
   const script=document.querySelector(".program code");
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
   const scenes=[
     ["One program","The source asks for fib(10)."],
-    ["From characters to tokens",`The lexer finds ${tokens.length-1} tokens, including four spellings of fib.`],
-    ["A finite syntax tree",`${tree[12]} · A single addition joins two calls.`],
-    ["Names find their definitions",`Calls #7, #11 and #15 all name function ${targets[7]}, fib.`],
-    ["One body, many calls","Each call binds x anew. Each uses the same body, #13."],
+    ["From characters to tokens",`The lexer finds ${tokens.length-1} tokens. Four of them say fib.`],
+    ["A finite syntax tree","The + joins two calls, fib(x−1) on the left and fib(x−2) on the right."],
+    ["Names find their definitions","Three places call fib. All three point to the same definition."],
+    ["One body, many calls","The interpreter starts with x = 10. Each new call gets its own x."],
     [`fib(10) = ${result}`,"Recorded with our Mojo interpreter. Two compiler paths lie ahead."]
   ];
   const lines=Object.assign(document.createElement("span"),{className:"listing"});
@@ -61,6 +61,12 @@
     const {x,y,width,height}=el.getBBox();
     const padding=Math.max(4,(58-height)/2);
     el.insertAdjacentHTML("afterbegin",`<rect x="${x-6}" y="${y-padding}" width="${width+12}" height="${height+2*padding}" fill="transparent"/>`);
+    if (!motion.matches && !location.hash) {
+      el.querySelectorAll(".face").forEach(face=>face.animate(
+        [{strokeWidth:2},{strokeWidth:4},{strokeWidth:2}],
+        {duration:650,delay:250+i*275,easing:"ease-in-out"}
+      ));
+    }
     el.onclick=()=>choose(i);
     el.onkeydown=e=>{
       if (e.key==="Enter"||e.key===" ") { e.preventDefault();choose(i); }
@@ -88,10 +94,11 @@
     panel.scrollIntoView({block:"start"});
   }
   addEventListener("hashchange",reveal);
-  document.querySelectorAll("#journey a").forEach(a=>a.addEventListener("click",()=>{
-    $(a.getAttribute("href").slice(1)).open=true;
+  document.querySelectorAll('#journey a, #book-menu a[href*="#part-"]').forEach(a=>a.addEventListener("click",()=>{
+    $(a.getAttribute("href").split("#")[1]).open=true;
   }));
   addEventListener("hashchange",pause);
+  document.addEventListener("bookmenuopen",pause);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
   reveal();
 })();

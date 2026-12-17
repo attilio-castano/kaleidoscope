@@ -9,7 +9,7 @@ const pages=[
   ["03-interpreter","Chapter 03","Interpreter","02-parser","passage/index"],
   ["language","Reference","Language","part-i","01-lexer"]
 ];
-const labels=Object.fromEntries(pages.map(([slug,,,])=>[slug,
+const labels=Object.fromEntries(pages.map(([slug])=>[slug,
   readFileSync(resolve(__dirname,"..",slug+".md"),"utf8").split("\n")[0].replace(/^# (\d+\. )?/,"")]));
 labels["part-i"]="Building a language";
 labels["passage/index"]="The shape of a sum";
@@ -35,7 +35,9 @@ function formula(source) {
 
 function render([slug,chapter,subject,previous,next]) {
   const file=resolve(__dirname,"..",slug+".md");
-  const md=readFileSync(file,"utf8").split(/\n\n/).filter((p,i)=>
+  const source=readFileSync(file,"utf8");
+  const mojo=source.match(/\[Mojo source\]\(([^)]+)\)/)?.[1];
+  const md=source.split(/\n\n/).filter((p,i)=>
     i>0 && !/^\[(Next ·|Previous ·|Contents\]|Continue to the compiler|Optional interlude)/.test(p)).join("\n\n");
   const formulas=[];
   let html=marked.parse(md.replace(/(\$\$?)([^$]+?)\1/g,(_,delim,tex)=>{
@@ -69,7 +71,8 @@ function render([slug,chapter,subject,previous,next]) {
 <main class="wrap reading">
 <aside><a class="eyebrow" href="part-i.html">Part I <i></i> ${subject}</a>
 <nav aria-label="In this chapter">${contents.join("\n")}</nav>
-<a href="language.html">Language reference</a>
+<a href="language.html">Language reference</a>${mojo?`
+<a href="${mojo}">Mojo source ↗</a>`:""}
 <a href="${slug}.md">Chapter source ↗</a></aside>
 <article>
 <div class="eyebrow"><a href="part-i.html">Building a language</a> <i></i> ${chapter}</div>

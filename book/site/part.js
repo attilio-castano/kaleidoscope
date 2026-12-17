@@ -16,6 +16,7 @@
   function stop() {
     clearTimeout(timer);
     timer=undefined;
+    $("observation").setAttribute("aria-live","polite");
     $("play").setAttribute("aria-label","Play the calls");
     $("play").innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 20 12 7 20Z" fill="currentColor"/></svg>';
   }
@@ -138,6 +139,7 @@
   $("more").onclick=()=>plot(input+1);
   $("play").onclick=()=>{
     if(timer) return stop();
+    $("observation").setAttribute("aria-live","off");
     $("play").setAttribute("aria-label","Pause");
     $("play").innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="4"/></svg>';
     if(cursor>=calls.length)cursor=0;
@@ -148,6 +150,7 @@
     }
     tick();
   };
+  document.addEventListener("bookmenuopen",stop);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
   plot(10);
 
