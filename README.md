@@ -81,7 +81,7 @@ With four summands, the possible groupings form a pentagon. Can two corners
 give the exact answer even though **every path** between them gets it wrong
 somewhere along the way?
 
-[Explore the pentagon](experiments/reassociation/README.md) · [Read the proof about syntax trees](book/free-algebra.md)
+[Explore the pentagon](experiments/reassociation/README.md) · [From free algebras to the associahedron](docs/mathematics.md)
 
 ## Two ways to compile
 
