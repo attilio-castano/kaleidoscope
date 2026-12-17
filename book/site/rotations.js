@@ -20,7 +20,7 @@
       </div>
       <svg class="rot-map" viewBox="0 0 320 300" role="img"></svg>
     </div>
-    <div class="rot-nav"><button>Walk for me</button><button>Reset</button></div>
+    <div class="rot-nav"><button>Show a walk</button><button>Reset</button></div>
     <figcaption aria-live="polite"><b></b><small></small></figcaption>`;
   el.setAttribute("aria-label","Discover the shapes of x + fib(4) by rotating the tree");
   el.hidden=false;
@@ -49,8 +49,10 @@
     const move=moves(from).find(m=>m.target===to);
     for(const [id,p] of Object.entries(source.points)) {
       const q=points[id]=pair(p,goal.points[id],t);
-      if(move && (id===move.parent||id===move.child))
-        q[0]+=(id===move.parent?1:-1)*41*Math.sin(t*Math.PI);
+      if(move && (id===move.parent||id===move.child)) {
+        const other=id===move.parent?move.child:move.parent;
+        q[0]+=Math.sign(p[0]-source.points[other][0])*15*Math.sin(t*Math.PI);
+      }
     }
     // A branch can be grafted onto another plus as the edge turns.
     // Slide just that end along the rotating edge, including any stem
@@ -61,7 +63,7 @@
         goal.edges.find(([,child])=>child===v):[u,v===move.parent?move.child:v];
       return line(pair(points[u],points[a],t),pair(points[v],points[b],t));
     });
-    const origin=(from===start?1-t:0)+(to===start?t:0);
+    const origin=Math.max(0,1-6*(from===start?t:to===start?1-t:1));
     tree.innerHTML=edges.join("")+
       Object.entries(points).map(([id,p])=>{
         const leaf=id[0]==="l", fresh=id==="p0";
@@ -94,7 +96,8 @@
   }
   function drawMap(offset,from,to,t,added=false,found=false) {
     const done=closed();
-    const face=done?`<polygon points="${places.join(" ")}" opacity="${t*t}"/>`:"";
+    const reveal=added?Math.max(0,2*t-1):1;
+    const face=done?`<polygon points="${places.join(" ")}" opacity="${reveal}"/>`:"";
     const trail=[...links.values()].map(([i,j])=>{
       const fresh=added&&from===i&&to===j;
       return line(places[i],fresh?pair(places[i],places[j],t):places[j],"rot-side");
@@ -103,7 +106,7 @@
       const size=visited.size===1?1.48:1;
       const scale=found&&i===to?t:found&&visited.size===2&&i===from?mix(1.48,1,t):size;
       const [x,y]=places[i];
-      const label=done?`<text x="${(160-x)*.43}" y="${(154-y)*.43}" opacity="${t}" class="rot-letter">${names[i]}</text>`:"";
+      const label=done?`<text x="${(160-x)*.43}" y="${(154-y)*.43}" opacity="${reveal}" class="rot-letter">${names[i]}</text>`:"";
       return group(places[i],`<g transform="scale(${scale})">
         ${dot([0,0],32,"rot-vertex")}${tiny[i]}${label}</g>`,i===to?"rot-here":"");
     }).join("");
@@ -161,7 +164,7 @@
     title.textContent=heading;
     note.textContent=hint;
     reset.disabled=!links.size;
-    play.textContent=timer?"Pause":closed()?"Walk again":"Walk for me";
+    play.textContent=timer?"Pause":closed()?"Walk again":"Show a walk";
   }
   function turn(to,fraction=0) {
     const from=current,before=centre();

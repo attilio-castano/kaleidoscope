@@ -289,8 +289,9 @@ The comparison below asks whether our sum is larger than `x`.
 
 <!-- /run -->
 
-At four, both trees choose seven. At $2^{53}$, the second tree chooses
-nine. Somehow we added one twice and got back the number we started with.
+At four, both trees choose seven. At $2^{53}$, `x + (1 + 1)` still
+chooses seven, but `(x + 1) + 1` chooses nine. Somehow we added one
+twice and got back the number we started with.
 
 <details class="ev-proof">
 <summary>Run the two trees in Mojo</summary>
@@ -331,8 +332,9 @@ point per integer. Double the interval and the gaps double with it.
 Put your finger on the join, `x`. One step back takes you to `x − 1`.
 One step forward takes you to `x + 2`. Where should `x + 1` go?
 
-In a tie we choose the neighbour whose last stored bit is zero. Here
-that's `x`. The parent in the tree receives `x` and tries to add one
+In a tie we choose the neighbour whose last stored bit is zero.
+That's what *even* means on the ruler. Here the choice is `x`.
+The parent in the tree receives `x` and tries to add one
 again. It faces exactly the same tie. If the ones meet each other first,
 they make a two, just enough to span the gap.
 
@@ -398,7 +400,7 @@ Fill it in and you have the **associahedron** for four inputs.
 <span id="pentagon"></span>
 Keep $x = 2^{53}$. Our Fibonacci tree D adds three to `x`.
 That's the other tie on [the number line](#where-did-the-one-go).
-The even last bit belongs to `x + 4` this time.
+This time the neighbour whose last bit is zero is `x + 4`.
 
 Now put the sum back inside our `if`. Start with the threshold `t`
 equal to `x`. Pick D, then C, then B, then A. The additions that
@@ -424,9 +426,9 @@ From D to C only the tree changes. From C to B the sum changes too,
 but we still get seven. From B to A even the branch changes.
 
 Now move `t` to `x + 2`. Look at B and C again. **We can tell them
-apart by changing the question.** A compiler that replaces C with B
-inside the first test would need a new argument to do it inside
-the second.
+apart by changing the question.** For this input, replacing C with B
+in the first test preserves the result. In the second test the very
+same rewrite changes seven to nine.
 
 <details class="ev-proof">
 <summary>When can we forget the parentheses?</summary>

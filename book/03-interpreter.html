@@ -275,8 +275,9 @@ The comparison below asks whether our sum is larger than <code>x</code>.</p>
 <figure hidden class="ev" id="ev-advance"></figure>
 <div class="ev-fallback"></div>
 
-<p>At four, both trees choose seven. At <span class="math">2<sup>53</sup></span>, the second tree chooses
-nine. Somehow we added one twice and got back the number we started with.</p>
+<p>At four, both trees choose seven. At <span class="math">2<sup>53</sup></span>, <code>x + (1 + 1)</code> still
+chooses seven, but <code>(x + 1) + 1</code> chooses nine. Somehow we added one
+twice and got back the number we started with.</p>
 <details class="ev-proof">
 <summary>Run the two trees in Mojo</summary>
 
@@ -305,8 +306,9 @@ in this range. Each of the other 52 can be zero or one. So there are
 point per integer. Double the interval and the gaps double with it.</p>
 <p>Put your finger on the join, <code>x</code>. One step back takes you to <code>x − 1</code>.
 One step forward takes you to <code>x + 2</code>. Where should <code>x + 1</code> go?</p>
-<p>In a tie we choose the neighbour whose last stored bit is zero. Here
-that&#39;s <code>x</code>. The parent in the tree receives <code>x</code> and tries to add one
+<p>In a tie we choose the neighbour whose last stored bit is zero.
+That&#39;s what <em>even</em> means on the ruler. Here the choice is <code>x</code>.
+The parent in the tree receives <code>x</code> and tries to add one
 again. It faces exactly the same tie. If the ones meet each other first,
 they make a two, just enough to span the gap.</p>
 <h2 id="which-square-broke">Which square broke?</h2>
@@ -353,7 +355,7 @@ Fill it in and you have the <strong>associahedron</strong> for four inputs.</p>
 <p><span id="pentagon"></span>
 Keep <span class="math">x=2<sup>53</sup></span>. Our Fibonacci tree D adds three to <code>x</code>.
 That&#39;s the other tie on <a href="#where-did-the-one-go">the number line</a>.
-The even last bit belongs to <code>x + 4</code> this time.</p>
+This time the neighbour whose last bit is zero is <code>x + 4</code>.</p>
 <p>Now put the sum back inside our <code>if</code>. Start with the threshold <code>t</code>
 equal to <code>x</code>. Pick D, then C, then B, then A. The additions that
 round are marked in orange below the trees. When does the sum
@@ -372,9 +374,9 @@ tree     sum      t = x    t = x + 2
 <p>From D to C only the tree changes. From C to B the sum changes too,
 but we still get seven. From B to A even the branch changes.</p>
 <p>Now move <code>t</code> to <code>x + 2</code>. Look at B and C again. <strong>We can tell them
-apart by changing the question.</strong> A compiler that replaces C with B
-inside the first test would need a new argument to do it inside
-the second.</p>
+apart by changing the question.</strong> For this input, replacing C with B
+in the first test preserves the result. In the second test the very
+same rewrite changes seven to nine.</p>
 <details class="ev-proof">
 <summary>When can we forget the parentheses?</summary>
 
