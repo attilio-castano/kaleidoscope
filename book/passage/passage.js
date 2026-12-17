@@ -130,18 +130,26 @@
     $("right").textContent="Rotate to "+names[(i+1)%5]+"  →";
   }
   const resultsFor=(k,p=53)=>trees.map((_,i)=>evaluate(i,sample(k,p),p));
+  let observation="sum";
   function showPentagon(i,ms=500) {
     map=i;
     const data=resultsFor(kind);
+    const branch=observation==="branch";
+    const answers=data.map(r=>branch?Sums.observe(sample(kind)[0],r.value):r.value);
     press("scale",kind);
-    Figure.showMap(i,data,trail,false,ms);
-    const values=trail.map(j=>data[j].value);
+    press("observe",observation);
+    Figure.showMap(i,data,trail,false,ms,branch?answers:null);
+    const values=trail.map(j=>answers[j]);
     const changed=values.some(v=>v!==values[0]);
-    const line=trail.length===1 ? `Tree ${names[i]} returns <b>${data[i].value}</b>` :
+    const line=trail.length===1 ? `Tree ${names[i]} returns <b>${answers[i]}</b>` :
       trail.map(j=>names[j]).join(" → ")+" · "+(changed?"Answer changed":"Same answer");
-    caption(line,
+    caption(line,branch?`Sum · ${data[i].value} → return ${answers[i]}. Dashes change the branch.`:
       "Solid edges keep the answer. Dashes mark a change.");
-    $("mapNote").textContent=kind==="small"?"Every intermediate result fits exactly. Try a larger x.":
+    $("mapNote").textContent=branch?{
+      small:"All five sums are seven. Each one is greater than four, so every test chooses seven too.",
+      lost:"Only A returns nine. Step from B to C. Their sums differ by two, yet both choose seven.",
+      round:"All five return seven. Switch back to the sums. Can you spot the odd one out?"
+    }[kind]:kind==="small"?"Every intermediate result fits exactly. Try a larger x.":
       kind==="lost"?"A, B and C give three different answers. D is the tree from Fibonacci.":"A and C agree. Select A and use the step buttons to find a route to C that keeps the answer.";
     $("left").textContent="←  Step to "+names[(i+4)%5];
     $("right").textContent="Step to "+names[(i+1)%5]+"  →";
@@ -382,7 +390,7 @@
         pair("","",delta=>showTurn((turn+delta+5)%5));
         showTurn(turn);break;
       case 3:
-        if (reset) {kind="small";map=start;}
+        if (reset) {kind="small";map=start;observation="sum";}
         if (former===2) map=turn;
         trail=[map];
         pair("","",walk);showPentagon(map);break;
@@ -498,6 +506,11 @@
   all("#scale button").forEach(b=>b.onclick=()=>{
     ensure(3);
     kind=b.dataset.value;trail=[map];showPentagon(map,0);
+  });
+  all("#observe button").forEach(b=>b.onclick=()=>{
+    ensure(3);
+    observation=b.dataset.value;
+    showPentagon(map,0);
   });
   all("#compare button").forEach(b=>b.onclick=()=>{
     ensure(5);stop();side=+b.dataset.value;selectStep(0);runStep(true);
@@ -628,10 +641,12 @@
     const precision=scene>=6?bits:53;
     const k=scene>=6?"exact":scene===5?"lost":scene===3?kind:"small";
     const inputs=sample(k,precision);
-    const program=scene<2 ?
+    const branch=scene===3&&observation==="branch";
+    const program=branch ? `if ${inputs[0]} &lt; ${expression(trees[v],inputs)} then 7 else 9;` : scene<2 ?
       "def fib(x)\n    if x &lt; 3 then 1\n    else fib(x-1) + fib(x-2);\n\n"+(scene===1&&phase>=1.5?"4 + ":"")+"fib(4);" :
       orbit ? orbit.source : n ? `${n.x} ${probe<0?"-":"+"} ${Math.abs(probe)};` : expression(trees[v],inputs)+";";
-    const value=scene<2 ? (scene===1&&phase>=1.5?7:3) : orbit ? orbit.values[2] : n ? n.value : evaluate(v,inputs).value;
+    const value=branch ? Sums.observe(inputs[0],evaluate(v,inputs).value) :
+      scene<2 ? (scene===1&&phase>=1.5?7:3) : orbit ? orbit.values[2] : n ? n.value : evaluate(v,inputs).value;
     open("Run the expression",`<p>Kaleidoscope source for this figure.${scene===2||scene===1&&phase>=1.5?" Here x is 4.":""}</p>
       <pre id="snippet">${program}</pre>
       ${orbit?`<p>${orbit.values.join(" → ")}. Both doublings are exact at four bits and in Float64.</p>`:""}

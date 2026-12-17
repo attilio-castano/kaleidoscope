@@ -251,7 +251,7 @@ const Figure = (() => {
   }
 
   let oldVertex;
-  function showMap(index, results, trail, paths, ms) {
+  function showMap(index, results, trail, paths, ms, branches=null) {
     const {names,trees,expression} = Sums;
     const start = (lastView==="map") ? oldVertex : index;
     const origin=lastView==="rotation" ? current : null;
@@ -260,10 +260,11 @@ const Figure = (() => {
     prepare("map","The five bracketings in order, with rotations between neighbours. "+(paths?"Signed errors.":"Computed answers."));
     const [a,b] = positions[start], [x,y] = positions[index];
     const tags = paths ? ["a","b","c","d"] : ["x",1,1,1];
-    const show = r => paths ? signed(r.error) : small(r.value,results[0].exact-3n);
+    const answer = i => branches ? branches[i] : results[i].value;
+    const show = i => paths ? signed(results[i].error) : branches ? String(answer(i)) : small(answer(i),results[0].exact-3n);
     let body = path(polygon,blue,0,'style="fill:#244cc208"');
     for (let i=0;i<5;i++) {
-      const j=(i+1)%5, changed=results[i].value!==results[j].value;
+      const j=(i+1)%5, changed=answer(i)!==answer(j);
       const used=trail.some((v,k)=>k && ((v===i && trail[k-1]===j)||(v===j && trail[k-1]===i)));
       const d="M"+positions[i].join(" ")+"L"+positions[j].join(" ");
       body += path(d,changed ? orange : blue,used?5:2,
@@ -272,7 +273,7 @@ const Figure = (() => {
     for (const [i,[u,v]] of positions.entries()) {
       const active=i===index, bad=paths && results[i].error!==0n;
       const color=bad?orange:blue;
-      const val=show(results[i]);
+      const val=show(i);
       const description=`${names[i]} · ${val}`;
       body += group(u,v,circle(0,0,42,active?color:paper,color,active?2.5:1.5) +
         glyph(trees[i],active) + circle(0,0,48,"none","none",1,"focus") +
@@ -281,7 +282,7 @@ const Figure = (() => {
     }
     body+=text(300,167,`TREE ${names[index]}`,"tiny accent",17) +
       text(300,213,expression(trees[index],tags),"",25) +
-      text(300,254,"= "+(paths?results[index].value:show(results[index])),
+      text(300,254,branches ? `if → ${answer(index)}` : "= "+(paths?results[index].value:show(index)),
         (paths&&results[index].error?"rust":"accent")+
         (paths && results[index].value>100000000000n?" digits":""),paths && results[index].value>100000000000n?19:27);
     $("map").innerHTML=body;

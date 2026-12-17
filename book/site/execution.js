@@ -32,7 +32,7 @@ const Execution=(()=>{
     }
     const first=group?add(1n,1n):add(x,1n);
     const last=group?add(x,first.value):add(first.value,1n);
-    return {first,last,branch:x<last.value?7:9};
+    return {first,last,branch:Number(sums.observe(x,last.value))};
   }
   return {trace,advance};
 })();

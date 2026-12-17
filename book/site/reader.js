@@ -1,6 +1,6 @@
 (() => {
-  for (const pre of document.querySelectorAll("pre")) {
-    const code=pre.querySelector("code");
+  for (const code of document.querySelectorAll("article pre > code")) {
+    const pre=code.parentElement;
     const name=code.className.split("-")[1];
     if (name!=="sh" && name!=="mojo") continue;
     const box=document.createElement("div");

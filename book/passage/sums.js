@@ -97,6 +97,10 @@ const Sums = (() => {
     return {steps, value, exact, error:value - exact};
   }
 
+  function observe(x,value) {
+    return x<value?7n:9n;
+  }
+
   function sample(kind, bits = 53) {
     const m = 1n << BigInt(bits);
     if (kind === "exact") return [1n, 5n, m, m + 6n];
@@ -130,7 +134,7 @@ const Sums = (() => {
   }
   const root = fib(4);
   const start = shapes.findIndex(t => JSON.stringify(t) === JSON.stringify([0, root.shape]));
-  return {names, shapes, trees, expression, moves, round, evaluate, sample,
+  return {names, shapes, trees, expression, moves, round, evaluate, sample, observe,
     miniature, doubling, powers, neighbourhood, calls, events, start};
 })();
 if (typeof module !== "undefined") module.exports = Sums;

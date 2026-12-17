@@ -43,4 +43,14 @@ for(const x of [4n,2n**52n,2n**53n,2n**53n+2n]) for(const group of [true,false])
   assert.equal(Number(run(fib+`def advance(x) if x < ${expr} then 7 else 9; advance(${x});`)),r.branch);
   for(const op of [r.first,r.last]) assert.equal(BigInt(Number(run(`${op.a} + ${op.b};`))),op.value);
 }
+for(const kind of ["small","lost","round"]) {
+  const inputs=sums.sample(kind);
+  const answers=sums.trees.map((tree,i)=>{
+    const program=`if ${inputs[0]} < ${sums.expression(tree,inputs)} then 7 else 9;`;
+    const answer=sums.observe(inputs[0],sums.evaluate(i,inputs).value);
+    assert.equal(Number(answer),Number(run(program)));
+    return answer;
+  });
+  assert.deepEqual(answers,[kind==="lost"?9n:7n,7n,7n,7n,7n]);
+}
 console.log(checked+" interpreter runs agree with Chapter 3. The fib(4) call order matches the sum passage.");
