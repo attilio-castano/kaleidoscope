@@ -8,6 +8,7 @@ Press play on the cover, then [begin Part I](../part-i.html). Select the `+` in 
 
 - [The homepage](../../index.html) holds the five-part outline and the diagram. [cover.js](cover.js) connects the interpreter path to the program. The dashed paths open the outlines for Parts II and IV.
 - [Part I](../part-i.html) introduces the three chapters. [part.js](part.js) reconstructs the call tree for this specific example. Each orange leaf returns one. Each branch gets a share of the circle proportional to the number of leaves below it.
+- [Chapter 1](../01-lexer.html) opens with a reversible scan. The reader can edit one line, step between decisions with the timeline’s arrow keys and select a token to find the bytes it borrows.
 - [nav.js](nav.js) supplies the book navigation and contents. The script resolves links relative to its own location so the book can live in a subdirectory or open directly from disk.
 - The chapter, interlude and reference Markdown files under `book/` are the originals. [render.cjs](render.cjs) writes their HTML editions, including section links and reading order. It handles the small set of formulas currently used in Part I. Check new notation visually when adding formulas.
 - [The shape of a sum](../passage/README.md) has its own figures, checks and single-file export. The export omits the book navigation.
@@ -23,6 +24,20 @@ python3 book/site/record.py --check
 [record.mojo](record.mojo) runs the actual lexer, parser, resolver and interpreter on the program from [examples/run.mojo](../../examples/run.mojo). The browser reads token spans, expressions, resolved targets and results for inputs 1 through 10 from [record.js](record.js). The browser animates these examples locally. It does not compile arbitrary source.
 
 Omit `--check` to regenerate the recording. If the example changes, revisit the diagram captions, expression indices and the recurrence in `part.js`.
+
+## Check the falling characters
+
+[scan.js](scan.js) models the library lexer locally for the editable example. Each step records the byte cursor and how many tokens have been emitted. [lexer.js](lexer.js) draws the character positions between adjacent steps. A bracket marks an unfinished token. A closed box marks a token the lexer has emitted. If a later byte raises a diagnostic, the figure retains the earlier steps for inspection. The Mojo client reports the error instead of returning a partial list.
+
+Run the following from the repository root to compare the model with [the Chapter 1 client](../../examples/tokens.mojo).
+
+```sh
+mkdir -p build
+uv run --locked mojo build -I src examples/tokens.mojo -o build/book-tokens
+node book/site/check-scan.cjs
+```
+
+The check compares complete token listings or the diagnostic message and location. It also checks source line references. After editing the Mojo lexer, update those references as needed and regenerate the reading editions. The figure markup lives in [lexer.html](lexer.html). The chapter’s fenced example between the two `lexer-figure` comments supplies the fallback for print and browsers without JavaScript.
 
 ## Build and check the reading editions
 
@@ -41,6 +56,7 @@ For the browser walkthrough, install Playwright’s Chromium once or set `CHROMI
 ```sh
 build/book-tools/node_modules/.bin/playwright install chromium
 node book/site/browser.cjs
+node book/site/lexer-browser.cjs
 ```
 
-The walkthrough blocks network requests, checks local links and horizontal overflow, and follows the reading path from the cover through the finale and back. It exercises all ten inputs, keyboard navigation and reduced motion at touch widths. See the [essay checks](../passage/README.md) for the numerical comparisons and the separate walkthrough of the finale.
+The book walkthrough blocks network requests, checks local links and horizontal overflow, and follows the reading path from the cover through the finale and back. The lexer walkthrough tests the pause at byte 3, both predictions, reversible motion, editable examples and the Mojo view. Both cover keyboard navigation and reduced motion at touch widths. See the [essay checks](../passage/README.md) for the numerical comparisons and the separate walkthrough of the finale.

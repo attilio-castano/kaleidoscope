@@ -45,7 +45,7 @@
         (cursor-scroll.scrollLeft<15 || cursor-scroll.scrollLeft>scroll.clientWidth-40)) {
       scroll.scrollLeft=cursor-scroll.clientWidth*.35;
     }
-    const look=s.action==="boundary" && s.i<trace.length;
+    const look=(s.action==="boundary" || (s.action==="emit" && prev.action==="boundary")) && s.i<trace.length;
     const emphasis=picked===null?null:trace.tokens[picked];
     const lip=y-22, base=64;
     let art=`<defs>
@@ -133,7 +133,7 @@
       const hot=at===cell.start && (look||error);
       const past=emphasis?cell.start>=emphasis.start && cell.end<=emphasis.end:cell.start<i;
       const cx=x((cell.start+cell.end)/2);
-      if(hot) art+=`<rect x="${x(at)+3}" y="40" width="${(cell.end-at)*pitch-6}" height="48" rx="6" fill="#f9dfd2"/>`;
+      if(hot) art+=`<rect x="${x(at)+3}" y="40" width="${(cell.end-at)*pitch-6}" height="48" rx="6" fill="#f9dfd2" opacity="${s.action==="emit"?1-f:1}"/>`;
       const cls=hot?"hot":skipped.has(cell.start)?"skip":past?"past":"";
       art+=`<text x="${cx}" y="${base+size*.32}" font-size="${size}" class="${cls}">${escape(cell.text)}</text>`;
     }
@@ -159,7 +159,7 @@
     $("choice").hidden=index!==question || picked!==null;
     if (picked!==null) {
       const t=trace.tokens[picked];
-      const msg=t.kind==="end"?"There are no bytes left to borrow.":`Its spelling is a view into the original source, from byte ${t.start} up to byte ${t.end}.`;
+      const msg=t.kind==="end"?"There are no bytes left to borrow.":`Its spelling is a view into the original source. It starts at byte ${t.start} and stops just before byte ${t.end}.`;
       return describe(`${span(t)}  ${t.kind} ${trace.slice(t.start,t.end)}`,msg);
     }
     switch(s.action) {
@@ -188,7 +188,7 @@
         const title=`${span(t)}  ${t.kind} “${word}”`;
         if (index===question+1 && question>=0) {
           const first=answer==="yes"?"That would take one byte too many. ":answer==="no"?"Exactly. ":"";
-          return describe(title,first+`The word ends just before byte ${s.i}. The scanner is still there.`);
+          return describe(title,first+`Only letters, digits and _ can extend a name. We’re still at byte ${s.i}.`);
         }
         return describe(title,{
           keyword:"The entire word matches a reserved word.",
@@ -284,7 +284,7 @@
     $("length").textContent=trace.length+(trace.length===1?" byte":" bytes");
     const buttons=trace.tokens.map((t,k)=>{
       const b=document.createElement("button");
-      b.setAttribute("aria-label",`${t.kind} ${trace.slice(t.start,t.end)} ${span(t)}`);
+      b.setAttribute("aria-label",[t.kind,trace.slice(t.start,t.end),span(t)].filter(Boolean).join(" "));
       b.onclick=()=>{
         stop();
         picked=picked===k?null:k;

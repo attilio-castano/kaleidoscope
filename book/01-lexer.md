@@ -13,6 +13,10 @@ There are no spaces in `fib(x-1)`. How did you know to stop at the `b`?
 
 <!-- /lexer-figure -->
 
+To find the first three letters, we had to look at four. The `(` tells
+us where `fib` ends. We leave it exactly where we found it, ready to
+begin the next token.
+
 Now look at the whole program. How many times do you see the name `fib`?
 
 ```text
