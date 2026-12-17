@@ -17,8 +17,14 @@
   let offset=0;
   for (const [a,b,kind] of tokens) {
     lines.append(Exhibit.source.slice(offset,a));
-    const word=document.createElement(kind==="keyword"?"b":kind==="number"?"strong":"span");
-    word.textContent=Exhibit.source.slice(a,b);
+    const spelling=Exhibit.source.slice(a,b);
+    const word=document.createElement(spelling==="+"?"a":kind==="keyword"?"b":kind==="number"?"strong":"span");
+    if(spelling==="+") {
+      word.href="book/part-i.html#plus";
+      word.title="Follow the plus sign into Part I";
+      word.setAttribute("aria-label",word.title);
+    }
+    word.textContent=spelling;
     lines.append(word);
     offset=b;
   }

@@ -2,6 +2,7 @@ const assert=require("node:assert/strict");
 const {execFileSync}=require("node:child_process");
 const {resolve}=require("node:path");
 const {trace,advance}=require("./execution.js");
+const {fibonacciMap}=require("./fibonacci.js");
 const sums=require("../passage/sums.js");
 const fib="def fib(x) if x < 3 then 1 else fib(x-1)+fib(x-2); ";
 let checked=0;
@@ -11,6 +12,11 @@ function run(s) {
 }
 for(let n=1;n<=10;n++) {
   const {root,steps,calls,leaves}=trace(n);
+  const {points,additions}=fibonacciMap({root});
+  assert.deepEqual(points.map(p=>p.id),calls.map(c=>c.id));
+  assert.equal(additions.length,leaves-1);
+  assert.deepEqual(additions.map(a=>a.id),steps.filter(s=>s.id===13&&!s.enter&&s.call.children.length).map(s=>s.call.id));
+  for(const a of additions) assert.equal(a.left+a.right,a.value);
   assert.equal(root.value,Number(run(fib+"fib("+n+");")));
   assert.equal(calls.length,2*leaves-1);
   assert.equal(leaves,root.value);

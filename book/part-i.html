@@ -11,6 +11,10 @@
 <link rel="stylesheet" href="site/part.css">
 <script defer src="site/nav.js"></script>
 <script defer src="site/record.js"></script>
+<script defer src="passage/sums.js"></script>
+<script defer src="site/frames.js"></script>
+<script defer src="site/execution.js"></script>
+<script defer src="site/fibonacci.js"></script>
 <script defer src="site/part.js"></script>
 </head>
 <body>
@@ -23,7 +27,7 @@
     <p class="lede">How many times do you see the name <code>fib</code>?<br> How many times does it run?</p>
   </div>
   <div class="invitation">
-    <div class="source">
+    <div class="source" id="plus">
       <pre class="program" aria-label="Select a name or the addition sign"><code><b>def</b> <button data-site="def" aria-label="Definition of fib">fib</button>(x)
     <b>if</b> x &lt; <strong>3</strong> <b>then</b>
         <strong>1</strong>

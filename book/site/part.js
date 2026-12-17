@@ -8,7 +8,7 @@
   const {values,source,tree,tokens,targets}=Exhibit;
   const word=(count,s)=>count===1?s:s+"s";
   const title=(n)=>`fib(${n})`;
-  const edges=[], calls=[];
+  let calls=[];
   let timer, input, selected, focus, cursor=0;
   function describe(main,note) {
     $("observation").innerHTML=`<b>${main}</b><small>${note}</small>`;
@@ -20,31 +20,15 @@
     $("play").setAttribute("aria-label","Play the calls");
     $("play").innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 20 12 7 20Z" fill="currentColor"/></svg>';
   }
-  // Divide a sector between the two children in proportion to their
-  // leaf counts. Every returned one gets the same arc on the rim.
-  function branch(n,site,parent,start,end) {
-    const value=values[n-1], angle=(start+end)/2;
-    const r=parent===null?0:n<=2?222:25+197*(input-n)/(input-2);
-    const id=calls.length;
-    const c={id,n,site,value,parent,r,angle};
-    calls.push(c);
-    if(parent!==null) {
-      const p=calls[parent], delta=r-p.r;
-      const a=p.r?p.angle:angle;
-      const d=`M${polar(a,p.r)} C${polar(a,p.r+delta*.53)} ${polar(angle,r-delta*.5)} ${polar(angle,r)}`;
-      edges.push(`<path d="${d}" data-edge="${id}"/>`);
-    }
-    if(n>2) {
-      const split=start+(end-start)*values[n-2]/value;
-      branch(n-1,"left",id,start,split);
-      branch(n-2,"right",id,split,end);
-    }
-  }
   function plot(n) {
     stop();
     input=n;cursor=0;
-    calls.length=edges.length=0;
-    branch(n,"entry",null,-Math.PI/2,tau-Math.PI/2);
+    const map=fibonacciMap(Execution.trace(n));
+    calls=map.points;
+    const edges=calls.slice(1).map(c=>{
+      const [a,b,d,e]=radialBranch(calls[c.parent],c);
+      return `<path d="M${a} C${b} ${d} ${e}" data-edge="${c.id}"/>`;
+    });
     $("arg").textContent=$("literal").textContent=n;
     $("input").value=n;
     $("input").style.setProperty("--done",100*(n-1)/9+"%");
@@ -65,7 +49,8 @@
         <title>${name}</title>
         <circle class="hit" r="${Math.max(11,radius+4)}"/>
         <circle class="seed" r="${radius}"/>
-        ${!id||input<=5?`<text style="font-size:${id?21:25}px">${n}</text>`:""}
+        ${!id||input<=5?`<text class="argument" style="font-size:${id?21:25}px">${n}</text>`:""}
+        ${n>2?`<path class="sum-mark" d="M-1 0H1 M0 -1V1" transform="scale(${radius*.6})"/>`:""}
       </g>`;
     }).join("");
     focus=0;
@@ -73,6 +58,7 @@
     else overview();
   }
   function emphasize(test,one) {
+    $("nodes").classList.toggle("adding",selected==="add");
     for(const el of $("nodes").children) {
       const i=+el.dataset.call;
       el.classList.toggle("muted",!test(calls[i]));
@@ -93,7 +79,7 @@
     const matches=c=>site==="def" || (site==="add"?c.n>2:c.site===site);
     const count=calls.filter(matches).length;
     const labels={def:"One definition",left:"fib(x−1)",right:"fib(x−2)",entry:title(input),add:"One plus sign"};
-    const notes={def:"Every call enters the same body with its own x.",left:"The first recursive call takes one away.",right:"The second recursive call takes two away.",entry:"This call starts the whole computation.",add:"Each blue branch point adds two returned values."};
+    const notes={def:"Every call enters the same body with its own x.",left:"The first recursive call takes one away.",right:"The second recursive call takes two away.",entry:"This call starts the whole computation.",add:input===4?"Two additions. Three calls return one. Keep this little tree in mind.":"Each + adds two returned values. Try fib(4) to see just two."};
     const kind=site==="add"?"addition":"call";
     emphasize(matches);
     describe(`${labels[site]} · ${count} ${word(count,kind)}`,count?notes[site]:"This input returns one without making a recursive call.");
@@ -153,6 +139,11 @@
   document.addEventListener("bookmenuopen",stop);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
   plot(10);
+  function fromCover() {
+    if(location.hash==="#plus") {stop();highlight("add")}
+  }
+  fromCover();
+  addEventListener("hashchange",fromCover);
 
   // These three excerpts refer to the recorded, unmodified fib(10).
   const fragment=source.indexOf("fib(x-1)");

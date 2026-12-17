@@ -8,6 +8,8 @@ h1 em,h2 em { font-weight:400; padding-right:.08em }
 .program { margin:34px 0 38px; padding:2px 0 2px 22px; border-left:1px solid #9baed3; font:clamp(15px,1.29vw,19px)/1.52 var(--mono); white-space:pre-wrap }
 .program b { color:var(--blue); font-weight:500 }
 .program strong { color:var(--hot); font-weight:500 }
+.program a,.program [data-site=add] { display:inline-grid; place-items:center; width:1.18em; height:1.18em; line-height:1; margin-inline:calc((1ch - 1.18em)/2); background:var(--blue); color:white; border-radius:50%; text-decoration:none; border:none }
+.program a:is(:hover,.lit),.program [data-site=add]:is(:hover,[aria-pressed=true]) { background:var(--hot); box-shadow:none; color:white }
 .program .lit { background:#e0e8fe; box-shadow:0 0 0 3px #e0e8fe; color:var(--blue) }
 .actions,.control-line,.arrows { display:flex; align-items:center }
 .actions { flex-wrap:wrap; gap:10px 28px }

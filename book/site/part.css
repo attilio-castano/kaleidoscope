@@ -1,6 +1,7 @@
 .eyebrow a { text-decoration:none }
 .lede code { color:var(--blue); font-size:.79em }
 .source { margin:28px 0 30px }
+@media(min-width:901px) { #plus { scroll-margin-top:100vh } }
 .source .program { margin:0 0 12px; overflow:visible }
 .program button { border-bottom:1px dotted var(--blue); color:var(--blue); cursor:pointer }
 .program button[aria-pressed=true],.program button:hover { background:var(--pale); box-shadow:0 0 0 2px var(--pale) }
@@ -17,6 +18,9 @@
 #nodes .chosen .seed,#nodes g:first-child .seed,#nodes g:hover .seed,#nodes g:focus-visible .seed { fill:currentColor }
 #nodes .chosen .hit,#nodes g:focus-visible .hit { stroke:currentColor; stroke-width:1.4; fill:var(--paper) }
 #nodes text { stroke:none; fill:currentColor; text-anchor:middle; pointer-events:none }
+#nodes .sum-mark,#nodes.adding .sum .argument { display:none }
+#nodes.adding .sum .seed { fill:var(--blue) }
+#nodes.adding .sum-mark { display:block; stroke:white; stroke-width:.39; stroke-linecap:round; pointer-events:none }
 #nodes .chosen text,#nodes g:first-child text,#nodes g:hover text,#nodes g:focus-visible text { fill:white }
 #nodes .muted:not(:hover,:focus-visible),#spokes .muted { opacity:.16 }
 #nodes g,#spokes path { transition:opacity .17s }
