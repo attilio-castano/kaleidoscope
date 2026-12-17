@@ -1,6 +1,6 @@
 # 1. Where does a word end?
 
-[Contents](../README.md#part-i--building-a-language) · [Language reference](language.md) · [Mojo source](../src/kaleidoscope/syntax/lexer.mojo)
+[Contents](../README.md#read-the-book) · [Language reference](language.md) · [Mojo source](../src/kaleidoscope/syntax/lexer.mojo)
 
 There are no spaces in `fib(x-1)`. How did you know to stop at the `b`?
 

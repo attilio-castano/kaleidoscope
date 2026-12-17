@@ -93,7 +93,7 @@ them back from the tree?
 
 ## A name for a future value
 
-Think about `#12` in [the Fibonacci tree](02-parser.md#plus).
+Think about `#12` in [the Fibonacci tree](02-parser.md#how-can-a-finite-tree-contain-recursion).
 It was an address in our list of expressions. The interpreter went
 there 54 times for `fib(10)`.
 

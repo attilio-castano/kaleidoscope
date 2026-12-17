@@ -3,7 +3,7 @@
 *Can two trees agree on the exact answer and still have no way to get
 from one expression to the other without making a rounding error?*
 
-[All investigations](../README.md) · [The two compiler paths](../../README.md#what-well-build)
+[All investigations](../README.md) · [The two compiler paths](../../docs/roadmap.md#what-well-build)
 
 Start in [Chapter 3](../../book/03-interpreter.md#does-grouping-matter-for-addition)
 to see how moving parentheses changes a branch. The [interpreter tests](../../tests/test_interpreter.mojo)

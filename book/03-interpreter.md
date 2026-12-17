@@ -364,7 +364,7 @@ We kept the numbers in the same order throughout.
 ## The shape of a sum
 
 Change one digit. In `x + fib(3)`, make the three a four.
-The two visits to [our plus sign](#plus) give us `(1 + 1) + 1`.
+The two visits to [our plus sign](#how-often-did-we-add) give us `(1 + 1) + 1`.
 Put `x` back on the left. How many shapes can this sum take?
 
 Changing `(a + b) + c` into `a + (b + c)`, or back again, is a

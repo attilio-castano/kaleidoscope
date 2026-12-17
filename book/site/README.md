@@ -116,3 +116,11 @@ node book/passage/browser.cjs
 ```
 
 The book walkthrough blocks network requests, checks local links and horizontal overflow, and follows the reading path from the cover through Part I and back. The lexer walkthrough tests the pause at byte 3, both predictions, reversible motion, editable examples and the Mojo view. The parser walkthrough covers grouping, list numbering, recursive calls, diagnostics, the four readings, the square and the static fallback. The interpreter walkthrough exercises the doubling grid, both squares, reversible rotations, the closing edge in both directions and the proof. The plus walkthrough checks every addition and the round trip from the cover. The last command replays the independent essay. See the [essay checks](../passage/README.md) for numerical comparisons and the single-file edition.
+
+## Film the README preview
+
+With the browser tools above and FFmpeg on your path, run
+`node book/site/preview.cjs` from the repository root. It moves the Chapter 1
+slider through the first four scenes, then writes the animation and its
+reduced-motion still to `docs/images/`. Review both images before committing.
+Fonts and rasterization vary by system.
