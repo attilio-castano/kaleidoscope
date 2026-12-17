@@ -168,6 +168,10 @@ The whole puzzle is in `minimum`. When we start an expression we accept
 precedence one or higher. Once we've seen a plus sign, which operators
 should be allowed to reach into its right operand?
 
+Pause at the multiplication. It has precedence three, exactly the
+minimum the recursive call will take. Follow the next call up to four.
+No operator can clear that bar.
+
 <!-- tree:climbing -->
 
 | Call | What it reads | Where it stops |
@@ -226,6 +230,16 @@ uv run --locked mojo run -I src examples/tree.mojo 'def square(x) x * ;'
 
 Which call to `expression` is still waiting for a primary? Follow the
 asterisk into the recursive call and find the semicolon under the caret.
+
+<!-- tree:operand -->
+
+```text
+line 1, byte 18: expected an expression after '*'
+def square(x) x * ;
+                  ^
+```
+
+<!-- /tree -->
 
 The [parser tests](../tests/test_parser.mojo) compare printed trees,
 check exact child positions and retain a program after the local string

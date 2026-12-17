@@ -42,6 +42,7 @@
 #grouping [data-k="2"] { cursor:grab; touch-action:none }
 #grouping [data-k="2"]:active { cursor:grabbing }
 #grouping .pt-warm .pt-shadow { cx:0; cy:0; r:37px; fill:none; stroke:currentColor; stroke-dasharray:3 4; opacity:.8 }
+#grouping .pt-brackets text { font:42px var(--serif); fill:var(--hot) }
 .tree-demo figcaption { min-height:92px; display:grid; align-content:center; padding:14px 0; gap:4px }
 .tree-demo figcaption b { font:25px/1.22 var(--serif); letter-spacing:-.018em; overflow-wrap:anywhere }
 .tree-demo figcaption small,.pt-bar label { font:14px/1.45 var(--sans); color:var(--quiet) }
@@ -55,6 +56,7 @@
 #pt-rows button:hover { text-decoration:underline }
 #pt-rows .pt-pending { color:#737989 }
 #pt-rows .pt-pending button { color:var(--quiet) }
+#pt-rows .pt-unbuilt { visibility:hidden }
 #pt-rows .pt-selected { border-color:#94a8d9; background:var(--pale); color:var(--ink) }
 .pt-controls { flex-wrap:nowrap; border-top:1px solid var(--rule); padding:12px 0 }
 .pt-controls button { border:1px solid var(--rule); border-radius:50%; font-size:20px; width:40px; flex:none; display:grid; place-items:center }
@@ -71,9 +73,20 @@
 .pt-stack div:first-child { margin-bottom:12px }
 .pt-stack div:last-child { color:var(--blue); border-bottom:2px solid; background:var(--pale) }
 #pt-plus { accent-color:var(--blue); width:16px; height:16px; vertical-align:middle }
+#pt-threshold { display:flex; align-items:center; gap:15px; margin-top:20px; color:var(--quiet); font-size:14px }
+#pt-threshold div { display:flex; flex:1; position:relative; background:#eeefe9; text-align:center; font:15px/2.4 var(--mono) }
+#pt-threshold div:after { content:""; position:absolute; width:25%; bottom:0; border-bottom:2px solid var(--blue); transform:translateX(calc(100% * var(--level))); transition:transform .35s }
+#pt-threshold div span { width:25% }
+#pt-threshold .pt-allowed { color:var(--blue); background:var(--pale) }
 #recursion svg { max-height:255px }
 .pt-call rect,.pt-body rect { stroke:var(--blue); stroke-width:2; fill:var(--paper) }
 .pt-body rect { stroke:var(--hot) }
+.pt-fragment { text-align:center; padding:33px 0 46px; font:clamp(17px,2.2vw,28px) var(--mono) }
+.pt-fragment span { position:relative; color:var(--hot); background:#fbe3d8; outline:3px solid #fbe3d8 }
+.pt-fragment span:after { content:"^"; position:absolute; top:1.2em; left:0 }
+#operand:has([aria-pressed=true]) .pt-fragment span { display:inline-block; background:var(--pale); color:var(--blue); outline-color:var(--pale); animation:pt-land .45s ease-out }
+#operand:has([aria-pressed=true]) .pt-fragment span:after { content:none }
+@keyframes pt-land { from { opacity:0; transform:translateY(-30px) } }
 .pt-paper .pt-tag { font:20px var(--sans); fill:var(--quiet) }
 @media(max-width:1100px) and (min-width:841px) {
  #pt-rows,.pt-stack { font-size:14px }
@@ -106,6 +119,8 @@
  .pt-stack div:not(:first-child) { font-size:clamp(10px,2.9vw,14px) }
  .pt-bar,.pt-bar label { font-size:13px }
  #pt-tape { font-size:17px }
+ #pt-threshold { font-size:12px; gap:6px; margin-top:10px }
+ #pt-threshold div { font-size:clamp(10px,3vw,14px) }
 }
 @media print {
  .tree-demo { display:none }

@@ -171,6 +171,9 @@ token for its caller. This is <em>precedence climbing</em>.</p>
 <p>The whole puzzle is in <code>minimum</code>. When we start an expression we accept
 precedence one or higher. Once we&#39;ve seen a plus sign, which operators
 should be allowed to reach into its right operand?</p>
+<p>Pause at the multiplication. It has precedence three, exactly the
+minimum the recursive call will take. Follow the next call up to four.
+No operator can clear that bar.</p>
 <figure hidden class="tree-demo" id="climbing"></figure>
 <div class="tree-fallback"><table>
 <thead>
@@ -239,6 +242,12 @@ shape. In the next chapter we&#39;ll discover whether it has a meaning.</p>
 </code></pre>
 <p>Which call to <code>expression</code> is still waiting for a primary? Follow the
 asterisk into the recursive call and find the semicolon under the caret.</p>
+<figure hidden class="tree-demo" id="operand"></figure>
+<div class="tree-fallback"><pre><code class="language-text">line 1, byte 18: expected an expression after &#39;*&#39;
+def square(x) x * ;
+                  ^
+</code></pre></div>
+
 <p>The <a href="../tests/test_parser.mojo">parser tests</a> compare printed trees,
 check exact child positions and retain a program after the local string
 that supplied its text has gone away. Run them with</p>

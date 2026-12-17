@@ -9,8 +9,9 @@ Press play on the cover, then [begin Part I](../part-i.html). Select the `+` in 
 - [The homepage](../../index.html) holds the five-part outline and the diagram. [cover.js](cover.js) connects the interpreter path to the program. The dashed paths open the outlines for Parts II and IV.
 - [Part I](../part-i.html) introduces the three chapters. [part.js](part.js) reconstructs the call tree for this specific example. Each orange leaf returns one. Each branch gets a share of the circle proportional to the number of leaves below it.
 - [Chapter 1](../01-lexer.html) opens with a reversible scan. The reader can edit one line, step between decisions with the timeline’s arrow keys and select a token to find the bytes it borrows.
+- [Chapter 2](../02-parser.html) turns five tokens into two trees. Drag the two, change the precedence rule, or follow a pair of subtrees around [the commuting square](../02-parser.html#the-universal-property).
 - [nav.js](nav.js) supplies the book navigation and contents. The script resolves links relative to its own location so the book can live in a subdirectory or open directly from disk.
-- The chapter, interlude and reference Markdown files under `book/` are the originals. [render.cjs](render.cjs) writes their HTML editions, including section links and reading order. It handles the small set of formulas currently used in Part I. Check new notation visually when adding formulas.
+- The chapter, mathematical notes and reference Markdown files under `book/` are the originals. [render.cjs](render.cjs) writes their HTML editions, including section links and reading order. It handles the small set of formulas currently used in Part I. Check new notation visually when adding formulas.
 - [The shape of a sum](../passage/README.md) has its own figures, checks and single-file export. The export omits the book navigation.
 
 ## Reproduce the opening
@@ -39,6 +40,20 @@ node book/site/check-scan.cjs
 
 The check compares complete token listings or the diagnostic message and location. It also checks source line references. After editing the Mojo lexer, update those references as needed and regenerate the reading editions. The figure markup lives in [lexer.html](lexer.html). The chapter’s fenced example between the two `lexer-figure` comments supplies the fallback for print and browsers without JavaScript.
 
+## Check the trees
+
+[trees.js](trees.js) consumes the scanner’s tokens and models precedence climbing for the small arithmetic examples. [parser.js](parser.js) draws the numbered expressions, the four readings and both paths around a constructor square. The parentheses exercise preserves the original five tokens. The `+ 1` switch changes only the browser experiment. The Fibonacci call sites come from the separate opening recording.
+
+```sh
+mkdir -p build
+uv run --locked mojo build -I src examples/tree.mojo -o build/book-tree
+uv run --locked mojo build -I src examples/interpretations.mojo -o build/book-read
+uv run --locked mojo build --fp-mode contract=off -I src examples/run.mojo -o build/book-evaluate
+node book/site/check-trees.cjs
+```
+
+The checks compare expression numbering, printing, operation counts and evaluation against the three clients. They check both paths at each internal node, then alter one proposed parent answer and require a disagreement. These examples cover the arithmetic fragment. The general proof is in [the mathematical notes](../free-algebra.md), which also supply the two expandable sections of Chapter 2.
+
 ## Build and check the reading editions
 
 The HTML editions are checked in. Only contributors rebuilding or testing them need Node. We used Node 22.17.1. To keep the tools under the ignored `build/` directory, run
@@ -57,6 +72,7 @@ For the browser walkthrough, install Playwright’s Chromium once or set `CHROMI
 build/book-tools/node_modules/.bin/playwright install chromium
 node book/site/browser.cjs
 node book/site/lexer-browser.cjs
+node book/site/parser-browser.cjs
 ```
 
-The book walkthrough blocks network requests, checks local links and horizontal overflow, and follows the reading path from the cover through the finale and back. The lexer walkthrough tests the pause at byte 3, both predictions, reversible motion, editable examples and the Mojo view. Both cover keyboard navigation and reduced motion at touch widths. See the [essay checks](../passage/README.md) for the numerical comparisons and the separate walkthrough of the finale.
+The book walkthrough blocks network requests, checks local links and horizontal overflow, and follows the reading path from the cover through the finale and back. The lexer walkthrough tests the pause at byte 3, both predictions, reversible motion, editable examples and the Mojo view. The parser walkthrough covers grouping, list numbering, recursive calls, diagnostics, the four readings, the square and the static fallback. All three cover keyboard navigation and reduced motion at touch widths. See the [essay checks](../passage/README.md) for the numerical comparisons and the separate walkthrough of the finale.

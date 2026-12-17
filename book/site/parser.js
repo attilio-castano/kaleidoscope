@@ -109,7 +109,9 @@
     const [play,back,next,range,counter]=controls.children;
     let timer,stop,index;
     function label() {
-      play.setAttribute("aria-label",timer?"Pause":index===stop?"Replay":"Play");
+      const action=timer?"Pause":index===stop?"Replay":"Play";
+      play.setAttribute("aria-label",action+" · "+title);
+      play.title=action+" · "+title;
       play.innerHTML=`<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="${timer?"M6 4h4v16H6zM14 4h4v16h-4z":"M7 4 20 12 7 20Z"}"/></svg>`;
     }
     function pause() {
@@ -117,6 +119,7 @@
     }
     pauses.push(pause);
     function show(i) {
+      const forward=i===index+1;
       index=i;
       range.value=i;
       counter.value=`${i} / ${stop}`;
@@ -124,7 +127,7 @@
       next.disabled=i===stop;
       if(i===stop) pause();
       label();
-      draw(i);
+      draw(i,forward);
     }
     function go(i) {pause();show(i)}
     function start() {
@@ -167,7 +170,11 @@
       clearTimeout(intro);
       cancelAnimationFrame(animation);
     }
-    pauses.push(cancel);
+    pauses.push(()=>{
+      cancel();
+      svg.querySelector(".pt-brackets")?.remove();
+      show(active,order(trees[active]).map((_,k)=>locationFor(trees[active],k)));
+    });
     function show(which,points,alpha=1) {
       positions=points;
       d.draw(trees[which],{points,highlight:2});
@@ -187,14 +194,32 @@
       chooseTree(which);
       say(el,`${expressions[which].replace("*","×")} = ${Trees.read(t,"evaluate")}`,
         "Drag the 2 left or right, or select an operator.");
+      svg.querySelector(".pt-brackets")?.remove();
       if(!from || reduced.matches) return show(which,to);
       const start=performance.now(), ns=order(t);
+      const brackets=document.createElementNS("http://www.w3.org/2000/svg","g");
+      if(assemble) {
+        // The parentheses guide construction but get no expression numbers.
+        brackets.setAttribute("class","pt-brackets");
+        let before=0;
+        for(const c of input.value.replace(/\s/g,"")) {
+          if(c==="(" || c===")") {
+            const mark=document.createElementNS(svg.namespaceURI,"text");
+            mark.setAttribute("x",24+before*102);
+            mark.setAttribute("y",241);
+            mark.textContent=c;
+            brackets.append(mark);
+          } else before++;
+        }
+        svg.append(brackets);
+      }
       function tick(now) {
         const p=clamp((now-start)/(assemble?1550:500));
         const points=to.map(([x,y],k)=>{
           const u=assemble?smooth((p-.125*ns[k].id)*2):smooth(p);
           return [mix(from[k][0],x,u),mix(from[k][1],y,u)];
         });
+        brackets.style.opacity=1-smooth((p-.3)*2);
         show(which,points,assemble?smooth((p-.48)*2):1);
         if(p<1) animation=requestAnimationFrame(tick);
       }
@@ -225,8 +250,7 @@
       d.parts[drag.side?3:1].classList.add("pt-active");
     };
     two.onlostpointercapture=()=>{if(drag){const side=drag.side;drag=null;group(side)}};
-    $("pt-replay").onclick=()=>group(active,true,true);
-    input.onfocus=cancel;
+    $("pt-replay").onclick=()=>el.querySelector("form").requestSubmit();
     el.querySelector("form").onsubmit=e=>{
       e.preventDefault();
       try {
@@ -254,14 +278,26 @@
     const d=diagram(el.querySelector("svg"),"Inspect an expression or its children");
     const rows=$("pt-rows");
     let t;
-    const steps=timeline(el,"Expressions appended",count=>{
+    const steps=timeline(el,"Expressions appended",(count,forward)=>{
       const id=count-1;
       d.draw(t,{visible:count,numbered:true});
       if(count) d.parts.find(g=>+g.dataset.node===id).classList.add("pt-active");
       [...rows.children].forEach((row,k)=>{
         row.classList.toggle("pt-pending",k>=count);
         row.classList.toggle("pt-selected",k===id);
+        row.classList.toggle("pt-unbuilt",k>=count);
+        row.inert=k>=count;
       });
+      if(count && forward && !reduced.matches) {
+        const node=d.parts.find(g=>+g.dataset.node===id).querySelector(".pt-index");
+        const target=rows.children[id].firstElementChild;
+        const a=node.getBoundingClientRect(),b=target.getBoundingClientRect();
+        // Let the newly assigned number land on its row.
+        target.animate([
+          {transform:`translate(${a.left-b.left+(a.width-b.width)/2}px,${a.top-b.top+(a.height-b.height)/2}px)`,color:"var(--hot)"},
+          {transform:"translate(0,0)"}
+        ],{duration:610,easing:"cubic-bezier(.36,0,.12,1)"});
+      }
       if(!count) say(el,"The list starts empty.","Each child gets a number before its parent.");
       else say(el,`#${id} = ${Trees.row(t.nodes[id])}`,
         count===5?"The root comes last. Select any row or node to inspect it.":`Append expression #${id}. Its position is its name.`);
@@ -299,6 +335,9 @@
         <label><input type="checkbox" checked id="pt-plus"> Keep <code>+ 1</code></label></div>
       <div id="pt-tape" aria-label="Tokens"></div>
       <div class="pt-split">${plate}<div class="pt-stack"></div></div>
+      <div id="pt-threshold"><span>Minimum</span><div>
+        <span>1 &nbsp; &lt;</span><span>2 &nbsp; + −</span><span>3 &nbsp; × ÷</span><span>4 &nbsp; ∅</span>
+      </div></div>
       ${caption}`);
     const d=diagram(el.querySelector("svg"),"Expressions built so far");
     const stack=el.querySelector(".pt-stack");
@@ -309,9 +348,12 @@
       d.draw(t,{numbered:true,visible:s.count,selected:s.id});
       $("pt-tape").innerHTML=t.tokens.slice(0,-1).map((v,k)=>`<span class="${k===s.pos?"pt-now":k<s.pos?"pt-taken":""}">${symbol(v)}</span>`).join("");
       stack.innerHTML='<div class="eyebrow">Active calls</div>'+s.stack.map(value=>`<div>expression(${value})</div>`).join("");
+      const level=$("pt-threshold").lastElementChild;
+      level.style.setProperty("--level",min-1);
+      [...level.children].forEach((cell,j)=>cell.classList.toggle("pt-allowed",j+1>=min));
       const op=symbol(t.tokens[s.pos]);
       const notes={
-        enter:[`Minimum ${min}`,"Start by reading one primary expression."],
+        enter:[`Minimum ${min}`,min===4?"Read a primary. No operator reaches precedence four.":"Start by reading one primary expression."],
         take:[`Take ${op}  ·  ${s.power} ≥ ${min}`,`Ask expression(${s.next}) for the right operand.`],
         stop:[`Leave ${op}  ·  ${s.power} < ${min}`,"The caller will get this operator. Return the left side."],
         return:[`Return #${s.id}`,`Leave “${op}” where it is. Go back one level.`]
@@ -352,6 +394,28 @@
     }
     wire(el.querySelector(".pt-choices"),change);
     change(0);
+  }
+
+  function operand() {
+    const el=mount("operand","An unfinished multiplication",`
+      <div class="pt-bar"><span class="eyebrow">expression(4)</span>
+      <button aria-pressed="false">Supply x</button></div>
+      <div class="pt-paper"><div class="pt-fragment"></div></div>${caption}`);
+    const button=el.querySelector("button");
+    function change(filled) {
+      const prefix="def square(x) ",body=filled?"x * x;":"x * ;";
+      button.setAttribute("aria-pressed",filled);
+      button.textContent=filled?"Remove x":"Supply x";
+      el.querySelector(".pt-fragment").innerHTML=prefix+'x * <span>'+(filled?"x":";")+'</span>'+(filled?";":"");
+      try {
+        const t=Trees.parse(body);
+        say(el,`#${t.root} = ${Trees.row(t.nodes[t.root])}`,"The right operand is ready. Leave the semicolon for the definition.");
+      } catch(error) {
+        say(el,`Byte ${prefix.length+body.indexOf(";")} · ${error.message}`,"A semicolon can end a definition. It can’t begin an expression.");
+      }
+    }
+    button.onclick=()=>change(button.getAttribute("aria-pressed")!=="true");
+    change(false);
   }
 
   // Two views of one fold. Changing the assignment or the interpretation
@@ -411,6 +475,13 @@
     }
     function result(v,cx,cy,w=205,h=72,font=28) {
       if(typeof v==="object") return miniature(v,cx,cy,w,h);
+      // Wrap long printer output at a space on the lower corners of
+      // the square. Keep the literal spelling intact at phone widths.
+      if(typeof v==="string" && w/(v.length*.61)<20 && h>0) {
+        const split=v.lastIndexOf(" ",Math.floor(v.length/2));
+        if(split>0) return result(v.slice(0,split),cx,cy-12,w,0,21)+
+          result(v.slice(split+1),cx,cy+12,w,0,21);
+      }
       const size=Math.min(font,w/(String(v).length*.61));
       return `<text x="${cx}" y="${cy}" style="font-size:${size}px">${v}</text>`;
     }
@@ -428,7 +499,10 @@
           // The numbered nodes themselves are the new copies as they light up.
           marks+=`<circle class="pt-copy" cx="${a}" cy="${b}" r="31" fill="none" stroke="var(--blue)" stroke-width="2"/>`;
         } else {
-          marks+=`<g class="pt-readout">${result(v,a,b+48,n.id===4?370:n.children.length?225:95,0,24)}</g>`;
+          const width=String(v).length*14.7+12;
+          marks+=`<g class="pt-readout">
+            <rect x="${a-width/2}" y="${b+35}" width="${width}" height="26" rx="6" fill="var(--paper)"/>
+            ${result(v,a,b+48,n.id===4?370:n.children.length?225:95,0,24)}</g>`;
         }
         if(n.id!==id || reduced.matches) continue;
         const children=n.children.map(c=>order(t).findIndex(item=>item.id===c));
@@ -501,7 +575,7 @@
       routes={s,label};
       run.reset(4,4);
     }
-    function routeStep(i) {
+    function routeStep(i,forward) {
       const {s,label}=routes;
       const caption=[
         ["Start with two trees.","Both routes begin with the same pair."],
@@ -514,8 +588,8 @@
       const corner=["pt-pair","pt-whole","pt-children","pt-destination"];
       corner.forEach((cls,j)=>diagramSvg.querySelector("."+cls).style.opacity=i>=[0,2,2,4][j]?1:.13);
       const moving=i===1 || i===3;
-      const positions=i===1?[[243,100,377,100],[130,163,130,234]]:
-        [[490,163,490,changed?203:234],[243,296,changed?365:377,changed?343:296]];
+      const positions=i===1?[[226,100,402,100],[130,135,130,266]]:
+        [[490,152,490,changed?247:296],[227,296,490,changed?348:296]];
       diagramSvg.querySelectorAll(".pt-ball").forEach((ball,j)=>{
         const [a,b,c,d]=positions[j];
         ball.style.opacity=moving?1:0;
@@ -523,8 +597,12 @@
         ball.setAttribute("cy",d);
         ball.getAnimations().forEach(anim=>anim.cancel());
         if(moving && !reduced.matches) ball.animate([{transform:`translate(${a-c}px,${b-d}px)`},{transform:"translate(0,0)"}],
-          {duration:970,easing:"ease-in-out"});
+          {duration:1100,easing:"ease-in-out"});
       });
+      if(i===4 && forward && !reduced.matches) {
+        diagramSvg.querySelector(".pt-destination").animate(
+          [{opacity:.2},{opacity:1}],{duration:400});
+      }
     }
     const run=timeline(square,"Travel around the commuting square",routeStep,1150);
     $("pt-change").onclick=()=>{changed=!changed;updateSquare();if(!reduced.matches) run.start()};
@@ -558,6 +636,7 @@
   numbering(group);
   climb();
   recursion();
+  operand();
   mathematics();
   document.addEventListener("visibilitychange",()=>{if(document.hidden) pauses.forEach(fn=>fn())});
   document.addEventListener("bookmenuopen",()=>pauses.forEach(fn=>fn()));
