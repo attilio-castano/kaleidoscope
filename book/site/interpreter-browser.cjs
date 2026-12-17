@@ -20,7 +20,7 @@ async function check(browser,width,height,touch) {
   const player=id=>get(`#ev-${id} .ev-player input`);
   const checkWidth=async()=>assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
   await page.goto(url);
-  assert.equal(await get(".ev:visible").count(),7);
+  assert.equal(await get(".ev:visible").count(),8);
   assert.equal(await get(".ev-fallback:visible").count(),0);
   await checkWidth();
   await player("choice").press("End");
@@ -79,6 +79,11 @@ async function check(browser,width,height,touch) {
   await option("advance",4);
   await player("advance").press("End");
   assert.match(await title("advance"),/return 7/);
+  for(const [i,expected] of ["x","x+2","x+4"].entries()) {
+    await option("grid",i+2,2);
+    assert.equal(await title("grid"),`x + ${i+1} → ${expected}`);
+  }
+  await option("grid",1,2);
   const answers=()=>get("#ev-squares .ev-pair svg").evaluateAll(list=>list.map(s=>s.getAttribute("aria-label")));
   assert.match((await answers())[0],/Blue gives x\+2. Orange gives x\+2/);
   assert.match((await answers())[1],/Blue gives x\+2. Orange gives x\./);
@@ -99,7 +104,7 @@ async function check(browser,width,height,touch) {
   await page.waitForURL(url+"#ev-calls");
   await page.goto(url+"#return");
   await pick('#return a[href="#keep-the-interpreter"]');
-  await pick(".ev-proof summary");
+  await pick(".ev-proof:has(#ev-factor) summary");
   assert.match(await title("factor"),/3 answers/);
   await option("factor",2,3);
   assert.match(await title("factor"),/2 answers/);
@@ -129,8 +134,8 @@ async function check(browser,width,height,touch) {
     await page.goto(url);
     assert.equal(await page.locator(".ev:visible").count(),0);
     assert.match(await page.locator(".ev-fallback").first().innerText(),/forever/);
-    await page.locator(".ev-proof summary").click();
-    assert.match(await page.locator(".ev-proof pre").innerText(),/nonempty words/);
+    await page.locator(".ev-proof:has(#ev-factor) summary").click();
+    assert.match(await page.locator(".ev-proof:has(#ev-factor) pre").innerText(),/nonempty words/);
     console.log("Static edition passed");
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

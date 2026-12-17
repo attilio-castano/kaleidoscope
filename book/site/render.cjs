@@ -29,7 +29,7 @@ function formula(source) {
   ]);
   const out=display.get(code) ?? code.replaceAll("\\rho","ρ").replaceAll("\\star","⋆")
     .replaceAll("\\Sigma","Σ").replaceAll("\\to"," → ").replaceAll("{,}",",")
-    .replace(/\^(\{53\}|2)/g,(_,n)=>"<sup>"+n.replace(/[{}]/g,"")+"</sup>").replaceAll("_D","<sub>D</sub>");
+    .replace(/\^(\{5[23]\}|2)/g,(_,n)=>"<sup>"+n.replace(/[{}]/g,"")+"</sup>").replaceAll("_D","<sub>D</sub>");
   if (/[\\^_{}]/.test(out)) throw Error("Unmapped formula "+source);
   return out;
 }

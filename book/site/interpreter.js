@@ -386,6 +386,63 @@
     track.reset(3,3);
   }
 
+  function grid() {
+    const el=mount("grid","One grid doubled, then a close look at the join",
+      art(600,326,"") + options("Explore the spacing",["Double","x + 1","x + 2","x + 3"]));
+    const svg=el.querySelector("svg");
+    const [small,large]=Sums.miniature;
+    // Same unit length in both rows. Each open endpoint starts a new row.
+    const at=(row,k)=>44+(row.at(k)-row.start)*32;
+    const indices=Array.from({length:small.count+1},(_,k)=>k);
+    const point=(x,y,r,cls="tick")=>`<circle cx="${x}" cy="${y}" r="${r}" class="${cls}"/>`;
+    const line=d=>path(d,"guide");
+    const row=(g,y)=>path(`M44 ${y}H${at(g,g.count)}`)+indices.map(k=>{
+      const x=at(g,k), end=k===g.count;
+      return (end?`<circle cx="${x}" cy="${y}" r="7" fill="var(--paper)" stroke="var(--blue)" stroke-width="2"/>`:
+        point(x,y,k===3?8:5,k===3?"result":"tick"))+
+        text(x,y+(g===small?-25:27),g.at(k),end?"label":k===3?"rust":"",19);
+    }).join("");
+    const x=d=>218+82*d;
+    const label=d=>d===0?"x":d>0?"x+"+d:"x−"+(-d);
+    function draw(d) {
+      const {value,x:start,tie}=Sums.neighbourhood(53,d);
+      const stored=Number(value-start);
+      const arrow=`M${x(d)} 248Q${(x(d)+x(stored))/2} 179 ${x(stored)} 248`;
+      svg.innerHTML=indices.map(k=>line(`M${at(small,k)} 46L${at(large,k)} 126`)).join("")+
+        text(493,39,"4 bits","label",23)+text(490,77,"11 × 2 → 22","rust",19)+
+        row(small,46)+row(large,126)+
+        text(108,199,"53 bits","label",23)+text(456,199,"x = 2⁵³","label",20)+
+        path("M30 255H570")+
+        [-2,-1,0,1,2,3,4].map(j=>{
+          const px=x(j), gap=j===1||j===3;
+          return (gap?line(`M${px} 239v32`):point(px,255,6))+
+            text(px,285,label(j),gap?"label":"",23)+
+            (j>=0&&!gap?text(px,310,j===2?"odd":"even","label",21):"");
+        }).join("")+
+        (tie?path(arrow,"rust")+text(x(d),254,"×","rust",30):"")+
+        (d?point(x(stored),255,10,"result"):"");
+      if(!still()) {
+        if(tie) flight(svg,arrow,"",true);
+        else if(!d) {
+          for(const k of indices.slice(0,-1)) {
+            svg.insertAdjacentHTML("beforeend",point(at(large,k),126,7,k===3?"result":"tick"));
+            svg.lastElementChild.animate([{transform:`translate(${at(small,k)-at(large,k)}px,-80px)`},
+              {transform:"translate(0,0)"}],{duration:960,easing:"ease-in-out"});
+          }
+        }
+      }
+      const note=["The orange point goes from 11 to 22. The gaps grow from one to two. Look just to the right of x below.",
+        "Halfway. The last bit of x is zero. Try adding one to the returned value.",
+        "Two ones together reach the next point exactly.",
+        "Halfway again. This time the upper neighbour ends in zero."][d];
+      const title=d?`x + ${d} → ${label(stored)}`:"Twice the length, still eight points";
+      svg.setAttribute("aria-label",title+". "+note);
+      say(el,title,note);
+    }
+    bind(el.querySelector(".ev-options"),draw);
+    draw(0);
+  }
+
   function squares() {
     const el=mount("squares","Interpretation and associativity",`
       ${options("Choose x for both squares",["x = 4","x = 2⁵³","x = 2⁵³ + 2"])}
@@ -520,6 +577,7 @@
   frames();
   calls();
   advance();
+  grid();
   squares();
   factor();
   document.addEventListener("bookmenuopen",pauseAll);

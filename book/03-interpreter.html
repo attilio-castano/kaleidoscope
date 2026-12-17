@@ -276,6 +276,7 @@ html.still { scroll-behavior:auto }
 <a href="#one-body-many-calls">One body, many calls</a>
 <a href="#how-often-did-we-add">How often did we add?</a>
 <a href="#does-grouping-matter-for-addition">Does grouping matter for addition?</a>
+<a href="#where-did-the-one-go">Where did the one go?</a>
 <a href="#which-square-broke">Which square broke?</a>
 <a href="#one-more-summand">One more summand</a>
 <a href="#study">The shape of a sum</a>
@@ -517,20 +518,40 @@ The comparison below asks whether our sum is larger than <code>x</code>.</p>
 <figure hidden class="ev" id="ev-advance"></figure>
 <div class="ev-fallback"></div>
 
-<p>You can ask the interpreter the same question.</p>
+<p>At four, both trees choose seven. At <span class="math">2<sup>53</sup></span>, the second tree chooses
+nine. Somehow we added one twice and got back the number we started with.</p>
+<details class="ev-proof">
+<summary>Run the two trees in Mojo</summary>
+
 <pre><code class="language-sh">./build/kaleidoscope &#39;def fib(x) if x &lt; 3 then 1 else fib(x-1)+fib(x-2); def advance(x) if x &lt; x + fib(3) then 7 else 9; advance(9007199254740992);&#39;
 ./build/kaleidoscope &#39;def advance(x) if x &lt; (x + 1) + 1 then 7 else 9; advance(9007199254740992);&#39;
 </code></pre>
-<p>The answers are <code>7.0</code> and <code>9.0</code>. Find the next representable number above
-our argument.</p>
-<pre><code class="language-text">9007199254740992          9007199254740994
-       ●────────────┬────────────●
-             halfway (+1)
-</code></pre>
-<p>Adding two takes us exactly to the next number. Adding one lands halfway.
-The tie breaks toward the even last significand bit, which here takes us
-back to where we started. Add one again and we face the same tie.</p>
-<p>We have changed which branch runs by changing the shape of a tree.</p>
+<p>The answers are <code>7.0</code> and <code>9.0</code>.</p>
+</details>
+
+<h2 id="where-did-the-one-go">Where did the one go?</h2>
+<p>Try multiplying by two. Imagine a little machine that keeps just four
+binary digits. Between eight and sixteen it can store every integer.
+Double all those numbers. The very same digits now pick out every
+<em>other</em> integer.</p>
+<figure hidden class="ev" id="ev-grid"></figure>
+<div class="ev-fallback"><pre><code class="language-text"> 8   9  10  11  12  13  14  15
+16  18  20  22  24  26  28  30
+
+    x − 1    x      x + 1    x + 2
+      ●──────●────────┆────────●
+</code></pre></div>
+
+<p>Our <code>Float64</code> keeps 53 significant binary digits. The first is a one
+in this range. Each of the other 52 can be zero or one. So there are
+<span class="math">2<sup>52</sup></span> points from <span class="math">2<sup>52</sup></span> up to, but excluding, <span class="math">2<sup>53</sup></span>. One
+point per integer. Double the interval and the gaps double with it.</p>
+<p>Put your finger on the join, <code>x</code>. One step back takes you to <code>x − 1</code>.
+One step forward takes you to <code>x + 2</code>. Where should <code>x + 1</code> go?</p>
+<p>In a tie we choose the neighbour whose last stored bit is zero. Here
+that&#39;s <code>x</code>. The parent in the tree receives <code>x</code> and tries to add one
+again. It faces exactly the same tie. If the ones meet each other first,
+they make a two, just enough to span the gap.</p>
 <h2 id="which-square-broke">Which square broke?</h2>
 <p>In <a href="02-parser.html#the-universal-property">Chapter 2</a> we promised that
 two routes would always agree. Did we just break that promise?</p>

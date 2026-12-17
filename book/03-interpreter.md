@@ -289,27 +289,52 @@ The comparison below asks whether our sum is larger than `x`.
 
 <!-- /run -->
 
-You can ask the interpreter the same question.
+At four, both trees choose seven. At $2^{53}$, the second tree chooses
+nine. Somehow we added one twice and got back the number we started with.
+
+<details class="ev-proof">
+<summary>Run the two trees in Mojo</summary>
 
 ```sh
 ./build/kaleidoscope 'def fib(x) if x < 3 then 1 else fib(x-1)+fib(x-2); def advance(x) if x < x + fib(3) then 7 else 9; advance(9007199254740992);'
 ./build/kaleidoscope 'def advance(x) if x < (x + 1) + 1 then 7 else 9; advance(9007199254740992);'
 ```
 
-The answers are `7.0` and `9.0`. Find the next representable number above
-our argument.
+The answers are `7.0` and `9.0`.
+
+</details>
+
+## Where did the one go?
+
+Try multiplying by two. Imagine a little machine that keeps just four
+binary digits. Between eight and sixteen it can store every integer.
+Double all those numbers. The very same digits now pick out every
+*other* integer.
+
+<!-- run:grid -->
 
 ```text
-9007199254740992          9007199254740994
-       ●────────────┬────────────●
-             halfway (+1)
+ 8   9  10  11  12  13  14  15
+16  18  20  22  24  26  28  30
+
+    x − 1    x      x + 1    x + 2
+      ●──────●────────┆────────●
 ```
 
-Adding two takes us exactly to the next number. Adding one lands halfway.
-The tie breaks toward the even last significand bit, which here takes us
-back to where we started. Add one again and we face the same tie.
+<!-- /run -->
 
-We have changed which branch runs by changing the shape of a tree.
+Our `Float64` keeps 53 significant binary digits. The first is a one
+in this range. Each of the other 52 can be zero or one. So there are
+$2^{52}$ points from $2^{52}$ up to, but excluding, $2^{53}$. One
+point per integer. Double the interval and the gaps double with it.
+
+Put your finger on the join, `x`. One step back takes you to `x − 1`.
+One step forward takes you to `x + 2`. Where should `x + 1` go?
+
+In a tie we choose the neighbour whose last stored bit is zero. Here
+that's `x`. The parent in the tree receives `x` and tries to add one
+again. It faces exactly the same tie. If the ones meet each other first,
+they make a two, just enough to span the gap.
 
 ## Which square broke?
 
