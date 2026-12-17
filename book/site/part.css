@@ -1,0 +1,66 @@
+.eyebrow a { text-decoration:none }
+.lede code { color:var(--blue); font-size:.79em }
+.source { margin:28px 0 30px }
+.source .program { margin:0 0 12px; overflow:visible }
+.program button { border-bottom:1px dotted var(--blue); color:var(--blue); cursor:pointer }
+.program button[aria-pressed=true],.program button:hover { background:var(--pale); box-shadow:0 0 0 2px var(--pale) }
+.hint,.lessons p.hint { font:14px/1.5 var(--sans); color:var(--quiet); margin:0; max-width:none }
+#fan { height:clamp(390px,55svh,550px) }
+#circles { stroke:#9babc7; fill:none; stroke-width:.9 }
+#circles circle { stroke-dasharray:2 5; opacity:.74 }
+#spokes { fill:none; stroke:var(--blue); stroke-width:1.65 }
+#nodes g { cursor:pointer; outline:none; color:var(--blue) }
+#nodes .base { color:var(--hot) }
+#nodes .seed { stroke:currentColor; stroke-width:1.9; fill:var(--paper); animation:bloom .4s ease-out var(--delay) backwards }
+#nodes .base .seed { fill:#fbe1d5 }
+#nodes .hit { fill:transparent; stroke:none }
+#nodes .chosen .seed,#nodes g:first-child .seed,#nodes g:hover .seed,#nodes g:focus-visible .seed { fill:currentColor }
+#nodes .chosen .hit,#nodes g:focus-visible .hit { stroke:currentColor; stroke-width:1.4; fill:var(--paper) }
+#nodes text { stroke:none; fill:currentColor; text-anchor:middle; pointer-events:none }
+#nodes .chosen text,#nodes g:first-child text,#nodes g:hover text,#nodes g:focus-visible text { fill:white }
+#nodes .muted:not(:hover,:focus-visible),#spokes .muted { opacity:.16 }
+#nodes g,#spokes path { transition:opacity .17s }
+@keyframes bloom { from { transform:scale(.2); opacity:.1 } to { transform:scale(1); opacity:1 } }
+#reset { position:absolute; right:0; top:0; display:grid; place-items:center; height:40px; width:40px }
+#reset svg { width:21px }
+#observation { text-align:center; display:grid; align-content:center; padding-top:10px; min-height:76px }
+#observation b { font:25px/1.3 var(--serif); letter-spacing:-.015em }
+#observation small { margin:4px 0; color:var(--quiet); font:14px/1.35 var(--sans) }
+.atlas .control-line { margin-top:12px; min-height:68px; gap:14px }
+.control-line label { font:16px var(--mono); color:var(--blue); min-width:7ch }
+#input { flex:auto; min-width:0; height:38px; cursor:pointer; appearance:none; background:none; margin:0 }
+#input::-webkit-slider-runnable-track { height:3px; background:linear-gradient(to right,var(--blue) var(--done),#c8cdd6 var(--done)) }
+#input::-webkit-slider-thumb { appearance:none; width:16px; height:16px; background:var(--blue); border-radius:50%; margin-top:-6px; box-shadow:0 0 0 3px var(--paper) }
+#input::-moz-range-progress { background:var(--blue) }
+#input::-moz-range-track { background:#c8cdd6; height:3px }
+#input::-moz-range-thumb { background:var(--blue); border:0; width:16px; height:16px; border-radius:50% }
+.lessons .output { margin:0 0 14px 12%; color:var(--blue); white-space:pre-wrap; font:16px/1.65 var(--mono) }
+#lexed { display:flex; gap:6px; flex-wrap:wrap }
+#lexed span { background:var(--pale); padding:6px 12px; border-bottom:1px solid #b6c4e5 }
+.lessons .row-link { margin:0 0 16px 12% }
+.lessons p.hint { margin-top:20px }
+.pentagon { display:grid; place-items:center; color:var(--blue); background:radial-gradient(#52658433 .74px,transparent .95px) center/16px 16px }
+.pentagon svg { width:min(100%,520px); overflow:visible }
+#five text { font:23px var(--serif); fill:currentColor; text-anchor:middle; dominant-baseline:central }
+#five .math { font-style:italic; font-size:27px }
+#five circle { transition:stroke .3s }
+.pentagon:hover #five circle { stroke:var(--hot) }
+@media(max-width:900px) {
+ .overture { gap:24px }
+ .source { margin:0; order:0 }
+ .invitation .program { display:block; order:unset; margin:0 0 12px; font-size:clamp(13px,3.85vw,18px) }
+ .hint,.lessons p.hint { font-size:13px }
+ #fan { height:auto }
+ .atlas .control-line { gap:10px; min-height:58px; margin-top:6px }
+ #observation { min-height:76px }
+ #observation small { font-size:13px }
+ .lessons .row-link,.lessons .output { margin-left:0 }
+ .actions { order:3 }
+ .lede br { display:none }
+}
+@media(max-width:400px) {
+ .atlas .control-line { gap:7px }
+ .control-line label { font-size:14px }
+ .control-line button { width:34px; height:34px }
+ .invitation .program { font-size:3.73vw }
+}
