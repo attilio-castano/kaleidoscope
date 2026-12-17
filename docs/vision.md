@@ -46,6 +46,11 @@ A computer encounters a sequence of characters.
 
 How do we get from one to the other?
 
+The [opening diagram](../index.html) lets us follow this program through
+the interpreter. In [Part I](../book/part-i.html), touch the single `+`
+in the source. The same mark lights up in 54 places in the computation.
+What accounts for the distance between those two numbers?
+
 We will need to recognize words and numbers, discover the grammatical
 structure of expressions, understand the meaning of names, represent
 functions, implement recursion and eventually produce instructions that a

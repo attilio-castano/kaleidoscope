@@ -2,6 +2,8 @@
 
 *What does a Fibonacci number have to do with a pentagon?*
 
+This essay closes [Part I](../part-i.html) of [Kaleidoscope in Mojo](../../index.html).
+
 Open [index.html](index.html) in a browser from your checkout. On GitHub,
 download the repository first. The passage needs JavaScript and works
 offline. No server, packages or compiler are needed to read it.

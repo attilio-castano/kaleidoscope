@@ -2,6 +2,10 @@
 
 *One little language. Two ways to compile it. How do we know they agree?*
 
+**[Open the interactive book](index.html)** · [Begin Part I](book/part-i.html) · [The shape of a sum](book/passage/index.html)
+
+Download or clone the repository, then open `index.html` in a browser. The book works offline with JavaScript enabled. Press play to follow `fib(10)` through the interpreter. The dashed paths lead to the two compiler outlines.
+
 Chris Lattner's [LLVM tutorial](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/) has introduced generations of programmers to compiler construction through a small language called Kaleidoscope.
 
 Since then, [MLIR](https://mlir.llvm.org/) has given us a way to represent computations at multiple levels of abstraction. [Mojo](https://mojolang.org/) brings many of these ideas into a systems programming language with an ambitious approach to compile-time programming.
@@ -13,8 +17,6 @@ This project is an attempt to find out.
 [Our vision](docs/vision.md) · [The Craft of Kaleidoscope](docs/craft.md) · [The Rhythm of Kaleidoscope](docs/rhythm.md)
 
 **[Begin Chapter 1](book/01-lexer.md)** · [The language of Part I](book/language.md) · [Run the interpreter](book/03-interpreter.md)
-
-**[The shape of a sum](book/passage/README.md)** is our first interactive essay. Follow `fib(4)` into a pentagon of possible computations. Open `book/passage/index.html` from a checkout to read it offline.
 
 ## Toolchain
 
@@ -79,13 +81,15 @@ We'll explore all three ways to run the same program.
 
 ## Part I — Building a language
 
-The first draft of Part I is ready to read and run. Parts II–V are the outline for the rest of the book.
+The first draft of Part I is ready to read and run. In the [opening](book/part-i.html), select the single `+` in the definition of `fib`. How many additions do you see? Change the input to 4 and watch what survives. Parts II–V are outlined on the [homepage](index.html#book).
 
 | Chapter | Topic | Guiding question |
 | --- | --- | --- |
 | 01 | [The Kaleidoscope language and lexer](book/01-lexer.md) | How do we discover words in a sequence of characters? |
 | 02 | [Parsing and abstract syntax trees](book/02-parser.md) | How do we represent the structure of a program? |
 | 03 | [Writing an interpreter](book/03-interpreter.md) | What does it mean to execute a program? |
+
+The [mathematical finale](book/passage/README.md) follows `fib(4)` into a pentagon of possible computations. The [site guide](book/site/README.md) explains how the chapters and figures are built and checked.
 
 We'll explore Mojo's unions, pattern matching, ownership and value semantics as we encounter problems they help solve.
 
