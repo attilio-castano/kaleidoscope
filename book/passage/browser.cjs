@@ -37,7 +37,7 @@ async function walkthrough(browser, width, height, motion) {
     }, id);
   }
 
-  await page.goto(url+(file.endsWith("03-interpreter.html")?"#study":""));
+  await page.goto(url);
   await at(1);
   await pick("#forward");
   assert.equal(await page.locator("#time").inputValue(), "1");

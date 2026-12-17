@@ -8,8 +8,8 @@
 .pl-mark { border-radius:50%; width:27px; height:27px; display:grid; place-items:center; color:white; background:var(--blue); font:22px/1 var(--mono) }
 .reading aside .pl-shortcut { display:flex; gap:9px; align-items:center; color:var(--blue) }
 .pl-shortcut .pl-mark { width:20px; height:20px; font-size:17px }
-.reading .pl-glyph,#study #code .pl-glyph { display:inline-grid; place-items:center; width:1.2em; height:1.2em; margin-inline:calc((1ch - 1.2em)/2); line-height:1; color:white; background:var(--blue); border-radius:50%; text-decoration:none }
-.reading .pl-glyph:hover,#study #code .pl-glyph:hover { background:var(--hot) }
+.reading .pl-glyph { display:inline-grid; place-items:center; width:1.2em; height:1.2em; margin-inline:calc((1ch - 1.2em)/2); line-height:1; color:white; background:var(--blue); border-radius:50%; text-decoration:none }
+.reading .pl-glyph:hover { background:var(--hot) }
 .pl-map { gap:0; margin:6px 0 16px; color:var(--quiet); font-size:15px }
 .pl-map button { position:relative; flex:1; padding:6px 0 17px; white-space:nowrap }
 .pl-map button:before { content:""; position:absolute; bottom:6px; height:1px; left:0; width:100%; background:var(--rule) }

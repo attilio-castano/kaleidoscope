@@ -70,12 +70,11 @@ async function read(browser,width,height,touch) {
   await scene(5);
   assert.match(await get("#plus figcaption b").innerText(),/\(1 \+ 1\) \+ 1/);
   await pick(".pl-next");
-  await page.waitForFunction(()=>document.querySelector("#figNo").textContent==="02");
-  await pick("#to");
-  await page.waitForFunction(()=>document.querySelector("#time").value==="200");
-  assert.equal(await get("#vertices text").filter({hasText:"#12"}).count(),2);
-  assert.equal(await get("#vertices text").filter({hasText:"new"}).count(),1);
-  await pick('.coda a[href="../index.html#plus"]');
+  await page.waitForURL("**/03-interpreter.html#study");
+  assert.equal(await get(".rot-head output").innerText(),"x + ((1 + 1) + 1)");
+  assert.equal(await get(".rot-tag").filter({hasText:"#12"}).count(),2);
+  assert.equal(await get(".rot-tag").filter({hasText:"new"}).count(),1);
+  await pick('article a[href="../index.html#plus"]');
   await page.waitForURL(root+"#plus");
   assert.match(await get("#description").innerText(),/Byte 65 → #12 → 54 additions/);
   assert.deepEqual(errors,[]);

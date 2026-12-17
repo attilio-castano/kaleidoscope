@@ -2,7 +2,7 @@
 
 *What does a Fibonacci number have to do with a pentagon?*
 
-This essay appears inside [Chapter 3](../03-interpreter.html#study) of [Kaleidoscope in Mojo](../../index.html). The chapter follows the interpreter into the pentagon and ends with a proof about forgetting parentheses.
+[Chapter 3](../03-interpreter.html#study) of [Kaleidoscope in Mojo](../../index.html) lets you discover the pentagon one rotation at a time. This independent essay follows the same trees further. You can start at the beginning or [try the two routes](index.html#paths) between exact answers.
 
 Open [index.html](index.html) in a browser from your checkout. On GitHub,
 download the repository first. The passage needs JavaScript and works

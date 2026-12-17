@@ -20,7 +20,7 @@ async function check(browser,width,height,touch) {
   const player=id=>get(`#ev-${id} .ev-player input`);
   const checkWidth=async()=>assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
   await page.goto(url);
-  assert.equal(await get(".ev:visible").count(),8);
+  assert.equal(await get(".ev:visible").count(),9);
   assert.equal(await get(".ev-fallback:visible").count(),0);
   await checkWidth();
   await player("choice").press("End");
@@ -96,14 +96,60 @@ async function check(browser,width,height,touch) {
   await pick("header [data-contents]");
   await pick('#book-menu a[href$="#study"]');
   await page.waitForURL(url+"#study");
-  await page.waitForFunction(()=>Math.abs(document.querySelector("#study").getBoundingClientRect().top-
-    document.querySelector("header").offsetHeight)<2);
-  await pick("#source");
-  assert.match(await get("#snippet").innerText(),/fib\(4\)/);
-  await pick('#panel a[href="#ev-calls"]');
-  await page.waitForURL(url+"#ev-calls");
-  await page.goto(url+"#return");
-  await pick('#return a[href="#keep-the-interpreter"]');
+  await page.waitForFunction(()=>{
+    const top=document.querySelector("#study").getBoundingClientRect().top;
+    return Math.abs(top-parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop))<2;
+  });
+  const figure=get("#ev-rotate");
+  const beside=target=>`.rot-tree button[data-target="${target}"]`;
+  const clockwise=get(beside("E"));
+  const rest=()=>get("#ev-rotate:not(.turning)").waitFor();
+  const trail=async (trees,edges)=>{
+    await rest();
+    assert.equal(await get(".rot-vertex").count(),trees);
+    assert.equal(await get(".rot-side").count(),edges);
+    assert.equal(await get(".rot-map polygon").count(),Number(edges===5));
+  };
+  await trail(1,0);
+  await figure.evaluate(e=>e.scrollIntoView({block:"center",behavior:"instant"}));
+  if(!touch) {
+    // Pull a branch out and bring it back before committing the rotation.
+    const {x,y,width:w,height:h}=await clockwise.boundingBox();
+    await page.mouse.move(x+w/2,y+h/2);
+    await page.mouse.down();
+    await page.mouse.move(x+100,y);
+    assert(await get("#ev-rotate.turning").count());
+    await page.mouse.move(x+w/2,y+h/2);
+    await page.mouse.up();
+    await trail(1,0);
+    await page.mouse.down();
+    await page.mouse.move(x+105,y,{steps:4});
+    await page.mouse.up();
+  } else await pick(beside("E"));
+  await trail(2,1);
+  await get(beside("D")).press("Enter");
+  await trail(2,1);
+  for(const [i,name] of [..."CBAE"].entries()) {
+    await pick(beside(name));
+    await trail(Math.min(5,3+i),i+2);
+  }
+  assert.match(await title("rotate"),/associahedron/);
+  await pick(".rot-nav button:last-child");
+  await trail(1,0);
+  for(const name of "EABCD") {
+    await get(beside(name)).press("Space");
+    await rest();
+  }
+  await trail(5,5);
+  assert.equal(await get(".rot-head output").innerText(),"x + ((1 + 1) + 1)");
+  await pick(".rot-nav button:first-child");
+  await pick(".rot-nav button:first-child");
+  await trail(2,1);
+  if(!touch) {
+    await pick(".rot-nav button:first-child");
+    await get(".rot-map polygon").waitFor({timeout:9000});
+    await trail(5,5);
+  }
   await pick(".ev-proof:has(#ev-factor) summary");
   assert.match(await title("factor"),/3 answers/);
   await option("factor",2,3);
@@ -134,6 +180,7 @@ async function check(browser,width,height,touch) {
     await page.goto(url);
     assert.equal(await page.locator(".ev:visible").count(),0);
     assert.match(await page.locator(".ev-fallback").first().innerText(),/forever/);
+    assert.match(await page.locator("#ev-rotate + .ev-fallback").innerText(),/D → E → A → B → C → D/);
     await page.locator(".ev-proof:has(#ev-factor) summary").click();
     assert.match(await page.locator(".ev-proof:has(#ev-factor) pre").innerText(),/nonempty words/);
     console.log("Static edition passed");

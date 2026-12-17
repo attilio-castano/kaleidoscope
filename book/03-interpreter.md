@@ -359,28 +359,46 @@ The second asks two different trees to give the same answer.
 That's **associativity**. One disagreement settles the question.
 We kept the numbers in the same order throughout.
 
-## One more summand
+## The shape of a sum
 
-Remember throwing away the parentheses in Chapter 2? Where did they
-go? Their work survived in the shape of the tree. Now we're asking
-whether we can forget the shape itself.
+Change one digit. In `x + fib(3)`, make the three a four.
 
-Change just one digit. In `x + fib(3)` make the three a four.
-How many shapes can this sum take?
+Remember the two visits to [our plus sign](#plus)? They give us
+`(1 + 1) + 1`. Put the new addition back on the outside. Now we
+have four leaves and two places to move a pair of parentheses.
 
-<!-- study -->
+Changing `(a + b) + c` into `a + (b + c)`, or back again, is a
+**rotation**. Any of the three pieces can itself be a tree.
+Keep the leaves in order. Can you find a way home without retracing
+a step?
 
-In [The shape of a sum](passage/README.md) you can follow the five calls
-of `fib(4)` into a pentagon. Two trees in the final experiment give the
-exact answer. Can you get from one to the other while keeping the answer
-exact at every step?
+<!-- run:rotate -->
 
-<!-- /study -->
+Starting at D, one route goes D → E → A → B → C → D.
 
-## Keep the interpreter
+```text
+D    x + ((1 + 1) + 1)
+E    (x + (1 + 1)) + 1
+A    ((x + 1) + 1) + 1
+B    (x + 1) + (1 + 1)
+C    x + (1 + (1 + 1))
+```
 
-Remember the seven we were trying to reach? Go back to
-[the five trees](passage/index.html#pentagon) and put $x = 2^{53}$.
+<!-- /run -->
+
+<span id="pentagon"></span>
+Why does the path close? Split the four leaves at the root. A single
+leaf on the left leaves two ways to group the other three. A single
+leaf on the right gives two more. Split them evenly and there's
+just one way. We've found all five trees.
+
+Each tree has two edges joining additions, so each has just two
+neighbours. The five rotations trace the boundary of a pentagon.
+Fill it in and you have the **associahedron** for four inputs.
+
+## What can the program observe?
+
+Remember the seven we were trying to reach? Put $x = 2^{53}$.
 Look at C and D. Two different trees give the same `x + 4`.
 Now step from C to B. The sum drops to `x + 2`, yet both trees
 still choose seven. Take one more step to A and the answer flips
@@ -449,7 +467,11 @@ the free semigroup on the labels emerges from the free binary algebra.
 
 </details>
 
-[Open The shape of a sum on its own](passage/index.html)
+In the [longer investigation](passage/index.html) we change the four
+leaves. Two trees now give the exact answer, yet every path between
+them passes through a wrong answer. [Try the two routes](passage/index.html#paths).
+
+## Keep the interpreter
 
 You can also supply the input from Mojo. The [interpreter tests](../tests/test_interpreter.mojo)
 use `call` to run a named function several times after a single parse and

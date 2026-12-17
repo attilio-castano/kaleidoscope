@@ -1,8 +1,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const all = query => [...document.querySelectorAll(query)];
-  const study = $("study");
-  const sections = all(study?"#study section":"section");
+  const sections = all("section");
   const titles = ["Call tree","From calls to sums","Rotation","The associahedron","Multiplicative symmetry","Tree and number line","Two paths","Local errors"];
   const {evaluate,trees,names,sample,expression,events,start} = Sums;
   const action = {
@@ -99,8 +98,7 @@
     fraction($("time"));
     $("time").setAttribute("aria-valuetext",f<.5?"Calls":f<1.5?"Additions":"With x");
     const text=f<.5?"fib(4)":f<1.5?"(1 + 1) + 1":"<i>x</i> + ((1 + 1) + 1)";
-    const note=f<.5?"Five calls. Which ones add?":f<1.5?"Both blue signs come from #12. Drag back to see the calls.":"The outer + is new. Both blue additions came from fib(4).";
-    caption(text,study?note:"Drag the slider to move between representations.");
+    caption(text,"Drag the slider to move between representations.");
     const button=f>=1.5?"Remove <i>x</i>":"Add <i>x</i> on the left";
     if ($("attach").innerHTML!==button) $("attach").innerHTML=button;
   }
@@ -528,10 +526,6 @@
   const drawer=$("drawer");
   function reference(file,title) {
     if(document.documentElement.hasAttribute("data-portable")) return "";
-    if(study) {
-      if(file==="../03-interpreter.html") return '<a href="#ev-calls">Replay the interpreter</a>';
-      file=file.replace(/^\.\//,"passage/").replace(/^\.\.\//,"");
-    }
     return `<a href="${file}">${title}</a>`;
   }
   function open(title,body) {
@@ -676,7 +670,7 @@
       ruler=numberLine;
       render(index);
     }
-    if(!study) $("progress").style.width=Math.max(0,Math.min(100,scrollY/(document.documentElement.scrollHeight-innerHeight)*100))+"%";
+    $("progress").style.width=Math.max(0,Math.min(100,scrollY/(document.documentElement.scrollHeight-innerHeight)*100))+"%";
   }
   let pending=false;
   function queue() {
@@ -687,9 +681,8 @@
   document.addEventListener("click",e=>{
     if (e.target.closest('a[href="#calls"]')) {
       e.preventDefault();
-      history.replaceState(null,"",study?"#study":"#calls");
-      if(study) study.scrollIntoView();
-      else window.scrollTo(0,0);
+      history.replaceState(null,"","#calls");
+      window.scrollTo(0,0);
     }
   });
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});

@@ -19,7 +19,7 @@ The byte offset belongs to the indented source in [record.js](record.js). The co
 - [Chapter 3](../03-interpreter.html) follows a skipped call, resolves names, supplies arguments, and returns to a waiting caller. Compare the numbered body with [the calls](../03-interpreter.html#ev-calls). Then [change the observation](../03-interpreter.html#pentagon) from the sum to the branch that runs.
 - [nav.js](nav.js) supplies the book navigation and contents. The script resolves links relative to its own location so the book can live in a subdirectory or open directly from disk.
 - The chapter, mathematical notes and reference Markdown files under `book/` are the originals. [render.cjs](render.cjs) writes their HTML editions, including section links and reading order. It handles the small set of formulas currently used in Part I. Check new notation visually when adding formulas.
-- [The shape of a sum](../passage/README.md) has its own figures, checks and single-file export. [study.cjs](study.cjs) brings the same eight scenes and their styles into Chapter 3. Regenerate the chapter after changing the essay markup or stylesheet. Both editions use the same scripts.
+- In [The shape of a sum](../03-interpreter.html#study), [rotations.js](rotations.js) grows the map one rotation at a time. Each line records an actual move. Retracing a line keeps both endpoints and adds no new edge. The chapter shares [the tree and arithmetic model](../passage/sums.js) with the [longer essay](../passage/README.md), which has its own drawings, checks and single-file export.
 
 ## Reproduce the opening
 
@@ -97,7 +97,7 @@ node book/site/lexer-browser.cjs
 node book/site/parser-browser.cjs
 node book/site/interpreter-browser.cjs
 node book/site/plus-browser.cjs
-node book/passage/browser.cjs book/03-interpreter.html
+node book/passage/browser.cjs
 ```
 
-The book walkthrough blocks network requests, checks local links and horizontal overflow, and follows the reading path from the cover through Part I and back. The lexer walkthrough tests the pause at byte 3, both predictions, reversible motion, editable examples and the Mojo view. The parser walkthrough covers grouping, list numbering, recursive calls, diagnostics, the four readings, the square and the static fallback. The interpreter walkthrough exercises the two floating-point squares, the handoff to the passage and the return to the proof. The plus walkthrough checks every addition and the round trip from the cover. The last command replays the passage inside the chapter. See the [essay checks](../passage/README.md) for numerical comparisons and the standalone edition.
+The book walkthrough blocks network requests, checks local links and horizontal overflow, and follows the reading path from the cover through Part I and back. The lexer walkthrough tests the pause at byte 3, both predictions, reversible motion, editable examples and the Mojo view. The parser walkthrough covers grouping, list numbering, recursive calls, diagnostics, the four readings, the square and the static fallback. The interpreter walkthrough exercises the doubling grid, both squares, reversible rotations, the closing edge in both directions and the proof. The plus walkthrough checks every addition and the round trip from the cover. The last command replays the independent essay. See the [essay checks](../passage/README.md) for numerical comparisons and the single-file edition.

@@ -86,25 +86,9 @@
  .ev-player {display:none}
 }
 
-/* Open the column for the two-page spread, then return to the text. */
-html { scroll-padding-top:0 }
-html.still { scroll-behavior:auto }
-.reading :is(h2,figure) { scroll-margin-top:calc(var(--head) + 18px) }
-#study { scroll-margin-top:var(--head); border-block:1px solid var(--rule) }
-#study .figure-head button:not(#reset) { color:var(--blue); padding:6px 4px; font:14px var(--sans) }
-#study #source { margin-left:auto; margin-right:7px }
-#study .figure-head button:hover { text-decoration:underline }
-.coda article { grid-column:2 }
-.coda h2 { margin-top:0 }
 .ev-proof { padding:18px 0; border-block:1px solid var(--rule) }
 .ev-proof summary { color:var(--blue); cursor:pointer }
 .reading .ev-proof pre { font-size:clamp(10px,1.4vw,17px); padding:16px 0; background:none; color:var(--blue) }
 @media(max-width:550px) {
  .reading .ev-proof pre { font-size:3.14vw }
-}
-@media(max-width:600px) {
- #study .figure-head button:not(#reset) { font-size:13px; padding-inline:2px }
- #study .figure-head b:before { content:"" }
- #study .figure-head b { margin-right:3px }
- #study .figure-head { letter-spacing:0 }
 }

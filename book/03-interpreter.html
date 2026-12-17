@@ -15,259 +15,16 @@
 <script defer src="site/execution.js"></script>
 <script defer src="site/fibonacci.js"></script>
 <script defer src="site/plus.js"></script>
-<style>
-#study {
-/* The column of text and the drawing share one sheet. */
-& {
-  --ink:#192338; --blue:#244cc2; --hot:#ca411e; --paper:#faf9f3;
-  --quiet:#555f72; --rule:#cccfcf; --pale:#e7edfb;
-  --serif:"Baskerville","Palatino Linotype",Georgia,serif;
-  --sans:"Helvetica Neue",Arial,sans-serif;
-  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
-}
-* { box-sizing:border-box }
-html { scroll-behavior:smooth }
-body { color:var(--ink); background:var(--paper); font:16px/1.5 var(--sans); margin:0 }
-button, a, input { color:inherit; font:inherit; touch-action:manipulation }
-button { background:none; border:0; cursor:pointer; padding:0 }
-a { text-underline-offset:4px; text-decoration-thickness:1px }
-button:hover, a:hover { color:var(--blue) }
-button:disabled { opacity:.36; cursor:default }
-a:focus-visible, button:focus-visible, input:focus-visible { outline:2px solid var(--blue); outline-offset:4px }
-svg { display:block; overflow:visible }
-button svg { fill:none; stroke:currentColor; width:19px; height:19px; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round }
-header { position:sticky; z-index:6; top:0; background:var(--paper); border-bottom:1px solid var(--rule) }
-.mast { width:min(92%,1450px); height:calc(var(--head) - 1px); margin:auto; display:flex; align-items:center; justify-content:space-between }
-.brand, nav, .utilities, .utilities button, .figure-head, .next, .kicker, .choice, .ends, .precision, .controls { display:flex; align-items:center }
-.brand { font:600 26px/1 var(--serif); letter-spacing:-.05em; gap:10px; text-decoration:none }
-nav { gap:clamp(15px,2.3vw,44px); font-size:14px; color:var(--quiet) }
-nav a { text-decoration:none; position:relative }
-nav [aria-current] { color:var(--blue); font-weight:500 }
-nav [aria-current]::before { content:""; border-radius:50%; background:currentColor; display:inline-block; position:absolute; top:calc(50% - 2.5px); left:-10px; width:5px; height:5px }
-.utilities { gap:24px; font-size:14px }
-.utilities button { height:44px; gap:8px }
-#contents { border-left:1px solid var(--rule); padding-left:22px; height:24px }
-.afterword { border-top:1px solid var(--rule); margin:32px 0 14px; padding-top:26px }
-.afterword .kicker { margin-bottom:12px }
-.afterword a { display:block; padding:7px 0; font-size:15px; text-decoration:none; color:var(--blue) }
-@media(max-width:1100px) {
- .utilities [data-contents] span { display:none }
-}
-@media(max-width:380px) {
- .utilities button#source svg { display:none }
- .mast .utilities { gap:12px }
- .mast #contents { padding-left:9px }
-}
-#progress { position:absolute; left:0; bottom:-1px; height:2px; background:var(--blue); width:0 }
-.spread { width:min(89%,1296px); margin:auto; display:grid; grid-template-columns:39% 55%; column-gap:6% }
-.scenes { grid-area:1 / 1; min-width:0 }
-section, .beat { scroll-margin-top:var(--head); min-height:calc(100svh - var(--head)); padding:72px 0; display:flex; flex-direction:column; justify-content:center; align-items:start }
-#spacing { display:block; padding:0 }
-section:first-child { padding:40px 0 }
-section + section, .beat + .beat { border-top:1px solid var(--rule) }
-section:last-child { padding-bottom:100px }
-.kicker, .figure-head, .precision, .ends, .overline { text-transform:uppercase; font:500 12px/1.4 var(--mono); letter-spacing:.09em; color:var(--quiet) }
-.kicker { gap:13px; color:var(--blue); margin-bottom:24px }
-.kicker span { display:inline-block; width:34px; height:1px; background:currentColor }
-.study-title,h2,p,pre { margin:0 }
-.study-title,h2 { font:normal clamp(70px,7.7vw,118px)/.91 var(--serif); letter-spacing:-.06em; margin-bottom:clamp(20px,3.2vh,36px) }
-h2 { font-size:clamp(55px,5.15vw,81px); line-height:1 }
-.study-title em, h2 em { color:var(--blue); font-weight:400; padding-right:.06em }
-p { font:normal clamp(20px,1.55vw,24px)/1.44 var(--serif); letter-spacing:-.006em; margin-bottom:18px; max-width:39ch; text-wrap:pretty }
-.intro p { font:normal clamp(23px,1.9vw,30px)/1.25 var(--serif); max-width:28ch; letter-spacing:-.02em }
-sup { line-height:0; font-size:.65em }
-.body { width:100% }
-pre { font:clamp(14px,1.14vw,17px)/1.55 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere }
-code { font-family:var(--mono) }
-#code { margin:22px 0 14px; border-left:1px solid #b7bbc2; padding:2px 0 2px 20px }
-#code span { position:relative }
-#code span.active { background:var(--pale); box-shadow:5px 0 var(--pale), -5px 0 var(--pale) }
-#code span.active::before { content:""; position:absolute; left:-21px; height:125%; top:-12%; border-left:3px solid var(--blue) }
-#code b { color:var(--blue); font-weight:500 }
-#code strong { color:var(--hot); font-weight:600 }
-.hint { font:14px/1.55 var(--sans); color:var(--quiet); max-width:46ch; margin-bottom:12px }
-.next { font:500 15px/1 var(--sans); width:fit-content; min-height:44px; text-decoration:none; gap:10px; margin-top:14px; color:var(--blue) }
-.next:before { content:"↓"; display:grid; place-items:center; width:31px; height:31px; border:1px solid currentColor; font-size:19px; border-radius:50%; transition:transform .2s }
-.next:hover:before { transform:translateY(4px) }
-.again:before { content:"↑" }
-.formula { font:normal clamp(24px,2.05vw,30px)/1.4 var(--serif); color:var(--blue); margin:2px 0 20px; overflow-wrap:anywhere }
-.formula span { color:var(--hot); padding:0 5px }
-.choice, .action, #routes { margin:5px 0 18px }
-.choice { flex-wrap:wrap; gap:8px }
-.choice button, .action, .controls button:not(.icon) { font:500 14px/1.2 var(--sans); padding:12px 16px; border:1px solid #b6bec9; border-radius:30px; min-height:42px }
-.choice button i, .action i { font-family:var(--serif); font-size:18px }
-.controls button { white-space:nowrap }
-#powers { display:flex; width:min(80%,400px); gap:6px }
-#powers button { padding:0; flex:1; min-height:42px; font:22px var(--serif) }
-#spacing .formula { font-size:clamp(19px,2.2vw,30px) }
-#art [data-key^="probe-"] { touch-action:pan-y; cursor:ew-resize }
-.choice button[aria-pressed=true], .controls button[aria-pressed=true], .action { background:var(--blue); color:white; border-color:var(--blue) }
-.action:hover { background:#153898; color:white }
-#routes { width:100%; border-top:1px solid var(--rule) }
-#routes button { text-align:left; padding:12px 0; display:flex; justify-content:space-between; align-items:center; width:100%; border-bottom:1px solid var(--rule); gap:10px }
-#routes span { font:21px var(--serif); color:var(--blue) }
-#routes small { font-size:14px }
-#routes button[aria-pressed=true] { color:var(--blue); border-color:currentColor }
-.precision, .ends { justify-content:space-between; width:100% }
-.precision output { font-size:17px; color:var(--blue) }
-.ends button { min-height:34px; text-transform:uppercase }
-#inputs { font-size:clamp(18px,1.5vw,24px); max-width:100% }
-#total { margin-top:8px }
-.links { display:grid; justify-items:start; gap:2px }
-.square { display:grid; grid-template-columns:1fr 32px 1fr; align-items:center; text-align:center; font:clamp(17px,4.3vw,22px)/1.4 var(--serif); color:var(--blue); margin:24px auto }
-.square div { display:grid; gap:3px }
-.square small { color:var(--quiet); font:11px var(--mono); text-transform:uppercase }
-.square span { color:var(--hot) }
-.square .mid { animation:arrive .45s .2s both }
-.square .meet { animation:arrive .45s .8s both }
-@media (max-width:360px) {
- .square { font-size:15px; grid-template-columns:1fr 24px 1fr }
-}
-@keyframes arrive { from { opacity:0; transform:translateY(-8px) } to { opacity:1; transform:none } }
-.explain { color:var(--blue); text-decoration:underline; text-underline-offset:4px; font-size:15px; min-height:38px }
-.sheet .formula { font:22px/1.4 var(--serif) }
-.binary { font:20px/1.65 var(--mono); margin:20px 0 }
-.binary div { display:grid; grid-template-columns:5ch 5.5ch 1.8ch auto }
-.binary .places { background:var(--pale); color:var(--blue); text-align:center; border-inline:1px solid var(--blue) }
-.binary .extra { color:var(--hot); font-weight:600 }
-
-/* A sticky, reversible figure. Keep labels and controls outside the SVG. */
-#plate { grid-area:1 / 2; position:sticky; top:var(--head); margin:0; height:calc(100svh - var(--head)); align-self:start; display:flex; flex-direction:column; justify-content:center; background:var(--paper); min-width:0 }
-.figure-head { justify-content:space-between; height:48px }
-.figure-head b { color:var(--blue); margin-right:10px; font-weight:500 }
-.figure-head b:before { content:"Fig. " }
-#reset { height:44px; width:44px; display:grid; place-items:center; margin-right:-10px }
-#drawing { width:100%; height:min(54vh, 84vw, 580px); position:relative; display:grid; place-items:center; min-height:0; background:radial-gradient(#52658430 .8px, transparent .95px) center / 16px 16px }
-#art { position:absolute; inset:0; height:100%; width:100%; overflow:hidden; user-select:none; -webkit-user-select:none }
-#drawing i { position:absolute; color:#7f8da4; height:13px; width:13px; background:linear-gradient(currentColor,currentColor) center / 100% 1px no-repeat,linear-gradient(currentColor,currentColor) center / 1px 100% no-repeat }
-#drawing i:nth-child(1) { top:-6px; left:-6px }
-#drawing i:nth-child(2) { top:-6px; right:-6px }
-#drawing i:nth-child(3) { bottom:-6px; right:-6px }
-#drawing i:nth-child(4) { bottom:-6px; left:-6px }
-figcaption { display:grid; place-content:center; text-align:center; min-height:76px; font:22px/1.22 var(--serif); letter-spacing:-.02em; padding:8px 0; overflow-wrap:anywhere }
-figcaption b { color:var(--blue); font-weight:500 }
-figcaption small { color:var(--quiet); letter-spacing:0; font:14px/1.4 var(--sans); margin-top:5px }
-#tools { border-top:1px solid var(--rule); min-height:76px; padding-top:14px }
-.controls { justify-content:center; gap:14px }
-.controls .icon { flex:none; height:44px; width:44px; display:grid; place-items:center; border-radius:50%; border:1px solid var(--rule) }
-.icon:hover { border-color:var(--blue) }
-.icon.primary { color:white; background:var(--blue); border-color:var(--blue) }
-.icon.primary:hover { background:#153898 }
-.controls label, .count { font:13px/1.4 var(--mono); color:var(--quiet); white-space:nowrap }
-.controls label { min-width:0; flex:1; display:flex; align-items:center; gap:12px }
-input[type=range] { width:100%; min-width:0; height:36px; margin:0; cursor:pointer; appearance:none; background:none }
-input[type=range]::-webkit-slider-runnable-track { height:3px; background:linear-gradient(to right,var(--blue) var(--frac), #c8cdd6 var(--frac)) }
-input[type=range]::-webkit-slider-thumb { appearance:none; width:16px; height:16px; border-radius:50%; background:var(--blue); margin-top:-6px; box-shadow:0 0 0 3px var(--paper) }
-input[type=range]::-moz-range-track { background:#c8cdd6; height:3px }
-input[type=range]::-moz-range-progress { background:var(--blue); height:3px }
-input[type=range]::-moz-range-thumb { background:var(--blue); border:0; width:16px; height:16px }
-input[type=range] { --frac:0% }
-#art text { fill:var(--ink); font:26px var(--serif); text-anchor:middle; dominant-baseline:central; pointer-events:none }
-#art .math { font-style:italic }
-#art .tiny { font:14px var(--mono); letter-spacing:.05em }
-#art .label { fill:var(--quiet); font:16px var(--sans) }
-#art .accent { fill:var(--blue) }
-#art .rust { fill:var(--hot) }
-#art .halo { stroke:var(--paper); stroke-width:7; paint-order:stroke }
-#flights { pointer-events:none }
-#art .light { fill:white }
-#art [role=button] { cursor:pointer; outline:0 }
-#art [role=button]:focus-visible .focus, #art [role=button]:hover .focus { stroke:var(--blue); stroke-width:2; opacity:1 }
-#art .focus { stroke:transparent; fill:transparent }
-#art .guide { fill:none; stroke:#8492ac; stroke-width:1; stroke-dasharray:3 5; opacity:.65 }
-#art .handle { touch-action:none }
-dialog { border:none; background:var(--paper); color:inherit; padding:0; width:min(92%,540px); max-height:88svh; box-shadow:0 14px 70px #19233835 }
-dialog::backdrop { background:#15203960; backdrop-filter:blur(3px) }
-.sheet { padding:36px; position:relative }
-#close { position:absolute; top:12px; right:12px; height:44px; width:44px; font-size:26px }
-.sheet h2 { font-size:42px; margin-bottom:22px; padding-right:22px }
-.sheet pre { font-size:14px; padding:16px 0; border-block:1px solid var(--rule); margin:14px 0 }
-.sheet p { font:16px/1.5 var(--sans) }
-.sheet a { display:block; padding:10px 0; text-decoration:none; border-bottom:1px solid var(--rule) }
-.sheet label { display:block; margin-top:16px }
-.sheet input { accent-color:var(--blue) }
-@media (min-width:901px) and (max-height:780px) {
- & {}
- section:first-child { padding:26px 0 }
- .intro p { font-size:23px }
- .kicker { margin-bottom:16px }
- .study-title { font-size:min(7vw,12vh); margin-bottom:20px }
- p { font-size:20px; margin-bottom:14px }
- #code { font-size:14px; line-height:1.4; margin:14px 0 }
- .next { margin-top:5px }
-}
-@media (max-width:1040px) {
- nav { gap:16px; font-size:13px }
- .utilities { gap:16px }
- .brand { font-size:24px }
- .controls { gap:8px }
-}
-@media (max-width:900px) {
- & { --stage:clamp(339px,48svh,470px) }
- section, .beat, .body button, section button, section input, section a { scroll-margin-top:calc(var(--head) + var(--stage)) }
- nav { display:none }
- .brand { font-size:22px; gap:7px }
- .brand img { width:30px; height:30px }
- .utilities { font-size:13px }
- #contents { padding-left:14px }
- .spread { display:flex; flex-direction:column; width:min(88%,600px) }
- .scenes, #calls { display:contents }
- .intro { order:-2; padding:32px 0 4px }
- .intro .study-title { font-size:clamp(58px,12vw,75px); margin-bottom:18px }
- h2 { font-size:clamp(43px,8vw,56px); margin-bottom:18px }
- .kicker { font-size:10px; margin-bottom:16px }
- .intro p { font-size:22px; margin-bottom:8px }
- section, .beat, .body { padding:32px 0 42px; min-height:calc(100svh - var(--stage) - var(--head)) }
- p { font-size:20px }
- #code { padding-left:12px; font-size:clamp(12px,3.6vw,16px) }
- #code span.active::before { left:-13px }
- #plate { order:-1; z-index:3; width:100%; height:var(--stage); box-shadow:0 8px 14px -14px #19233860 }
- #drawing { flex:1; height:auto; background-size:13px 13px }
- .figure-head { height:32px; font-size:10px }
- #reset { height:32px }
- #reset svg { width:16px }
- figcaption { font-size:19px; min-height:58px; padding:6px 0 }
- figcaption small { font-size:12px; margin-top:3px }
- #tools { min-height:55px; padding-top:5px }
- .controls { gap:8px }
- .controls label { gap:8px }
- .controls .icon { width:40px; height:40px }
- .controls button:not(.icon) { font-size:13px; padding:8px 10px; min-height:38px }
- .count { font-size:12px }
- .sheet { padding:28px 20px }
- #art .tiny { font-size:21px }
- #art .label { font-size:21px }
- #art #lens:not(:has(#dimensions)) text:not([class~="label"],[class~="tiny"]) { font-size:25px!important }
- #art #map text { font-size:25px }
- #art #map .digits { font-size:20px!important }
- #art #map .tiny { font-size:19px!important }
-}
-@media (max-width:900px) and (max-height:550px) and (orientation:landscape) {
- & { --stage:0px;}
- .spread { display:grid; width:94%; max-width:none; grid-template-columns:44% 53%; column-gap:3% }
- .scenes { display:block }
- #plate { height:calc(100svh - var(--head)) }
- h2 { font-size:36px }
- .controls .icon { width:34px; height:34px }
- .controls button:not(.icon) { padding:8px; font-size:12px }
- figcaption { font-size:16px }
-}
-@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto } }
-html.still { scroll-behavior:auto }
-.still * { transition:none!important; animation:none!important }
-}
-</style>
 <link rel="stylesheet" href="site/interpreter.css">
+<link rel="stylesheet" href="site/rotations.css">
 <script defer src="site/interpreter.js"></script>
+<script defer src="site/rotations.js"></script>
 <script defer src="site/nav.js"></script>
 <script defer src="site/reader.js"></script>
-<script defer src="passage/figure.js"></script>
-<script defer src="passage/passage.js"></script>
 </head>
 <body>
 <header data-book="part"></header>
-<main>
-<div class="wrap reading">
+<main class="wrap reading">
 <aside><a class="eyebrow" href="part-i.html">Part I <i></i> Interpreter</a>
 <nav aria-label="In this chapter"><a href="#a-choice">A choice</a>
 <a href="#what-does-a-name-mean">What does a name mean?</a>
@@ -278,8 +35,8 @@ html.still { scroll-behavior:auto }
 <a href="#does-grouping-matter-for-addition">Does grouping matter for addition?</a>
 <a href="#where-did-the-one-go">Where did the one go?</a>
 <a href="#which-square-broke">Which square broke?</a>
-<a href="#one-more-summand">One more summand</a>
 <a href="#study">The shape of a sum</a>
+<a href="#what-can-the-program-observe">What can the program observe?</a>
 <a href="#keep-the-interpreter">Keep the interpreter</a></nav>
 <a class="pl-shortcut" href="#plus"><span class="pl-mark">+</span> Follow the plus</a>
 <a href="language.html">Language reference</a>
@@ -568,185 +325,34 @@ Adding the first two first gives <code>x</code>.</p></div>
 The second asks two different trees to give the same answer.
 That&#39;s <strong>associativity</strong>. One disagreement settles the question.
 We kept the numbers in the same order throughout.</p>
-<h2 id="one-more-summand">One more summand</h2>
-<p>Remember throwing away the parentheses in Chapter 2? Where did they
-go? Their work survived in the shape of the tree. Now we&#39;re asking
-whether we can forget the shape itself.</p>
-<p>Change just one digit. In <code>x + fib(3)</code> make the three a four.
-How many shapes can this sum take?</p>
-</article>
-</div>
-<div id="study" role="region" aria-label="The shape of a sum">
-<noscript>The text continues below. Enable JavaScript to run these figures.</noscript>
-<div class="spread">
-  <figure id="plate" aria-label="Interactive illustration">
-    <div class="figure-head"><span><b id="figNo">01</b> <span id="figTitle">Call tree</span></span>
-      <button id="source">Source</button>
-      <button id="contents" aria-label="Scenes and motion settings">Scenes</button>
-      <button id="reset" aria-label="Reset figure" title="Reset this figure"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .5 5"/></svg></button>
-    </div>
-    <div id="drawing">
-      <i></i><i></i><i></i><i></i>
-      <svg id="art" viewBox="0 0 600 410" aria-label="Fibonacci call tree" role="group">
-        <defs>
-          <clipPath id="span"><rect x="25" width="550" height="410"/></clipPath>
-          <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-            <path d="M0 0V5" stroke="currentColor" stroke-width="1.4"/>
-          </pattern>
-        </defs>
-        <g id="construction"></g><g id="map"></g>
-        <g id="branches"></g><g id="vertices"></g><g id="handles"></g>
-        <g id="flights"></g><g id="lens"></g>
-      </svg>
-    </div>
-    <figcaption id="caption" role="status" aria-atomic="true"></figcaption>
-    <div id="tools"></div>
-  </figure>
+<h2 id="study"><span id="sum"><span id="rotate">The shape of a sum</span></span></h2>
+<p>Change one digit. In <code>x + fib(3)</code>, make the three a four.</p>
+<p>Remember the two visits to <a href="#plus">our plus sign</a>? They give us
+<code>(1 + 1) + 1</code>. Put the new addition back on the outside. Now we
+have four leaves and two places to move a pair of parentheses.</p>
+<p>Changing <code>(a + b) + c</code> into <code>a + (b + c)</code>, or back again, is a
+<strong>rotation</strong>. Any of the three pieces can itself be a tree.
+Keep the leaves in order. Can you find a way home without retracing
+a step?</p>
+<figure hidden class="ev" id="ev-rotate"></figure>
+<div class="ev-fallback"><p>Starting at D, one route goes D → E → A → B → C → D.</p>
+<pre><code class="language-text">D    x + ((1 + 1) + 1)
+E    (x + (1 + 1)) + 1
+A    ((x + 1) + 1) + 1
+B    (x + 1) + (1 + 1)
+C    x + (1 + (1 + 1))
+</code></pre></div>
 
-  <div class="scenes">
-    <section id="calls">
-      <div class="intro">
-        <div class="kicker">Chapter 03 <span></span> The interpreter</div>
-        <h2 class="study-title">The shape <br>of a <em>sum</em></h2>
-        <p>Five calls. Three ones. Where does a pentagon enter the picture?</p>
-      </div>
-      <div class="body">
-        <p>Here are those five calls again. Watch for the two returns that reach the plus sign at #12. Which comes first?</p>
-        <pre id="code" aria-label="Fibonacci in Kaleidoscope"><code><span><b>def</b> fib(x)</span>
-<span>    <b>if</b> x &lt; 3 <b>then</b> <strong>1</strong></span>
-<span>    <b>else</b> fib(x-1) <a class="pl-glyph" href="#plus" aria-label="Trace this plus back through the chapters">+</a> fib(x-2);</span>
-
-<span>fib(<strong>4</strong>);</span></code></pre>
-        <p class="hint">Play the calls or pick a circle to step inside it.</p>
-        <a href="#sum" class="next">Keep the additions</a>
-      </div>
-    </section>
-    <section id="sum">
-      <div class="kicker">02 <span></span> Unfolding</div>
-      <h2>What’s left<br>of <em>fib?</em></h2>
-      <p>Five calls. Two of them add. The other three return one.</p>
-      <p>Let the names fall away. Where a call made two more calls, leave a plus sign. Where it stopped, leave a one.</p>
-      <p class="formula">(1 + 1) + 1</p>
-      <p>Now give the tree a new neighbour, <i>x</i>. We know the entire right side of <i>x</i> + fib(4) before we know anything about the left.</p>
-      <button class="action" id="attach">Add <i>x</i> on the left</button>
-      <a href="#rotate" class="next">Move a pair of parentheses</a>
-    </section>
-    <section id="rotate">
-      <div class="kicker">03 <span></span> A local move</div>
-      <h2>Hold the leaves<br><em>still.</em></h2>
-      <p>Take three pieces of a sum. Any piece can be a whole tree. We can join the first two, or the last two.</p>
-      <div class="formula">(a + b) + c <span>↔</span> a + (b + c)</div>
-      <p>That change is a <strong>rotation</strong>. Drag either marked edge slowly. Watch which branches move and which keep their shape.</p>
-      <p>With four leaves, how many different trees can you reach? And can you get home without retracing a step?</p>
-      <a href="#pentagon" class="next">See the whole map</a>
-    </section>
-    <section id="pentagon">
-      <div class="kicker">04 <span></span> The associahedron</div>
-      <h2>Five ways<br>to <em>add.</em></h2>
-      <p>There are five trees. Each has two moves. Follow them around and they close into a pentagon.</p>
-      <p>The trees are its vertices, the rotations its edges. Fill in the pentagon and you have the <strong>associahedron</strong> for four inputs. Our Fibonacci tree is D.</p>
-      <p>Put <i>x</i> = 4. Every tree gives seven. Keep the number type, <code>Float64</code>, and change just the value of <i>x</i>. Try 2<sup>53</sup>.</p>
-      <div class="choice" id="scale" aria-label="Choose x">
-        <button data-value="small"><i>x</i> = 4</button>
-        <button data-value="lost"><i>x</i> = 2<sup>53</sup></button>
-        <button data-value="round"><i>x</i> = 2<sup>53</sup> + 2</button>
-      </div>
-      <p>Now put each sum inside the same test. Which changes can the program still see?</p>
-      <pre><code>if x &lt; sum then 7 else 9</code></pre>
-      <div class="choice" id="observe" aria-label="What should each vertex report?">
-        <button data-value="sum">Show the sum</button>
-        <button data-value="branch">Run the if</button>
-      </div>
-      <p id="mapNote" class="hint"></p>
-      <a href="#spacing" class="next">Why this particular number?</a>
-    </section>
-    <section id="spacing">
-      <div class="beat" id="doubling">
-        <div class="kicker">05 <span></span> Multiplicative symmetry</div>
-        <h2>One grid,<br><em>doubled.</em></h2>
-        <p>Why should adding one be hard? To see the trouble, try something the machine does beautifully. <strong>Multiply by two.</strong></p>
-        <p>Imagine a machine with four significant binary digits. We write a leading 1, three more digits, and a power of two. Those three digits give us eight choices.</p>
-        <p class="formula">1.000₂, 1.001₂, …, 1.111₂</p>
-        <p>Multiply each by 2³ and we get the eight numbers from 8 through 15. The open circle at 16 belongs to the next row.</p>
-        <p>Press play. Follow the orange point. Its four digits stay the same as the exponent changes. Each new row has twice the length and exactly as many points.</p>
-        <button class="explain" id="symmetry">What exactly is the symmetry?</button>
-        <a href="#float64" class="next">Find the same grid in Float64</a>
-      </div>
-      <div class="beat" id="float64">
-        <div class="kicker">05 <span></span> The number line</div>
-        <h2>Where the gaps<br><em>double.</em></h2>
-        <p>Every row begins where the previous one ends. At 16, you could step back to 15, but the next step forward took you all the way to 18.</p>
-        <p>Our interpreter uses <code>Float64</code>. With 53 significant binary digits, each row now holds 2<sup>52</sup> points. Put your finger on the number we chose for the pentagon.</p>
-        <p class="formula"><i>x</i> = 2<sup>53</sup> = 9,007,199,254,740,992</p>
-        <p>The row ending here has length 2<sup>52</sup>. Its points are one unit apart. The row starting here is twice as long. Its points are two units apart.</p>
-        <p>Try <strong>2<sup>52</sup></strong>, then <strong>2<sup>53</sup></strong>. The blue grid stretches. The lower ruler still counts by ones. Where does <i>x</i>&nbsp;+&nbsp;1 land?</p>
-        <button class="explain" id="why53">Why does this happen at 53?</button>
-        <a href="#rounding" class="next">Follow the missing one</a>
-      </div>
-    </section>
-    <section id="rounding">
-      <div class="kicker">06 <span></span> Two geometries</div>
-      <h2>Where did the<br><em>ones go?</em></h2>
-      <p>The tree decides <em>when</em> to add. The number line decides <em>which answer</em> can travel on.</p>
-      <p>Keep <i>x</i> = 2<sup>53</sup>. Play tree A. The first two leaves meet at the blue ring. Their sum, <i>x</i>&nbsp;+&nbsp;1, falls in the gap.</p>
-      <p>In a tie we choose the neighbour whose last stored bit is zero, marked <em>even</em>. The node returns <i>x</i>. The orange −1 records the loss. It happens three times.</p>
-      <div class="choice" id="compare" aria-label="Compare groupings">
-        <button data-value="0">A · One at a time</button>
-        <button data-value="4">E · Two first</button>
-        <button data-value="3">D · Together</button>
-      </div>
-      <p>Move one edge from A to E. Now two ones meet each other first. Together they span the gap, and the second node returns <i>x</i>&nbsp;+&nbsp;2.</p>
-      <p>In D, our Fibonacci tree, all three ones survive until the last addition. Which way does the tie break now?</p>
-      <p class="hint">Drag the slider to pause before rounding. Tap a node to replay it, or a letter to compare the same step in another tree.</p>
-      <button class="explain" id="inherited">Why is B one short after an exact last step?</button>
-      <a href="#paths" class="next">Take two paths</a>
-    </section>
-    <section id="paths">
-      <div class="kicker">07 <span></span> Reassociation</div>
-      <h2>Two routes.<br><em>One answer?</em></h2>
-      <p>Keep the trees. Give them four new leaves, <i>a</i> through <i>d</i>. Start with just four binary digits of precision so we can see every mistake.</p>
-      <div class="formula" id="inputs"></div>
-      <p>Both A and C give the exact sum. Can you get from one to the other, moving one edge at a time, and stay exact all the way?</p>
-      <div id="routes">
-        <button data-path="ABC"><span>A → B → C</span><small>Take the short route</small></button>
-        <button data-path="AEDC"><span>A → E → D → C</span><small>Take the long route</small></button>
-      </div>
-      <label class="precision" for="bits">Significant bits <output for="bits" id="precision">4</output></label>
-      <input id="bits" type="range" min="4" max="53" value="4">
-      <div class="ends"><button id="tiny">4 · miniature</button><button id="binary">53 · binary64</button></div>
-      <p class="hint" id="total"></p>
-      <button class="explain" id="why">Why does the pattern survive?</button>
-      <a href="#return" class="next">Look inside A and C</a>
-    </section>
-    <section id="return">
-      <div class="kicker">08 <span></span> The return</div>
-      <h2>Exactly right,<br><em>twice.</em></h2>
-      <p>Every addition in A is exact. Every addition in C rounds away from the sum of its two operands. Yet those three errors cancel.</p>
-      <div class="formula">+2 <span>−</span> 1 <span>−</span> 1 = 0</div>
-      <p>No path between the two stays exact. The short route overshoots by four. The long route falls short by four.</p>
-      <p>We began with one plus sign. We ended up asking which paths through a space of programs preserve an answer.</p>
-      <p>What would a compiler have to know before it could move the parentheses for <em>every</em> input?</p>
-      <div class="links">
-        <button class="explain" id="algebra">Which diagram still commutes?</button>
-        <button class="explain" id="geometry">Beyond the pentagon</button>
-      </div>
-      <a class="next" href="#keep-the-interpreter">Return to the interpreter</a>
-      <a href="#calls" class="next again">Back to the five calls</a>
-    </section>
-  </div>
-</div>
-<dialog id="drawer" aria-labelledby="panelTitle">
-  <div class="sheet"><button id="close" aria-label="Close">×</button>
-  <h2 id="panelTitle"></h2>
-  <div id="panel"></div></div>
-</dialog>
-</div>
-<div class="wrap reading coda">
-<article>
-
-<h2 id="keep-the-interpreter">Keep the interpreter</h2>
-<p>Remember the seven we were trying to reach? Go back to
-<a href="#pentagon">the five trees</a> and put <span class="math">x=2<sup>53</sup></span>.
+<p><span id="pentagon"></span>
+Why does the path close? Split the four leaves at the root. A single
+leaf on the left leaves two ways to group the other three. A single
+leaf on the right gives two more. Split them evenly and there&#39;s
+just one way. We&#39;ve found all five trees.</p>
+<p>Each tree has two edges joining additions, so each has just two
+neighbours. The five rotations trace the boundary of a pentagon.
+Fill it in and you have the <strong>associahedron</strong> for four inputs.</p>
+<h2 id="what-can-the-program-observe">What can the program observe?</h2>
+<p>Remember the seven we were trying to reach? Put <span class="math">x=2<sup>53</sup></span>.
 Look at C and D. Two different trees give the same <code>x + 4</code>.
 Now step from C to B. The sum drops to <code>x + 2</code>, yet both trees
 still choose seven. Take one more step to A and the answer flips
@@ -802,7 +408,10 @@ values in the surrounding operations preserves equality. This is how
 the free semigroup on the labels emerges from the free binary algebra.</p>
 </details>
 
-<p><a href="passage/index.html">Open The shape of a sum on its own</a></p>
+<p>In the <a href="passage/index.html">longer investigation</a> we change the four
+leaves. Two trees now give the exact answer, yet every path between
+them passes through a wrong answer. <a href="passage/index.html#paths">Try the two routes</a>.</p>
+<h2 id="keep-the-interpreter">Keep the interpreter</h2>
 <p>You can also supply the input from Mojo. The <a href="../tests/test_interpreter.mojo">interpreter tests</a>
 use <code>call</code> to run a named function several times after a single parse and
 resolution. The <a href="../tests/test_resolution.mojo">resolution tests</a> let you
@@ -826,7 +435,6 @@ before we even supply <code>x</code>.</p>
 <a href="../index.html#part-2">Part II · Building a compiler →</a>
 </nav>
 </article>
-</div>
 </main>
 <footer class="wrap"><a href="../index.html">Kaleidoscope</a><button data-contents>Book contents ↑</button></footer>
 </body>

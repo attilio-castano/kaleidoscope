@@ -65,11 +65,9 @@ const Figure = (() => {
   }
   function node(id,r,opts) {
     const leaf=id[0]==="l", active=id===opts.selected;
-    const original=opts.origin&&id!=="p0"&&!leaf;
-    const added=opts.origin&&id==="p0";
-    const color=id==="l0"||added?ink:leaf?orange:blue;
-    const fill=active||original?color:id==="l0"?"#eeeef1":leaf?"#fff0df":"#ebefff";
-    const front=active||original?"light":id==="l0"?"math":leaf?"rust":added?"":"accent";
+    const color=id==="l0"?ink:leaf?orange:blue;
+    const fill=active?color:id==="l0"?"#eeeef1":leaf?"#fff0df":"#ebefff";
+    const front=active?"light":id==="l0"?"math":leaf?"rust":"accent";
     const call=Sums.calls.find(c=>c.id===id);
     const f=opts.morph??1;
     let out=group(4,5,circle(0,0,r,"url(#hatch)",color,1),`style="color:${color}"`)+
@@ -77,8 +75,6 @@ const Figure = (() => {
     if (active) out+=circle(0,0,r+7,"none",color,1);
     if (call && f<1) out+=group(0,-29*f,text(0,0,`fib(${call.n})`,front+" math",r*.57),`opacity="${clamp(1.4-2*f)}"`);
     if (f>0) out+=group(0,29*(1-f),text(0,0,labels[id],front,leaf?r*.96:r*1.17),`opacity="${clamp(2*f-.55)}"`);
-    if (original||added) out+=group(r+34,0,text(0,0,added?"new":"#12",added?"tiny":"tiny accent"),
-      `opacity="${clamp(3*f-2)}"`);
     if (opts.done?.has(id)) out+=group(r*.79,-r*.69,circle(0,0,17,ink,paper,2)+text(0,0,call.value,"light",23));
     if (opts.describe) out+=circle(0,0,r+10,"none","none",1,"focus");
     return out;
@@ -161,7 +157,7 @@ const Figure = (() => {
       points.p0=lerp([300,-60,31],next.points.p0,attach);
     }
     $("construction").innerHTML=path("M32 355H568","#9ba8c2",1,'stroke-dasharray="3 6"');
-    drawTree(points,attach>0?next.edges:fibEdges,{morph,origin:!!$("study")&&morph>.72},0);
+    drawTree(points,attach>0?next.edges:fibEdges,{morph},0);
   }
   function showRotation(index,visited,ms) {
     const tree=Sums.trees[index],{points,edges}=layout(tree);

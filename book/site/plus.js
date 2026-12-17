@@ -195,7 +195,7 @@
     const link=index<2?["02-parser.html#plus","Give the sign two children"]:
       index===2?["03-interpreter.html#plus","Run this node"]:
       index===3?["03-interpreter.html#ev-advance","Try regrouping"]:
-      ["03-interpreter.html#sum","Add x and enter the pentagon"];
+      ["03-interpreter.html#study","Give the tree a neighbour"];
     jump.href=link[0];
     jump.textContent=link[1]+" →";
     if(new URL(jump.href).pathname===location.pathname&&jump.hash==="#plus") {

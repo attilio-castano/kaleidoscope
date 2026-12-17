@@ -1,0 +1,38 @@
+/* A rotation in the tree leaves a stroke on the facing page. */
+.rot-head,.rot-nav { display:flex; align-items:center; gap:10px }
+.rot-head { justify-content:space-between; font:14px var(--mono); padding:6px 8px; color:var(--quiet) }
+.rot-head output { color:var(--blue); font-size:clamp(17px,1.6vw,21px); letter-spacing:-.04em }
+.rot-stage { display:grid; grid-template-columns:1fr 1fr; align-items:center; padding:10px 0 }
+.rot-tree { position:relative }
+.rot-tree svg .leaf circle { fill:#ffeddb; stroke:var(--hot); stroke-width:1.5 }
+.rot-tree .leaf text { fill:var(--hot) }
+.rot-tree .fresh circle { fill:var(--paper); stroke:var(--blue); stroke-width:2 }
+.rot-tree .plus circle { fill:var(--blue) }
+.rot-tree .plus text { fill:white }
+.rot-tree :is(.fresh,.plus) text.rot-tag { font:15px var(--mono); fill:var(--blue); text-anchor:start; paint-order:stroke; stroke:var(--paper); stroke-width:5px }
+.rot-tree button { position:absolute; transform:translate(-50%,-50%); width:44px; height:44px; border-radius:50%; display:grid; place-items:center; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none }
+.rot-tree button svg { width:31px; border-radius:50%; background:var(--hot); box-shadow:0 0 0 3px var(--paper),0 0 0 4px #c83f1b45; pointer-events:none }
+.rot-tree button svg path { stroke:white; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round }
+.rot-tree button.traced svg { background:var(--blue); box-shadow:0 0 0 3px var(--paper),0 0 0 4px #244cc23d }
+.rot-tree button:hover svg,.rot-tree button:focus-visible svg { outline:1px solid var(--ink); outline-offset:5px }
+.turning .rot-tree button { opacity:0; pointer-events:none; cursor:grabbing }
+.rot-map polygon { fill:var(--pale) }
+.rot-map .rot-vertex { stroke:#a1b2df; fill:var(--paper); stroke-width:1.25 }
+.rot-map .rot-here .rot-vertex { stroke:var(--hot); stroke-width:2.5 }
+.rot-map path { stroke-width:1.6 }
+.rot-map path.rot-side { stroke-width:2.5 }
+.rot-map text.rot-letter { fill:var(--blue); font:16px var(--mono) }
+.rot-nav { justify-content:center; margin-bottom:6px }
+.rot-nav button { border:1px solid var(--rule); border-radius:24px; font-size:15px; padding:9px 18px }
+.rot-nav button:first-child { background:var(--blue); color:white; border-color:var(--blue) }
+.rot-nav button:first-child:hover { background:#143ba7 }
+#ev-rotate figcaption { min-height:98px }
+@media(max-width:650px) {
+ .rot-head { padding:2px; justify-content:center; flex-wrap:wrap }
+ .rot-head output { width:100% }
+ .rot-stage { grid-template-columns:100%; padding:0; margin:4px auto }
+ .rot-tree { width:min(100%,288px); margin:auto }
+ .rot-stage .rot-map { width:min(90%,258px) }
+ .rot-tree button svg { width:28px }
+ #ev-rotate figcaption { min-height:120px }
+}
