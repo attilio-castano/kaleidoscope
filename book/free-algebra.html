@@ -1,0 +1,142 @@
+<!doctype html>
+<!-- Generated from free-algebra.md by site/render.cjs -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The universal property of a syntax tree · Kaleidoscope</title>
+<link rel="icon" href="passage/mark.svg">
+<link rel="stylesheet" href="site/book.css">
+<link rel="stylesheet" href="site/reader.css">
+<script defer src="site/nav.js"></script>
+<script defer src="site/reader.js"></script>
+</head>
+<body>
+<header data-book="part"></header>
+<main class="wrap reading">
+<aside><a class="eyebrow" href="part-i.html">Part I <i></i> Free algebras</a>
+<nav aria-label="In this chapter"><a href="#what-we-must-supply">What we must supply</a>
+<a href="#the-theorem">The theorem</a>
+<a href="#can-we-recover-the-tree">Can we recover the tree?</a>
+<a href="#what-can-we-forget">What can we forget?</a></nav>
+<a href="language.html">Language reference</a>
+<a href="free-algebra.md">Chapter source ↗</a></aside>
+<article>
+<div class="eyebrow"><a href="part-i.html">Building a language</a> <i></i> Interlude</div>
+<h1>The universal property of a syntax tree</h1>
+<p><em>An optional interlude after <a href="02-parser.html">Chapter 2</a>.</em></p>
+<p>Can we print an expression and count its operations in one walk? Try the
+<a href="../examples/interpretations.mojo">two readings</a> of a small tree.</p>
+<pre><code class="language-sh">uv run --locked mojo run -I src examples/interpretations.mojo
+uv run --locked mojo run -I src examples/interpretations.mojo &#39;x * (x + 1);&#39;
+</code></pre>
+<pre><code class="language-text">((x * x) + 1.0)
+operations: 2
+
+(x * (x + 1.0))
+operations: 2
+</code></pre>
+<p>The printer can tell the trees apart. The counter has forgotten both
+the placement of the parentheses and the names of the operations.</p>
+<p>Here is their common rule at a binary node.</p>
+<pre><code class="language-mojo">var a = read_tree(p, left)
+var b = read_tree(p, right)
+return Reading(
+    String(&quot;(&quot;, a.spelling, &quot; &quot;, op, &quot; &quot;, b.spelling, &quot;)&quot;),
+    1 + a.operations + b.operations,
+)
+</code></pre>
+<p>Why should combining the two computations be this easy?</p>
+<h2 id="what-we-must-supply">What we must supply</h2>
+<p>Keep just numbers, variables and binary operations. Forget source positions,
+node numbers and the spelling of literals. Regard two occurrences of <code>x</code>
+as leaves bearing the same name. A tree may have arbitrarily many nodes,
+but every tree is finite.</p>
+<p>Fix a signature <span class="math">Σ</span> consisting of a constant symbol for each literal
+value we allow and a binary operation symbol for each operator. A
+<span class="math">Σ</span>-algebra is a set <span class="math">D</span> with a distinguished element <span class="math">c<sub>D</sub></span> for each
+constant and a function <span class="math">⋆<sub>D</sub>:D<sup>2</sup> → D</span> for each binary symbol <span class="math">⋆</span>.
+At this point we impose <strong>no equations</strong> on those operations. Even the
+symbol <code>+</code> has no predetermined meaning.</p>
+<p>Let <span class="math">X</span> be a set of variable names. Let <span class="math">T(X)</span> be the trees we can make
+from those names and this signature. It is itself an algebra. Its
+operations join two trees by putting a new node above them.</p>
+<p>Choose any algebra <span class="math">D</span> and a function <span class="math">v:X → U(D)</span> assigning a value
+to each name. Here <span class="math">U</span> forgets the operations. We seek a function <span class="math">h</span>
+on trees extending <span class="math">v</span> and respecting the operations. For each binary
+symbol we want this square to commute.</p>
+<pre><code class="language-text">                join with ★
+ T(X) × T(X) ─────────────────► T(X)
+      │                           │
+    h × h                         h
+      │                           │
+      ▼                           ▼
+    D × D ──────────────────────► D
+                   ★ in D
+</code></pre>
+<p>Read the two paths aloud. We may join the trees and interpret the result,
+or interpret the two children and combine their answers. For the counter
+the bottom arrow sends <span class="math">(a,b)</span> to <span class="math">1+a+b</span> for <em>every</em> operator.</p>
+<h2 id="the-theorem">The theorem</h2>
+<p>Restriction along the inclusion of names as leaves gives a natural bijection</p>
+<p><span class="equation">Hom<sub>Alg<sub>Σ</sub></sub>(T(X), D) ≅ Hom<sub>Set</sub>(X, U(D)).</span></p>
+<p>We say that <span class="math">T(X)</span> is the <strong>free algebra</strong> on <span class="math">X</span>.</p>
+<p><em>Existence.</em> Define <span class="math">h</span> on a name by <span class="math">v</span>, on a constant by <span class="math">c<sub>D</sub></span>, and
+on a binary tree by applying the bottom arrow to the answers on the two
+children. Each child has fewer nodes. This defines <span class="math">h</span> everywhere and
+makes every required square commute.</p>
+<p><em>Uniqueness.</em> Any two extensions agree on leaves. If they agree on two
+children, commutativity forces them to agree on their parent. Induction
+on tree size finishes the proof.</p>
+<p><em>Naturality.</em> Rename the variables before interpreting or change the
+assignment by the same renaming. The two maps agree on generators. So do
+the maps obtained by applying an algebra homomorphism to the answer or
+by applying it to the assignment first and interpreting in the new algebra.
+In each case uniqueness gives the equality on all trees.</p>
+<p>Our Mojo function takes values in the product of the printing and counting
+algebras. The projections preserve all operations. Projecting the paired
+answer therefore gives exactly what either walk would have computed alone.</p>
+<p>The theorem describes mathematical trees. Our finite machine has limits on
+stack space and integer size. The spelling in the example is for inspection.
+We make no promise that every printed floating-point value is a literal
+in the language.</p>
+<h2 id="can-we-recover-the-tree">Can we recover the tree?</h2>
+<p>Suppose instead someone hands us, for every algebra <span class="math">D</span>, a way to compute
+an answer given values for <span class="math">X</span>. Suppose further that the answers commute
+with <strong>every</strong> homomorphism. What expression did they give us?</p>
+<p>Run their computation in <span class="math">T(X)</span> itself. Give each name the one-leaf tree
+bearing that name. The answer is a tree <span class="math">t</span>. Now take the unique homomorphism
+<span class="math">h:T(X) → D</span> determined by any assignment. Naturality says that applying
+<span class="math">h</span> to <span class="math">t</span> gives exactly the answer we would have obtained directly in <span class="math">D</span>.</p>
+<p>With the usual universe convention this is Yoneda in the form</p>
+<p><span class="equation">U(T(X)) ≅ Nat(U<sup>X</sup>, U).</span></p>
+<p>Our <a href="../experiments/specialization/algebra/README.md">generic polynomial experiment</a>
+makes this idea tangible. A generic Mojo function still needs an argument
+for naturality. A trait tells us which operations are available. It does
+not prove that the function commutes with all homomorphisms.</p>
+<h2 id="what-can-we-forget">What can we forget?</h2>
+<p>Take a single binary operation and just the generators. Now demand
+associativity. Forgetting all parentheses sends a tree to a nonempty word.
+Every interpretation into a semigroup factors uniquely through this map.
+Any bracketing gives the same answer, and that answer is forced by the
+values on letters.</p>
+<p>Which part of this argument fails for floating-point addition? Try the
+<a href="../experiments/reassociation/README.md">five trees on four letters</a>.
+In the last section of <a href="passage/index.html">The shape of a sum</a>, run the
+interpretation square for two different trees. Which paths still agree?</p>
+<p>The distinction between building a tree and identifying trees by equations
+will matter when we start optimizing programs.</p>
+<p>There is another boundary to this picture. Imagine a rule for <code>if</code> that
+receives three <strong>already computed numbers</strong>. How could it skip a computation
+that never returns? Consider what else we might put in <span class="math">D</span> before we
+interpret our first conditional.</p>
+
+<nav class="turn" aria-label="Continue reading">
+<a href="02-parser.html">← Where does the multiplication belong?</a>
+<a href="03-interpreter.html">Which expressions run? →</a>
+</nav>
+</article>
+</main>
+<footer class="wrap"><a href="../index.html">Kaleidoscope</a><button data-contents>Book contents ↑</button></footer>
+</body>
+</html>

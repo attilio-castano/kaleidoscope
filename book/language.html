@@ -1,0 +1,122 @@
+<!doctype html>
+<!-- Generated from language.md by site/render.cjs -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The language of Part I · Kaleidoscope</title>
+<link rel="icon" href="passage/mark.svg">
+<link rel="stylesheet" href="site/book.css">
+<link rel="stylesheet" href="site/reader.css">
+<script defer src="site/nav.js"></script>
+<script defer src="site/reader.js"></script>
+</head>
+<body>
+<header data-book="part"></header>
+<main class="wrap reading">
+<aside><a class="eyebrow" href="part-i.html">Part I <i></i> Language</a>
+<nav aria-label="In this chapter"><a href="#words-and-symbols">Words and symbols</a>
+<a href="#programs">Programs</a>
+<a href="#names">Names</a>
+<a href="#meaning">Meaning</a></nav>
+<a href="language.html">Language reference</a>
+<a href="language.md">Chapter source ↗</a></aside>
+<article>
+<div class="eyebrow"><a href="part-i.html">Building a language</a> <i></i> Reference</div>
+<h1>The language of Part I</h1>
+<p>How much language do we need to write this program?</p>
+<pre><code class="language-text">def fib(x)
+    if x &lt; 3 then
+        1
+    else
+        fib(x-1) + fib(x-2);
+
+fib(10);
+</code></pre>
+<p>We need names, numbers, arithmetic, comparisons, a choice between two
+expressions and the ability to call a function, including the one we are
+defining. Here&#39;s the contract for the first three chapters.</p>
+<h2 id="words-and-symbols">Words and symbols</h2>
+<p>Source is UTF-8. A <code>#</code> starts a comment up to the next line feed or the
+end of the text. Outside comments we recognize ASCII tokens. Spaces, tabs,
+carriage returns and line feeds separate tokens. Offsets count bytes from
+zero. A span includes its start and excludes its end.</p>
+<ul>
+<li>A name starts with a letter or underscore and continues with letters,
+underscores or digits. Case matters. Only the complete words <code>def</code>, <code>if</code>,
+<code>then</code> and <code>else</code> are reserved.</li>
+<li>A decimal has at least one digit and at most one point. <code>12</code>, <code>12.</code>,
+<code>12.5</code> and <code>.5</code> are valid. A second point in the same run is an error.
+Signs are separate operators. For a negative value write <code>0 - x</code>.
+Exponent notation and unary operators are outside Part I.</li>
+<li>The single-character symbols are <code>+ - * / &lt; ( ) , ;</code>.</li>
+<li>Take the longest word or decimal at the current position. Thus <code>if2</code>
+is one identifier and <code>2x</code> is a number followed by a name. Adjacency
+never implies multiplication.</li>
+</ul>
+<h2 id="programs">Programs</h2>
+<p>A program has zero or more definitions followed by at most one result
+expression. At least one of the two must be present. Each definition and
+the optional result ends with a semicolon.</p>
+<pre><code class="language-text">def average(x y) (x + y) * .5;
+average(3, 7);
+</code></pre>
+<p>List parameter names side by side in a definition. Separate arguments with
+commas in a call, since each argument may itself be an expression. Empty
+lists are allowed, so a constant function can be written <code>def two() 2;</code>.</p>
+<pre><code class="language-text">program    ::= definition* (expression &quot;;&quot;)?          # nonempty
+definition ::= &quot;def&quot; name &quot;(&quot; name* &quot;)&quot; expression &quot;;&quot;
+expression ::= comparison
+comparison ::= sum ( &quot;&lt;&quot; sum )*
+sum        ::= product ( (&quot;+&quot; | &quot;-&quot;) product )*
+product    ::= primary ( (&quot;*&quot; | &quot;/&quot;) primary )*
+primary    ::= decimal | name | &quot;(&quot; expression &quot;)&quot;
+             | name &quot;(&quot; (expression (&quot;,&quot; expression)*)? &quot;)&quot;
+             | &quot;if&quot; expression &quot;then&quot; expression &quot;else&quot; expression
+</code></pre>
+<p>Read each repetition from the left. Multiplication and division bind
+more tightly than addition and subtraction, which bind more tightly
+than comparison. Each part of an <code>if</code> consumes the full expression up to
+its delimiter. In <code>if x then y else z + 1</code> the addition belongs to the
+last arm. To add one to the choice, write <code>(if x then y else z) + 1</code>.</p>
+<h2 id="names">Names</h2>
+<p>All definitions in the program are visible to every call. This permits
+recursion, mutual recursion and forward references. A bare name belongs
+to the parameters of the enclosing definition. A name followed by <code>(</code>
+selects a function. These uses are independent. A result expression has
+no parameters.</p>
+<p>Reject repeated definitions, repeated parameters in a single definition,
+unbound names and calls with the wrong argument count. Check the whole
+program before evaluating anything, including both arms of a conditional.</p>
+<h2 id="meaning">Meaning</h2>
+<p>Numbers are binary64. Convert a literal once, rounding to nearest with ties
+to even. Reject overflow of a literal to infinity. A literal may round to
+a subnormal or to zero. Round each arithmetic operation separately, in
+tree order, with the same rule. Arithmetic may produce infinities or NaNs.
+In particular <code>0 / 0</code> produces NaN. Preserve signed zeros. We do not
+observe NaN payloads or floating-point exception flags.</p>
+<p>You can inspect the boundary between zero and the least positive number
+in the <a href="../tests/test_parser.mojo">parser tests</a>. For a case where a single
+rounding decision changes a branch, compare the <a href="../tests/test_interpreter.mojo">interpreter test</a>
+<code>test_separate_rounding</code> with the <a href="../experiments/specialization/straight/README.md#a-difference-that-changes-the-answer">calculation</a>.</p>
+<p>Evaluate both operands from left to right. Ordered <code>&lt;</code> returns <code>1</code> or <code>0</code>
+and is false for unordered operands. A condition succeeds if its value
+differs from zero. Both signed zeros are false and NaN is true. Evaluate
+the condition first and only the selected arm.</p>
+<p>Evaluate arguments from left to right in the caller. Bind the resulting
+values to the callee&#39;s parameters in a fresh environment and evaluate its
+body. Calls may diverge. The examples assume small programs that fit on
+the host stack.</p>
+<p>A result expression gives the value of the program. Definitions alone
+leave a collection of functions a host can call. There is no implicit
+call to the first function.</p>
+
+<nav class="turn" aria-label="Continue reading">
+<a href="part-i.html">← Building a language</a>
+<a href="01-lexer.html">Where does a word end? →</a>
+</nav>
+</article>
+</main>
+<footer class="wrap"><a href="../index.html">Kaleidoscope</a><button data-contents>Book contents ↑</button></footer>
+</body>
+</html>

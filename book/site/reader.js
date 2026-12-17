@@ -1,0 +1,37 @@
+(() => {
+  for (const pre of document.querySelectorAll("pre")) {
+    const code=pre.querySelector("code");
+    const name=code.className.split("-")[1];
+    if (name!=="sh" && name!=="mojo") continue;
+    const box=document.createElement("div");
+    box.className="sample";
+    box.innerHTML=`<div>${name==="mojo"?"Mojo":"Terminal"}<button>Copy</button></div>`;
+    pre.replaceWith(box);
+    box.append(pre);
+    const button=box.querySelector("button");
+    button.onclick=async()=>{
+      try {
+        await navigator.clipboard.writeText(code.textContent.trimEnd());
+        button.textContent="Copied";
+      } catch {
+        const range=document.createRange();
+        range.selectNodeContents(code);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+        button.textContent="Selected";
+      }
+      setTimeout(()=>button.textContent="Copy",1800);
+    };
+  }
+  const headings=[...document.querySelectorAll("article h2")];
+  const links=[...document.querySelectorAll("aside nav a")];
+  function locate() {
+    const index=headings.findLastIndex(h=>h.getBoundingClientRect().top<innerHeight*.35);
+    links.forEach((a,i)=>{
+      if (i===index) a.setAttribute("aria-current","location");
+      else a.removeAttribute("aria-current");
+    });
+  }
+  addEventListener("scroll",locate,{passive:true});
+  locate();
+})();

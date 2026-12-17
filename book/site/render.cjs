@@ -1,0 +1,97 @@
+// Build static reading copies from trusted book Markdown. Requires marked 17.
+const {marked} = require("marked");
+const {readFileSync,writeFileSync} = require("node:fs");
+const {resolve} = require("node:path");
+const pages=[
+  ["01-lexer","Chapter 01","Lexer","part-i","02-parser"],
+  ["02-parser","Chapter 02","Parser","01-lexer","03-interpreter"],
+  ["free-algebra","Interlude","Free algebras","02-parser","03-interpreter"],
+  ["03-interpreter","Chapter 03","Interpreter","02-parser","passage/index"],
+  ["language","Reference","Language","part-i","01-lexer"]
+];
+const labels=Object.fromEntries(pages.map(([slug,,,])=>[slug,
+  readFileSync(resolve(__dirname,"..",slug+".md"),"utf8").split("\n")[0].replace(/^# (\d+\. )?/,"")]));
+labels["part-i"]="Building a language";
+labels["passage/index"]="The shape of a sum";
+
+// Keep the few formulas in Part I selectable, including offline. Fail on
+// new notation rather than silently losing it in the web edition.
+function formula(source) {
+  const code = source.replace(/\s/g,"");
+  const display = new Map([
+    [String.raw`[\![e_1-e_2]\!]_\rho=\operatorname{round}_{64}\big([\![e_1]\!]_\rho-[\![e_2]\!]_\rho\big)`,
+      "⟦e₁ − e₂⟧<sub>ρ</sub> = round<sub>64</sub>(⟦e₁⟧<sub>ρ</sub> − ⟦e₂⟧<sub>ρ</sub>)"],
+    [String.raw`\operatorname{Hom}_{\mathrm{Alg}_\Sigma}(T(X),D)\cong\operatorname{Hom}_{\mathrm{Set}}(X,U(D)).`,
+      "Hom<sub>Alg<sub>Σ</sub></sub>(T(X), D) ≅ Hom<sub>Set</sub>(X, U(D))."],
+    [String.raw`U(T(X))\cong\operatorname{Nat}(U^X,U).`,"U(T(X)) ≅ Nat(U<sup>X</sup>, U)."],
+    [String.raw`[\![e]\!]_\rho`,"⟦e⟧<sub>ρ</sub>"]
+  ]);
+  const out=display.get(code) ?? code.replaceAll("\\rho","ρ").replaceAll("\\star","⋆")
+    .replaceAll("\\Sigma","Σ").replaceAll("\\to"," → ").replaceAll("{,}",",")
+    .replace(/\^(\{53\}|2)/g,(_,n)=>"<sup>"+n.replace(/[{}]/g,"")+"</sup>").replaceAll("_D","<sub>D</sub>");
+  if (/[\\^_{}]/.test(out)) throw Error("Unmapped formula "+source);
+  return out;
+}
+
+function render([slug,chapter,subject,previous,next]) {
+  const file=resolve(__dirname,"..",slug+".md");
+  const md=readFileSync(file,"utf8").split(/\n\n/).filter((p,i)=>
+    i>0 && !/^\[(Next ·|Previous ·|Contents\]|Continue to the compiler|Optional interlude)/.test(p)).join("\n\n");
+  const formulas=[];
+  let html=marked.parse(md.replace(/(\$\$?)([^$]+?)\1/g,(_,delim,tex)=>{
+    const style=delim.length===2?"equation":"math";
+    return "FORMULA"+(formulas.push(`<span class="${style}">${formula(tex)}</span>`)-1)+"END";
+  })).replace(/FORMULA(\d+)END/g,(_,i)=>formulas[i]);
+  html=html.replace(/href="(01-lexer|02-parser|03-interpreter|free-algebra|language)\.md/g,'href="$1.html')
+    .replaceAll('href="passage/README.md"','href="passage/index.html"');
+  const contents=[];
+  html=html.replace(/<h2>(.+?)<\/h2>/g,(_,text)=>{
+    const id=text.replace(/<[^>]+>/g,"").toLowerCase().replace(/[^\w -]/g,"").replaceAll(" ","-");
+    contents.push(`<a href="#${id}">${text}</a>`);
+    return `<h2 id="${id}">${text}</h2>`;
+  });
+  const side=slug==="02-parser" ? '<a class="row-link" href="free-algebra.html">Optional interlude · The universal property of a syntax tree <span>→</span></a>' : "";
+  return `<!doctype html>
+<!-- Generated from ${slug}.md by site/render.cjs -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${labels[slug]} · Kaleidoscope</title>
+<link rel="icon" href="passage/mark.svg">
+<link rel="stylesheet" href="site/book.css">
+<link rel="stylesheet" href="site/reader.css">
+<script defer src="site/nav.js"></script>
+<script defer src="site/reader.js"></script>
+</head>
+<body>
+<header data-book="part"></header>
+<main class="wrap reading">
+<aside><a class="eyebrow" href="part-i.html">Part I <i></i> ${subject}</a>
+<nav aria-label="In this chapter">${contents.join("\n")}</nav>
+<a href="language.html">Language reference</a>
+<a href="${slug}.md">Chapter source ↗</a></aside>
+<article>
+<div class="eyebrow"><a href="part-i.html">Building a language</a> <i></i> ${chapter}</div>
+<h1>${labels[slug]}</h1>
+${html.trimEnd()}
+${side}
+<nav class="turn" aria-label="Continue reading">
+<a href="${previous}.html">← ${labels[previous]}</a>
+<a href="${next}.html">${labels[next]} →</a>
+</nav>
+</article>
+</main>
+<footer class="wrap"><a href="../index.html">Kaleidoscope</a><button data-contents>Book contents ↑</button></footer>
+</body>
+</html>
+`;
+}
+
+for (const page of pages) {
+  const path=resolve(__dirname,"..",page[0]+".html");
+  const data=render(page);
+  if (process.argv.includes("--check")) {
+    if (readFileSync(path,"utf8")!==data) throw Error("Stale reading copy "+path);
+  } else writeFileSync(path,data);
+}

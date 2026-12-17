@@ -1,0 +1,195 @@
+<!doctype html>
+<!-- Generated from 01-lexer.md by site/render.cjs -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where does a word end? · Kaleidoscope</title>
+<link rel="icon" href="passage/mark.svg">
+<link rel="stylesheet" href="site/book.css">
+<link rel="stylesheet" href="site/reader.css">
+<script defer src="site/nav.js"></script>
+<script defer src="site/reader.js"></script>
+</head>
+<body>
+<header data-book="part"></header>
+<main class="wrap reading">
+<aside><a class="eyebrow" href="part-i.html">Part I <i></i> Lexer</a>
+<nav aria-label="In this chapter"><a href="#our-first-client">Our first client</a>
+<a href="#a-word-for-a-word">A word for a word</a>
+<a href="#who-owns-the-name">Who owns the name?</a>
+<a href="#one-spelling-several-possible-meanings">One spelling, several possible meanings</a>
+<a href="#a-mistake-worth-keeping">A mistake worth keeping</a>
+<a href="#four-occurrences">Four occurrences</a></nav>
+<a href="language.html">Language reference</a>
+<a href="01-lexer.md">Chapter source ↗</a></aside>
+<article>
+<div class="eyebrow"><a href="part-i.html">Building a language</a> <i></i> Chapter 01</div>
+<h1>Where does a word end?</h1>
+<p>How many times do you see the name <code>fib</code>?</p>
+<pre><code class="language-text">def fib(x)
+    if x &lt; 3 then
+        1
+    else
+        fib(x-1) + fib(x-2);
+
+fib(10);
+</code></pre>
+<p>I count four. Change the last line to <code>fib(3);</code> and I still count four.
+Yet I expect a computer to do considerably less work the second time.
+We&#39;ll return to that puzzle in Chapter 3. For now I&#39;d be delighted if we
+could teach the computer to count to four.</p>
+<p>Let&#39;s take a piece of the fifth line and number its characters.</p>
+<pre><code class="language-text">    f i b ( x - 1 )
+    0 1 2 3 4 5 6 7
+</code></pre>
+<p>There are no spaces here. How did you know to stop at the <code>b</code>?</p>
+<h2 id="our-first-client">Our first client</h2>
+<p>Kaleidoscope is the language we&#39;re building. Mojo is the language we&#39;re
+using to build it. You&#39;ll find the library in <a href="../src/kaleidoscope">src/kaleidoscope</a>
+and the little programs that use it in <a href="../examples">examples</a>.</p>
+<p>With <a href="../docs/development.md#which-tools-do-i-need">uv and a C linker</a>
+installed, run these commands from the repository root.</p>
+<pre><code class="language-sh">uv sync --locked
+uv run --locked mojo run -I src examples/tokens.mojo
+</code></pre>
+<p>You should see</p>
+<pre><code class="language-text">[0, 3) name &#39;fib&#39;
+[3, 4) symbol &#39;(&#39;
+[4, 5) name &#39;x&#39;
+[5, 6) symbol &#39;-&#39;
+[6, 7) number &#39;1&#39;
+[7, 8) symbol &#39;)&#39;
+[8, 8) end
+</code></pre>
+<p>We call each item a <strong>token</strong>, and the program that discovers them a
+<strong>lexer</strong>. The first token says that the bytes starting at zero and stopping
+just before three spell a name. The next token begins exactly where the
+first left off. The length of a token is the difference of those positions.</p>
+<p>There&#39;s a small gift for the parser at the end. If it wants one more
+expression after the last character, we have a place to point.</p>
+<p>Open <a href="../examples/tokens.mojo">tokens.mojo</a>. Here is the heart of it.</p>
+<pre><code class="language-mojo">for token in tokenize(source):
+    print(token)
+</code></pre>
+<p>Mojo finds <code>from kaleidoscope.syntax import tokenize</code> because we supplied
+<code>-I src</code>. You can use this much of Kaleidoscope in a program of your own
+without ever building the rest of the compiler.</p>
+<h2 id="a-word-for-a-word">A word for a word</h2>
+<p>Try a prediction before you run this.</p>
+<pre><code class="language-sh">uv run --locked mojo run -I src examples/tokens.mojo &#39;if if2 _if if_then&#39;
+</code></pre>
+<p>How many keywords do you expect?</p>
+<p>We have four reserved words, <code>def</code>, <code>if</code>, <code>then</code> and <code>else</code>. A tempting
+way to recognize <code>if</code> is to look for an <code>i</code> followed by an <code>f</code>. That would
+make it rather awkward to name a function <code>iffy</code>.</p>
+<p>Instead we read the longest possible name. We allow an ASCII letter or
+underscore at the start and digits as well thereafter. Only then do we
+ask whether the whole word is reserved.</p>
+<p>Find this loop in <a href="../src/kaleidoscope/syntax/lexer.mojo">the lexer</a>.</p>
+<pre><code class="language-mojo">if _letter(c):
+    i += 1
+    while i &lt; len(data) and (_letter(data[i]) or _digit(data[i])):
+        i += 1
+    kind = _word(source[byte=start:i])
+</code></pre>
+<p>In <code>fib(x-1)</code>, the loop stops with <code>i</code> equal to three. We have looked at
+the opening parenthesis but left it for the next token. This is a useful
+way to read the entire scanner. At the top of its outer loop, <code>i</code> always
+points to the first byte we still have to deal with.</p>
+<h2 id="who-owns-the-name">Who owns the name?</h2>
+<p>If we take a book off a shelf and put a slip of paper between pages 4
+and 5, what happens to the bookmark when we return the book?</p>
+<p>Our client owns a <code>String</code>. While it has that string, the lexer can
+borrow the spelling of <code>fib</code> directly from it. A <code>StringSpan</code> is a view
+of such a stretch of text. Each token has its own starting position and
+a view that knows how long the spelling is.</p>
+<pre><code class="language-mojo">@fieldwise_init
+struct Token[origin: ImmOrigin](ImplicitlyCopyable, Writable):
+    var kind: Kind
+    var text: StringSpan[Self.origin]
+    var start: Int
+</code></pre>
+<p>This is the data part of the definition. <code>@fieldwise_init</code> lets us
+construct a token by supplying those three fields in order.
+<code>ImplicitlyCopyable</code> lets us pass a token around cheaply. Copying the
+view still leaves us looking at the same characters. The <code>Writable</code>
+implementation just below these lines gives us the printout we saw earlier.</p>
+<p>The most interesting word here is <code>origin</code>. The square brackets introduce
+a compile-time parameter. <code>Self.origin</code> refers to that parameter inside
+the definition. Follow it through the signature of <code>tokenize</code>.</p>
+<pre><code class="language-mojo">def tokenize[
+    origin: ImmOrigin, //
+](source: StringSpan[origin]) raises Diagnostic -&gt; List[Token[origin]]:
+</code></pre>
+<p>Mojo infers the parameter before <code>//</code> from the argument. The input view
+and every token in the result carry the same origin. Mojo can check that
+we keep the source alive for as long as those tokens borrow it.</p>
+<p>Imagine reading a line at an interactive prompt, defining <code>square</code> and
+then discarding the line. We&#39;d like to use <code>square</code> on the next line. By
+the time we&#39;ve finished reading the definition we&#39;ll need to own the name
+or keep the text it came from. Keep that question in mind for Chapter 2.</p>
+<h2 id="one-spelling-several-possible-meanings">One spelling, several possible meanings</h2>
+<p>Look at <code>Kind</code> near the top of the lexer.</p>
+<pre><code class="language-mojo">union Kind(ImplicitlyCopyable):
+    case identifier()
+    case keyword()
+    case number()
+    case symbol()
+    case end()
+</code></pre>
+<p>A union lets us say that a value is one of several alternatives. See how
+<code>Token.write_to</code> uses <code>match</code> to choose what to print for each one.
+A <code>-</code> is a symbol. Discovering which expressions it subtracts will be
+someone else&#39;s job.</p>
+<p>Try giving our lexer three ways to write the same number.</p>
+<pre><code class="language-sh">uv run --locked mojo run -I src examples/tokens.mojo &#39;.5 0.5 00.50&#39;
+</code></pre>
+<p>We keep each spelling. A later step will give them the same numerical
+value. For now we only care whether the spellings make sense.</p>
+<h2 id="a-mistake-worth-keeping">A mistake worth keeping</h2>
+<pre><code class="language-sh">uv run --locked mojo run -I src examples/tokens.mojo &#39;1.2.3;&#39;
+</code></pre>
+<pre><code class="language-text">line 1, byte 3: second decimal point
+1.2.3;
+   ^
+</code></pre>
+<p>Why is the caret under the second point? The prefix <code>1.2</code> is fine.
+We can identify the first byte where our attempt to read a decimal
+went wrong. The lexer raises a <a href="../src/kaleidoscope/syntax/diagnostic.mojo">Diagnostic</a>
+with that offset and an explanation. The client supplies the source to
+<code>render</code> when it wants to show the line.</p>
+<p>Try <code># π</code> as a comment. Our scanner skips to the next line feed or the
+end of input. The source is UTF-8, and <code>π</code> occupies two bytes. Outside
+comments our little language uses ASCII tokens. Counts in bytes let us
+slice exactly the original text even after a long comment in Greek.</p>
+<p>The <a href="../tests/test_lexer.mojo">tests</a> give Mojo the same short program
+during compilation and at runtime. They also make the same mistake twice.
+Both times we want the same answer, down to the position of the caret.</p>
+<pre><code class="language-sh">uv run --locked mojo run -I src tests/test_lexer.mojo
+</code></pre>
+<h2 id="four-occurrences">Four occurrences</h2>
+<p>Give the client our whole program on one line.</p>
+<pre><code class="language-sh">uv run --locked mojo run -I src examples/tokens.mojo &#39;def fib(x) if x &lt; 3 then 1 else fib(x-1) + fib(x-2); fib(10);&#39;
+</code></pre>
+<p>The four names begin at bytes 4, 32, 43 and 53. Try changing the first
+one to <code>fibonacci</code>. What happens to the other three positions? Does the
+lexer complain that we have never defined <code>fib</code>?</p>
+<p>Here&#39;s a small exercise. Change the client to count tokens whose text
+equals <code>&quot;fib&quot;</code>. Include <code># fib</code> at the end of the program and try again.
+What would you have counted if you had simply searched the text?</p>
+<p>We have discovered the words. Have we understood the program?</p>
+<pre><code class="language-text">1 + 2 * 3
+</code></pre>
+<p>We can now print all five tokens. To decide whether the answer is seven
+or nine we will have to discover something between them.</p>
+
+<nav class="turn" aria-label="Continue reading">
+<a href="part-i.html">← Building a language</a>
+<a href="02-parser.html">Where does the multiplication belong? →</a>
+</nav>
+</article>
+</main>
+<footer class="wrap"><a href="../index.html">Kaleidoscope</a><button data-contents>Book contents ↑</button></footer>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!doctype html>
+<!-- Generated from 03-interpreter.md by site/render.cjs -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which expressions run? · Kaleidoscope</title>
+<link rel="icon" href="passage/mark.svg">
+<link rel="stylesheet" href="site/book.css">
+<link rel="stylesheet" href="site/reader.css">
+<script defer src="site/nav.js"></script>
+<script defer src="site/reader.js"></script>
+</head>
+<body>
+<header data-book="part"></header>
+<main class="wrap reading">
+<aside><a class="eyebrow" href="part-i.html">Part I <i></i> Interpreter</a>
+<nav aria-label="In this chapter"><a href="#what-does-a-name-mean">What does a name mean?</a>
+<a href="#an-environment">An environment</a>
+<a href="#whose-environment">Whose environment?</a>
+<a href="#a-choice">A choice</a>
+<a href="#three-calls-one-body">Three calls, one body</a>
+<a href="#does-grouping-matter-for-addition">Does grouping matter for addition?</a>
+<a href="#one-more-summand">One more summand</a>
+<a href="#keep-the-interpreter">Keep the interpreter</a></nav>
+<a href="language.html">Language reference</a>
+<a href="03-interpreter.md">Chapter source ↗</a></aside>
+<article>
+<div class="eyebrow"><a href="part-i.html">Building a language</a> <i></i> Chapter 03</div>
+<h1>Which expressions run?</h1>
+<p>In our first chapter we found the name <code>fib</code> four times. One occurrence
+introduces a definition. The other three appear in calls. How many calls
+will we actually make?</p>
+<pre><code class="language-text">def fib(x)
+    if x &lt; 3 then
+        1
+    else
+        fib(x-1) + fib(x-2);
+
+fib(10);
+</code></pre>
+<p>Run it. We&#39;ll build our <a href="../examples/run.mojo">client</a> once so we can give
+it a succession of programs without invoking the Mojo compiler again.</p>
+<pre><code class="language-sh">mkdir -p build
+uv run --locked mojo build --fp-mode contract=off -I src examples/run.mojo -o build/kaleidoscope
+./build/kaleidoscope
+</code></pre>
+<pre><code class="language-text">55.0
+</code></pre>
+<p>We&#39;ve reached the answer on the first page of the book. The decimal point
+is a little clue about the <a href="language.html#meaning">arithmetic</a> we chose.
+The flag asks Mojo to keep multiplication and addition separate. We&#39;ll
+return to why that matters when we <a href="../experiments/specialization/README.md">specialize the interpreter</a>.</p>
+<p>This executable contains our interpreter. It can read a program that we
+hadn&#39;t thought of when we built it. Try changing the final argument to three.</p>
+<pre><code class="language-sh">./build/kaleidoscope &#39;def fib(x) if x &lt; 3 then 1 else fib(x-1) + fib(x-2); fib(3);&#39;
+</code></pre>
+<p>We get <code>2.0</code>. Let&#39;s find out what we just asked our computer to do.</p>
+<h2 id="what-does-a-name-mean">What does a name mean?</h2>
+<p>Consider a smaller program.</p>
+<pre><code class="language-text">def difference(x y) x - y;
+difference(10, 3);
+</code></pre>
+<p>When we reach <code>x - y</code> we need two things. We need to know which parameter
+each name refers to, and we need the values supplied for this particular
+call. We can answer the first question once. The second answer may change
+with every call.</p>
+<p>The <a href="../src/kaleidoscope/resolution.mojo">resolver</a> builds a table indexed
+by expression number. Here is the whole table for this program.</p>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Expression</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td><code>x</code></td>
+<td>Parameter slot 0</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>y</code></td>
+<td>Parameter slot 1</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>#0 - #1</code></td>
+<td>Unused</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>10</code></td>
+<td>Unused</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>3</code></td>
+<td>Unused</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>difference(#3, #4)</code></td>
+<td>Function 0</td>
+</tr>
+</tbody></table>
+<p>How can we tell whether zero means a function or a parameter? Look at
+the expression that asked the question. A bare name looks up a parameter
+in the current definition. A call looks up a function in the whole program.
+We use <code>-1</code> for unused entries and never consult them.</p>
+<p>The parser collected all the definitions before we began resolving names.
+That means two functions can refer to each other. Try writing one function
+that asks whether a number is even by asking another whether its predecessor
+is odd. Give each a base case at zero.</p>
+<p>The resolver also checks for repeated declarations, checks argument counts
+and verifies that child references stay inside their body and precede their
+parent. For this small language a scan of the definitions is enough to find
+a name. If our programs grow, we can change the lookup strategy without
+changing the evaluator.</p>
+<p>After <code>resolve(parse(source))</code>, the <code>Resolved</code> value owns both the program
+and its table. Treat them as a pair. If you change the syntax, resolve it
+again. The table belongs to that particular numbering of those expressions.</p>
+<h2 id="an-environment">An environment</h2>
+<p>The call to <code>difference</code> creates a list of values.</p>
+<pre><code class="language-text">slot       0       1
+value     10.0    3.0
+</code></pre>
+<p>We call this list an <strong>environment</strong>. Together with the resolved program
+and an expression number, it tells us enough to start evaluating.</p>
+<p>Open <a href="../src/kaleidoscope/interpreter.mojo">interpreter.mojo</a> at <code>_eval</code>.
+Here are its first three cases.</p>
+<pre><code class="language-mojo">case .number(value):
+    return value
+case .variable(_):
+    return env[p.targets[i]]
+case .binary(op, left, right):
+    var a = _eval(p, left, env)
+    var b = _eval(p, right, env)
+    return _apply(op, a, b)
+</code></pre>
+<p>The underscore says we have no further use for the spelling. To evaluate
+<code>#2</code> we read slot zero, read slot one and subtract. Value seven returns to
+the caller.</p>
+<p>There is a small piece of mathematics in this code. Write <span class="math">ρ</span> for
+the environment and <span class="math">⟦e⟧<sub>ρ</sub></span> for the result of
+evaluating <span class="math">e</span>. In the case of subtraction we have</p>
+<p><span class="equation">⟦e₁ − e₂⟧<sub>ρ</sub> = round<sub>64</sub>(⟦e₁⟧<sub>ρ</sub> − ⟦e₂⟧<sub>ρ</sub>)</span></p>
+<p>for finite operands, when both computations return. Their order is explicit
+in the Mojo code. The equation alone leaves that choice open.</p>
+<h2 id="whose-environment">Whose environment?</h2>
+<p>A call is the first place we need two environments at once.</p>
+<pre><code class="language-mojo">case .call(_, arguments):
+    var values = List[Float64]()
+    for arg in arguments:
+        values.append(_eval(p, arg, env))
+    var body = p.program.functions[p.targets[i]].body
+    return _eval(p, body, values)
+</code></pre>
+<p>Imagine <code>x</code> is three when we encounter <code>fib(x-1)</code>. We want the old value
+of <code>x</code> while we compute the argument. Then we want a new <code>x</code> equal to two
+while we evaluate the body. When we come back to compute <code>fib(x-2)</code>,
+which value of <code>x</code> should we use?</p>
+<p>Each invocation owns its list of new values and lends it to the next
+invocation. The caller&#39;s environment is still there when the recursive
+call returns. This little division of ownership gives us the original
+three precisely when we need it.</p>
+<h2 id="a-choice">A choice</h2>
+<p>Here is a program that invites disaster.</p>
+<pre><code class="language-sh">./build/kaleidoscope &#39;def forever(x) forever(x); if 1 then 7 else forever(0);&#39;
+</code></pre>
+<p>What would happen if we evaluated all three children of the conditional
+before deciding which result to return?</p>
+<p>Our interpreter prints <code>7.0</code>. The last case we need to understand is</p>
+<pre><code class="language-mojo">case .conditional(condition, yes, no):
+    if _eval(p, condition, env) != 0:
+        return _eval(p, yes, env)
+    return _eval(p, no, env)
+</code></pre>
+<p>A comparison returns one or zero. Any number different from zero counts
+as true. A conditional evaluates its condition and then exactly one arm.
+A call evaluates every argument before entering the body. A function with
+three ordinary parameters would have a hard time implementing our <code>if</code>.</p>
+<p>Now remove the definition of the function in the unselected arm.</p>
+<pre><code class="language-sh">./build/kaleidoscope &#39;if 1 then 7 else missing(0);&#39;
+</code></pre>
+<pre><code class="language-text">line 1, byte 17: undefined function &#39;missing&#39;
+if 1 then 7 else missing(0);
+                 ^
+</code></pre>
+<p>We checked both arms for meaning before we executed either one.</p>
+<h2 id="three-calls-one-body">Three calls, one body</h2>
+<p>Return to the numbered tree from <a href="02-parser.html">Chapter 2</a>. The root of
+the body is <code>#13</code>. Change only the final literal from ten to three.</p>
+<pre><code class="language-text">fib(3)    #13     3 &lt; 3 is false   choose #12
+  fib(2)  #13     2 &lt; 3 is true    choose #3    → 1
+  fib(1)  #13     1 &lt; 3 is true    choose #3    → 1
+          #12     1 + 1                         → 2
+</code></pre>
+<p>The same expression number appears three times with three different
+environments. Now count calls instead of additions. Each base case
+makes one call counting itself. Each larger input contributes one plus
+the counts for its two children. From one through ten we get</p>
+<pre><code class="language-text">1  1  3  5  9  15  25  41  67  109
+</code></pre>
+<p>Four occurrences of a word. Three places to make a call. A hundred and
+nine actual invocations for <code>fib(10)</code>.</p>
+<h2 id="does-grouping-matter-for-addition">Does grouping matter for addition?</h2>
+<p>The two leaves of <code>fib(3)</code> are ones. Substitute the arithmetic it performs
+into <code>x + fib(3)</code>, giving <code>x + (1 + 1)</code>. Can we move the parentheses?</p>
+<p>Compare the following two programs. Both pass the same value to
+<code>advance</code>. Its type is <code>Float64</code> and its value is <span class="math">2<sup>53</sup></span>,
+or <span class="math">9,007,199,254,740,992</span>.</p>
+<pre><code class="language-sh">./build/kaleidoscope &#39;def fib(x) if x &lt; 3 then 1 else fib(x-1)+fib(x-2); def advance(x) if x &lt; x + fib(3) then 7 else 9; advance(9007199254740992);&#39;
+./build/kaleidoscope &#39;def advance(x) if x &lt; (x + 1) + 1 then 7 else 9; advance(9007199254740992);&#39;
+</code></pre>
+<p>The answers are <code>7.0</code> and <code>9.0</code>. Find the next representable number above
+our argument.</p>
+<pre><code class="language-text">9007199254740992          9007199254740994
+       ●────────────┬────────────●
+             halfway (+1)
+</code></pre>
+<p>Adding two takes us exactly to the next number. Adding one lands halfway.
+The tie breaks toward the even last significand bit, which here takes us
+back to where we started. Add one again and we face the same tie.</p>
+<p>We have changed which branch runs by changing the shape of a tree.</p>
+<h2 id="one-more-summand">One more summand</h2>
+<p>Change the three in <code>x + fib(3)</code> to a four. Now follow the two additions
+inside <code>fib(4)</code>. What tree have we just built?</p>
+<p>In <a href="passage/index.html">The shape of a sum</a>, you can watch the calls turn
+into additions, drag an edge of the tree and discover a pentagon.
+In <strong>Spacing</strong>, follow a single point as a grid of eight numbers doubles
+in width. Where the first two rows meet, 16 has neighbours 15 and 18.
+Find that same pattern at <span class="math">2<sup>53</sup></span> in <code>Float64</code>. Open
+<code>book/passage/index.html</code> in a browser from your checkout.</p>
+<p>Two of the trees in the last experiment give the exact answer. Can you
+get from one to the other, keeping the answer exact at every step?
+You can also <a href="../experiments/reassociation/README.md#run-the-diagram">reproduce the five computations</a>
+using the executable you just built.</p>
+<h2 id="keep-the-interpreter">Keep the interpreter</h2>
+<p>You can also supply the input from Mojo. The <a href="../tests/test_interpreter.mojo">interpreter tests</a>
+use <code>call</code> to run a named function several times after a single parse and
+resolution. The <a href="../tests/test_resolution.mojo">resolution tests</a> let you
+inspect what was known before the first argument arrived.</p>
+<p>The implementation is meant for small examples. Deep trees and recursive
+calls use the host stack. A divergent call such as <code>forever(0)</code> on its own
+can exhaust it. Keep the example above in its unselected arm.</p>
+<p>Look again at <code>#13</code>. We&#39;ll need to compare <code>x</code> with three each time we
+run the function. Must we also look up the number of the expression that
+performs the comparison each time?</p>
+<p>In Part II we&#39;ll begin turning expressions into instructions. In Part IV
+we&#39;ll return to this very interpreter and ask how much work Mojo can do
+before we even supply <code>x</code>.</p>
+
+<nav class="turn" aria-label="Continue reading">
+<a href="02-parser.html">← Where does the multiplication belong?</a>
+<a href="passage/index.html">The shape of a sum →</a>
+</nav>
+</article>
+</main>
+<footer class="wrap"><a href="../index.html">Kaleidoscope</a><button data-contents>Book contents ↑</button></footer>
+</body>
+</html>
