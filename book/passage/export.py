@@ -11,6 +11,9 @@ OUT = HERE.parents[1] / "build/the-shape-of-a-sum.html"
 
 def main():
     page = (HERE / "index.html").read_text()
+    page = re.sub(r"<!-- book-only -->.*?<!-- /book-only -->", "", page, flags=re.S)
+    page = page.replace('href="../../index.html"', 'href="#calls"')
+    page = page.replace('<a href="../part-i.html">Part I</a>', 'Part I')
     page = page.replace('<html lang="en">', '<html lang="en" data-portable>')
     icon = b64encode((HERE / "mark.svg").read_bytes()).decode("ascii")
     page = page.replace('"mark.svg"', f'"data:image/svg+xml;base64,{icon}"')

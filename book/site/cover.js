@@ -57,6 +57,10 @@
   }
   function choose(i) { pause();show(i); }
   stops.forEach((el,i)=>{
+    // Include the blank space between each glyph and its label in the hit area.
+    const {x,y,width,height}=el.getBBox();
+    const padding=Math.max(4,(58-height)/2);
+    el.insertAdjacentHTML("afterbegin",`<rect x="${x-6}" y="${y-padding}" width="${width+12}" height="${height+2*padding}" fill="transparent"/>`);
     el.onclick=()=>choose(i);
     el.onkeydown=e=>{
       if (e.key==="Enter"||e.key===" ") { e.preventDefault();choose(i); }

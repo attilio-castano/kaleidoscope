@@ -28,6 +28,17 @@ nav [aria-current]::before { content:""; border-radius:50%; background:currentCo
 .utilities { gap:24px; font-size:14px }
 .utilities button { height:44px; gap:8px }
 #contents { border-left:1px solid var(--rule); padding-left:22px; height:24px }
+.afterword { border-top:1px solid var(--rule); margin:32px 0 14px; padding-top:26px }
+.afterword .kicker { margin-bottom:12px }
+.afterword a { display:block; padding:7px 0; font-size:15px; text-decoration:none; color:var(--blue) }
+@media(max-width:1100px) {
+ .utilities [data-contents] span { display:none }
+}
+@media(max-width:380px) {
+ .utilities button#source svg { display:none }
+ .mast .utilities { gap:12px }
+ .mast #contents { padding-left:9px }
+}
 #progress { position:absolute; left:0; bottom:-1px; height:2px; background:var(--blue); width:0 }
 main { width:min(89%,1296px); margin:auto; display:grid; grid-template-columns:39% 55%; column-gap:6% }
 article { grid-area:1 / 1; min-width:0 }

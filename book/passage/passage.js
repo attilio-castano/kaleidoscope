@@ -359,7 +359,7 @@
     scene=which;stop();
     $("figNo").textContent="0"+(which+1);
     $("figTitle").textContent=scene===4 && ruler?"Float64 spacing":titles[scene];
-    all("nav a").forEach((el,i,links)=>{
+    all(".mast nav a").forEach((el,i,links)=>{
       if (i===Math.min(which,links.length-1)) el.setAttribute("aria-current","step");
       else el.removeAttribute("aria-current");
     });
@@ -550,7 +550,7 @@
       <div class="square" id="square" aria-live="polite"></div>
       <p>Change the tree. The answer changes. Yet the two routes around each square agree, even with rounding. That’s exactly how we defined evaluation.</p>
       <p>The pentagon asks a different question. May we forget all the parentheses? That would require associativity. Our square never asked for it.</p>
-      ${reference("../free-algebra.md","Read the proof of the universal property")}`);
+      ${reference("../free-algebra.html","Read the proof of the universal property")}`);
     all("#pair button").forEach(b=>b.onclick=()=>runSquare(+b.dataset.value));
     runSquare(0);
   };
@@ -603,6 +603,7 @@
       <p class="formula">${c.steps[0].sum} → ${c.steps[0].value}</p>
       <p>B makes the same rounding decision. Adding 6 all at once rounds up again, giving ${b.value}. In C, adding 5 and then 1 loses a unit each time. We’re back at ${a.value}, exactly.</p>`);
   };
+  document.querySelector("[data-contents]")?.addEventListener("click",stop);
   $("contents").onclick=()=>{
     open("In this passage",sections.map((s,i)=>`<a href="#${s.id}">0${i+1} 　${titles[i]}</a>`+
       (s.id==="spacing"?'<a href="#float64">05 　Float64 spacing</a>':"")).join("")+
@@ -633,7 +634,7 @@
       <button id="copy" class="action">Copy program</button>
       <p>Run from the repository root after setup. Pass the program as a single quoted argument.</p>
       <pre>uv run --locked mojo run --fp-mode contract=off -I src examples/run.mojo '…'</pre>
-      ${reference("../03-interpreter.md","Read Chapter 3")}
+      ${reference("../03-interpreter.html","Read Chapter 3")}
       ${reference("./README.md","How the figures are checked")}`);
     $("copy").onclick=async e=>{
       try {await navigator.clipboard.writeText($("snippet").textContent);e.target.textContent="Copied"}
