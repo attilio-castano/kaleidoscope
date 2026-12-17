@@ -219,6 +219,16 @@ is a question we still need to answer. Which definition should run?
 We will eventually reach `#13` by looking up that definition. We can
 do this as many times as we like without adding a single node to the tree.
 
+Remember the `+` at byte 65 in the indented program? On its left
+we've finished building `fib(x-1)`. On its right we have `fib(x-2)`.
+Watch the two calls become children of a single node.
+
+<!-- plus -->
+
+`#12 = #7 + #11`. The 65 was a position in the text. The 12 is a
+position in a list of expressions. Put the whole program on one line,
+as we did above. Which number changes?
+
 The parser can even print `def f(x) missing(x);`. The call has the right
 shape. In the next chapter we'll discover whether it has a meaning.
 

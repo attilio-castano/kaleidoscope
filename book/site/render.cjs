@@ -76,6 +76,11 @@ ${yoneda}
   html=html.replace(/href="(01-lexer|02-parser|03-interpreter|free-algebra|language)\.md/g,'href="$1.html')
     .replaceAll('href="passage/README.md"','href="passage/index.html"');
   const scanner=slug==="01-lexer";
+  const plus=scanner||parser||interpreter;
+  if(plus) {
+    if(!html.includes("<!-- plus -->")) throw Error("Missing plus sign in "+slug);
+    html=html.replace("<!-- plus -->",`<figure hidden id="plus" data-chapter="${Number(slug.slice(0,2))}" aria-label="Follow the plus sign in Fibonacci"></figure>`);
+  }
   if(interpreter) {
     html=html.replace(/<!-- run:([a-z]+) -->([\s\S]*?)<!-- \/run -->/g,(_,id,fallback)=>
       `<figure hidden class="ev" id="ev-${id}"></figure>\n<div class="ev-fallback">${fallback.trim()}</div>`);
@@ -119,16 +124,19 @@ ${study.figures()}
 <link rel="icon" href="passage/mark.svg">
 <link rel="stylesheet" href="site/book.css">
 <link rel="stylesheet" href="site/reader.css">
-${interpreter?`${study.stylesheet()}
-<link rel="stylesheet" href="site/interpreter.css">
+${plus?`<link rel="stylesheet" href="site/plus.css">
+<script defer src="site/record.js"></script>
 <script defer src="passage/sums.js"></script>
 <script defer src="site/frames.js"></script>
 <script defer src="site/execution.js"></script>
+<script defer src="site/fibonacci.js"></script>
+<script defer src="site/plus.js"></script>
+`:""}${interpreter?`${study.stylesheet()}
+<link rel="stylesheet" href="site/interpreter.css">
 <script defer src="site/interpreter.js"></script>
 `:""}${parser?`<link rel="stylesheet" href="site/parser.css">
 <script defer src="site/scan.js"></script>
 <script defer src="site/trees.js"></script>
-<script defer src="site/record.js"></script>
 <script defer src="site/parser.js"></script>
 `:""}${scanner?`<link rel="stylesheet" href="site/lexer.css">
 <script defer src="site/scan.js"></script>
@@ -143,7 +151,8 @@ ${interpreter?`<script defer src="passage/figure.js"></script>
 ${interpreter?"<main>\n<div":"<main"} class="wrap reading">
 <aside><a class="eyebrow" href="part-i.html">Part I <i></i> ${subject}</a>
 <nav aria-label="In this chapter">${contents.join("\n")}</nav>
-<a href="language.html">Language reference</a>${mojo?`
+${plus?`<a class="pl-shortcut" href="#plus"><span class="pl-mark">+</span> Follow the plus</a>
+`:""}<a href="language.html">Language reference</a>${mojo?`
 <a href="${mojo}">Mojo source ↗</a>`:""}
 <a href="${slug}.md">Chapter source ↗</a></aside>
 <article>

@@ -69,6 +69,22 @@ first left off. The length of a token is the difference of those positions.
 There's a small gift for the parser at the end. If it wants one more
 expression after the last character, we have a place to point.
 
+## A single plus sign
+
+Go back to the indented program. Let your eye travel one character
+past the space after `fib(x-1)`. There it is. The only `+` in the
+whole program.
+
+<!-- plus -->
+
+Our lexer gives it one byte, from 65 up to 66. It gives the `-`
+inside each call the same kind of token, a symbol. It has no idea
+how often we'll add or subtract.
+
+Keep an eye on that `+`. We'll meet it again in each chapter.
+
+## Inside the client
+
 Open [tokens.mojo](../examples/tokens.mojo). Here is the heart of it.
 
 ```mojo

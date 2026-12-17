@@ -8,6 +8,13 @@
 <link rel="icon" href="passage/mark.svg">
 <link rel="stylesheet" href="site/book.css">
 <link rel="stylesheet" href="site/reader.css">
+<link rel="stylesheet" href="site/plus.css">
+<script defer src="site/record.js"></script>
+<script defer src="passage/sums.js"></script>
+<script defer src="site/frames.js"></script>
+<script defer src="site/execution.js"></script>
+<script defer src="site/fibonacci.js"></script>
+<script defer src="site/plus.js"></script>
 <link rel="stylesheet" href="site/lexer.css">
 <script defer src="site/scan.js"></script>
 <script defer src="site/lexer.js"></script>
@@ -19,11 +26,14 @@
 <main class="wrap reading">
 <aside><a class="eyebrow" href="part-i.html">Part I <i></i> Lexer</a>
 <nav aria-label="In this chapter"><a href="#our-first-client">Our first client</a>
+<a href="#a-single-plus-sign">A single plus sign</a>
+<a href="#inside-the-client">Inside the client</a>
 <a href="#a-word-for-a-word">A word for a word</a>
 <a href="#who-owns-the-name">Who owns the name?</a>
 <a href="#one-spelling-several-possible-meanings">One spelling, several possible meanings</a>
 <a href="#a-mistake-worth-keeping">A mistake worth keeping</a>
 <a href="#four-occurrences">Four occurrences</a></nav>
+<a class="pl-shortcut" href="#plus"><span class="pl-mark">+</span> Follow the plus</a>
 <a href="language.html">Language reference</a>
 <a href="../src/kaleidoscope/syntax/lexer.mojo">Mojo source ↗</a>
 <a href="01-lexer.md">Chapter source ↗</a></aside>
@@ -128,6 +138,17 @@ just before three spell a name. The next token begins exactly where the
 first left off. The length of a token is the difference of those positions.</p>
 <p>There&#39;s a small gift for the parser at the end. If it wants one more
 expression after the last character, we have a place to point.</p>
+<h2 id="a-single-plus-sign">A single plus sign</h2>
+<p>Go back to the indented program. Let your eye travel one character
+past the space after <code>fib(x-1)</code>. There it is. The only <code>+</code> in the
+whole program.</p>
+<figure hidden id="plus" data-chapter="1" aria-label="Follow the plus sign in Fibonacci"></figure>
+
+<p>Our lexer gives it one byte, from 65 up to 66. It gives the <code>-</code>
+inside each call the same kind of token, a symbol. It has no idea
+how often we&#39;ll add or subtract.</p>
+<p>Keep an eye on that <code>+</code>. We&#39;ll meet it again in each chapter.</p>
+<h2 id="inside-the-client">Inside the client</h2>
 <p>Open <a href="../examples/tokens.mojo">tokens.mojo</a>. Here is the heart of it.</p>
 <pre><code class="language-mojo">for token in tokenize(source):
     print(token)

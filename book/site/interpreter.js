@@ -322,6 +322,17 @@
     }
     field.oninput=reset;
     reset();
+    // A link from any blue + in the opening map selects its actual
+    // return, including the right environment when arguments repeat.
+    const addition=Number(new URLSearchParams(location.search).get("addition"));
+    if(location.hash==="#ev-calls"&&Number.isInteger(addition)&&addition>0) {
+      const hit=fibonacciMap(Execution.trace(10)).additions[addition-1];
+      if(hit) {
+        field.value=10;
+        reset();
+        track.go(trace.calls[hit.id].finish);
+      }
+    }
   }
 
   function advance() {

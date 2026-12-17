@@ -5,6 +5,7 @@
   const home=url("index.html");
   const pages=[
     ["I","Building a language","part-i.html"],
+    ["+","Follow the plus","01-lexer.html#plus"],
     ["01","Where does a word end?","01-lexer.html"],
     ["02","Where does the multiplication belong?","02-parser.html"],
     ["↳","The universal property","02-parser.html#the-universal-property"],

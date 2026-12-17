@@ -8,6 +8,13 @@
 <link rel="icon" href="passage/mark.svg">
 <link rel="stylesheet" href="site/book.css">
 <link rel="stylesheet" href="site/reader.css">
+<link rel="stylesheet" href="site/plus.css">
+<script defer src="site/record.js"></script>
+<script defer src="passage/sums.js"></script>
+<script defer src="site/frames.js"></script>
+<script defer src="site/execution.js"></script>
+<script defer src="site/fibonacci.js"></script>
+<script defer src="site/plus.js"></script>
 <style>
 #study {
 /* The column of text and the drawing share one sheet. */
@@ -251,9 +258,6 @@ html.still { scroll-behavior:auto }
 }
 </style>
 <link rel="stylesheet" href="site/interpreter.css">
-<script defer src="passage/sums.js"></script>
-<script defer src="site/frames.js"></script>
-<script defer src="site/execution.js"></script>
 <script defer src="site/interpreter.js"></script>
 <script defer src="site/nav.js"></script>
 <script defer src="site/reader.js"></script>
@@ -270,10 +274,12 @@ html.still { scroll-behavior:auto }
 <a href="#an-environment">An environment</a>
 <a href="#whose-environment">Whose environment?</a>
 <a href="#one-body-many-calls">One body, many calls</a>
+<a href="#how-often-did-we-add">How often did we add?</a>
 <a href="#does-grouping-matter-for-addition">Does grouping matter for addition?</a>
 <a href="#one-more-summand">One more summand</a>
 <a href="#study">The shape of a sum</a>
 <a href="#keep-the-interpreter">Keep the interpreter</a></nav>
+<a class="pl-shortcut" href="#plus"><span class="pl-mark">+</span> Follow the plus</a>
 <a href="language.html">Language reference</a>
 <a href="../src/kaleidoscope/interpreter.mojo">Mojo source ↗</a>
 <a href="03-interpreter.md">Chapter source ↗</a></aside>
@@ -488,6 +494,17 @@ the counts for its two children. From one through ten we get</p>
 </code></pre>
 <p>Four occurrences of a word. Three places to make a call. A hundred and
 nine actual invocations for <code>fib(10)</code>.</p>
+<h2 id="how-often-did-we-add">How often did we add?</h2>
+<p>One <code>+</code> at byte 65. One addition at <code>#12</code>. If we enter <code>#13</code> a
+hundred and nine times, how often do we reach the addition?</p>
+<figure hidden id="plus" data-chapter="3" aria-label="Follow the plus sign in Fibonacci"></figure>
+
+<p>Each blue branch point in the opening picture was a visit to <code>#12</code>.
+Each of the 55 leaves returned one. Every addition combines two
+answers into one, so getting from 55 answers down to one took 54
+additions. Pick any of them and follow its return to the caller.</p>
+<p>Now follow the left calls down to <code>fib(4)</code>. You&#39;ll find two
+additions there. Go one call deeper, to <code>fib(3)</code>, and there&#39;s just one.</p>
 <h2 id="does-grouping-matter-for-addition">Does grouping matter for addition?</h2>
 <p>The two leaves of <code>fib(3)</code> are ones. Substitute the arithmetic it performs
 into <code>x + fib(3)</code>, giving <code>x + (1 + 1)</code>. Can we move the parentheses?</p>

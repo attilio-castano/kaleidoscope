@@ -8,10 +8,16 @@
 <link rel="icon" href="passage/mark.svg">
 <link rel="stylesheet" href="site/book.css">
 <link rel="stylesheet" href="site/reader.css">
+<link rel="stylesheet" href="site/plus.css">
+<script defer src="site/record.js"></script>
+<script defer src="passage/sums.js"></script>
+<script defer src="site/frames.js"></script>
+<script defer src="site/execution.js"></script>
+<script defer src="site/fibonacci.js"></script>
+<script defer src="site/plus.js"></script>
 <link rel="stylesheet" href="site/parser.css">
 <script defer src="site/scan.js"></script>
 <script defer src="site/trees.js"></script>
-<script defer src="site/record.js"></script>
 <script defer src="site/parser.js"></script>
 <script defer src="site/nav.js"></script>
 <script defer src="site/reader.js"></script>
@@ -28,6 +34,7 @@
 <a href="#what-can-a-tree-mean">What can a tree mean?</a>
 <a href="#the-universal-property">The universal property</a>
 <a href="#what-may-we-forget">What may we forget?</a></nav>
+<a class="pl-shortcut" href="#plus"><span class="pl-mark">+</span> Follow the plus</a>
 <a href="language.html">Language reference</a>
 <a href="../src/kaleidoscope/syntax/parser.mojo">Mojo source ↗</a>
 <a href="02-parser.md">Chapter source ↗</a></aside>
@@ -235,6 +242,14 @@ result = #15
 is a question we still need to answer. Which definition should run?
 We will eventually reach <code>#13</code> by looking up that definition. We can
 do this as many times as we like without adding a single node to the tree.</p>
+<p>Remember the <code>+</code> at byte 65 in the indented program? On its left
+we&#39;ve finished building <code>fib(x-1)</code>. On its right we have <code>fib(x-2)</code>.
+Watch the two calls become children of a single node.</p>
+<figure hidden id="plus" data-chapter="2" aria-label="Follow the plus sign in Fibonacci"></figure>
+
+<p><code>#12 = #7 + #11</code>. The 65 was a position in the text. The 12 is a
+position in a list of expressions. Put the whole program on one line,
+as we did above. Which number changes?</p>
 <p>The parser can even print <code>def f(x) missing(x);</code>. The call has the right
 shape. In the next chapter we&#39;ll discover whether it has a meaning.</p>
 <h2 id="leave-an-operand-out">Leave an operand out</h2>

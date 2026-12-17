@@ -259,6 +259,21 @@ the counts for its two children. From one through ten we get
 Four occurrences of a word. Three places to make a call. A hundred and
 nine actual invocations for `fib(10)`.
 
+## How often did we add?
+
+One `+` at byte 65. One addition at `#12`. If we enter `#13` a
+hundred and nine times, how often do we reach the addition?
+
+<!-- plus -->
+
+Each blue branch point in the opening picture was a visit to `#12`.
+Each of the 55 leaves returned one. Every addition combines two
+answers into one, so getting from 55 answers down to one took 54
+additions. Pick any of them and follow its return to the caller.
+
+Now follow the left calls down to `fib(4)`. You'll find two
+additions there. Go one call deeper, to `fib(3)`, and there's just one.
+
 ## Does grouping matter for addition?
 
 The two leaves of `fib(3)` are ones. Substitute the arithmetic it performs
