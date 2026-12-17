@@ -79,6 +79,9 @@ ${yoneda}
   const plus=scanner||parser||interpreter;
   if(plus) {
     if(!html.includes("<!-- plus -->")) throw Error("Missing plus sign in "+slug);
+    // Keep the character itself in the code so copying the source still works.
+    html=html.replaceAll("fib(x-1) + fib(x-2);",
+      'fib(x-1) <a class="pl-glyph" href="#plus" aria-label="Follow the plus">+</a> fib(x-2);');
     html=html.replace("<!-- plus -->",`<figure hidden id="plus" data-chapter="${Number(slug.slice(0,2))}" aria-label="Follow the plus sign in Fibonacci"></figure>`);
   }
   if(interpreter) {

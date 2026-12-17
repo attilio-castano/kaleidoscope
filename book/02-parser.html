@@ -224,7 +224,7 @@ We have chosen <em>left associativity</em>. What would happen if you removed
 minus. Compare <code>(8 - 3) - 2</code> with <code>8 - (3 - 2)</code>. The small change in our
 parser changes the answer from three to seven.</p>
 <h2 id="how-can-a-finite-tree-contain-recursion">How can a finite tree contain recursion?</h2>
-<pre><code class="language-sh">uv run --locked mojo run -I src examples/tree.mojo &#39;def fib(x) if x &lt; 3 then 1 else fib(x-1) + fib(x-2); fib(10);&#39;
+<pre><code class="language-sh">uv run --locked mojo run -I src examples/tree.mojo &#39;def fib(x) if x &lt; 3 then 1 else fib(x-1) <a class="pl-glyph" href="#plus" aria-label="Follow the plus">+</a> fib(x-2); fib(10);&#39;
 </code></pre>
 <p>Find these lines amid the output.</p>
 <figure hidden class="tree-demo" id="recursion"></figure>

@@ -20,8 +20,9 @@ function figures() {
         <p>Five calls. Three ones. Where does a pentagon enter the picture?</p>
       </div>
       <div class="body">
-        <p>Follow the same body, #13, through all five calls of <i>fib</i>(4). This time watch the plus sign. How often do we reach it?</p>
+        <p>Here are those five calls again. Watch for the two returns that reach the plus sign at #12. Which comes first?</p>
         <pre id="code"`)
+    .replace("<strong>+</strong>",'<a class="pl-glyph" href="#plus" aria-label="Trace this plus back through the chapters">+</a>')
     .replace(/<!-- book-only -->[\s\S]*?<!-- \/book-only -->/,`<a class="next" href="#keep-the-interpreter">Return to the interpreter</a>`)
     .replace("Back to the beginning","Back to the five calls")}
 </div>`;

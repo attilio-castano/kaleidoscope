@@ -4,6 +4,12 @@ Open [index.html](../../index.html) from the unpacked repository in a browser wi
 
 Press play on the cover, then [begin Part I](../part-i.html). Select the `+` in the program. Move the slider from 10 to 4. You should see 54 additions become two. Select a circle to trace its path back to the first call. With the keyboard, tab into the figure and use the arrow keys to move through calls in execution order.
 
+## Follow the plus
+
+The sign on the cover opens [the highlighted call tree](../part-i.html#plus). Follow it from [a token](../01-lexer.html#plus) to [a node](../02-parser.html#plus) to [the 54 additions](../03-interpreter.html#plus). Each chapter opens the same [reversible drawing](plus.js) one step further along. The timeline takes you through all six scenes. Under **Calls**, use the addition slider or pick a node to trace its return in the interpreter.
+
+The byte offset belongs to the indented source in [record.js](record.js). The compact command-line version has different offsets. Both parse the same addition at `#12`. [fibonacci.js](fibonacci.js) places the invocations on the same spokes in both views. Calls are numbered on entry. Additions are numbered as their operands finish, so the first call performs the last addition. The first `fib(4)` subtree supplies the two additions that open the sum passage. The extra outer `+` comes from `x + fib(4)`.
+
 ## Where to make changes
 
 - [The homepage](../../index.html) holds the five-part outline and the diagram. [cover.js](cover.js) connects the interpreter path to the program. The dashed paths open the outlines for Parts II and IV.
@@ -90,7 +96,8 @@ node book/site/browser.cjs
 node book/site/lexer-browser.cjs
 node book/site/parser-browser.cjs
 node book/site/interpreter-browser.cjs
+node book/site/plus-browser.cjs
 node book/passage/browser.cjs book/03-interpreter.html
 ```
 
-The book walkthrough blocks network requests, checks local links and horizontal overflow, and follows the reading path from the cover through Part I and back. The lexer walkthrough tests the pause at byte 3, both predictions, reversible motion, editable examples and the Mojo view. The parser walkthrough covers grouping, list numbering, recursive calls, diagnostics, the four readings, the square and the static fallback. The interpreter walkthrough exercises all seven chapter figures, the handoff to the passage and the return to the proof. The last command replays the passage inside the chapter. See the [essay checks](../passage/README.md) for numerical comparisons and the standalone edition.
+The book walkthrough blocks network requests, checks local links and horizontal overflow, and follows the reading path from the cover through Part I and back. The lexer walkthrough tests the pause at byte 3, both predictions, reversible motion, editable examples and the Mojo view. The parser walkthrough covers grouping, list numbering, recursive calls, diagnostics, the four readings, the square and the static fallback. The interpreter walkthrough exercises the two floating-point squares, the handoff to the passage and the return to the proof. The plus walkthrough checks every addition and the round trip from the cover. The last command replays the passage inside the chapter. See the [essay checks](../passage/README.md) for numerical comparisons and the standalone edition.

@@ -276,8 +276,10 @@ additions there. Go one call deeper, to `fib(3)`, and there's just one.
 
 ## Does grouping matter for addition?
 
-The two leaves of `fib(3)` are ones. Substitute the arithmetic it performs
-into `x + fib(3)`, giving `x + (1 + 1)`. Can we move the parentheses?
+Put a **new** `+` beside our call. In `x + fib(3)`, the outer addition
+is the one we just wrote. The inner one is our old friend at `#12`.
+Substitute the work it does and we get `x + (1 + 1)`. Can we move the
+parentheses?
 
 Try it first with `x` equal to four. Then keep the type `Float64`
 and change the **value** to $2^{53}$, or $9{,}007{,}199{,}254{,}740{,}992$.
@@ -436,6 +438,11 @@ can exhaust it. Keep the example above in its unselected arm.
 Look again at `#13`. We'll need to compare `x` with three each time we
 run the function. Must we also look up the number of the expression that
 performs the comparison each time?
+
+Return to [the plus sign on the first page](../index.html#plus).
+We know where the interpreter finds it, which values reach it and
+even how a compiler could get the wrong answer by moving it.
+Where will we find it when the interpreter is gone?
 
 In Part II we'll begin turning expressions into instructions. In Part IV
 we'll return to this very interpreter and ask how much work Mojo can do

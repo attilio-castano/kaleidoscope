@@ -6,7 +6,7 @@
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
   const scenes=[
     ["One program","The source asks for fib(10)."],
-    ["From characters to tokens",`The lexer finds ${tokens.length-1} tokens. Four of them say fib.`],
+    ["From characters to tokens",`The lexer finds ${tokens.length-1} tokens. Four say fib. Just one says +.`],
     ["A finite syntax tree","The + joins two calls, fib(x−1) on the left and fib(x−2) on the right."],
     ["Names find their definitions","Three places call fib. All three point to the same definition."],
     ["One body, many calls","The interpreter starts with x = 10. Each new call gets its own x."],
@@ -94,6 +94,11 @@
     tick();
   };
   function reveal() {
+    if(location.hash==="#plus") {
+      choose(2);
+      $("description").innerHTML="<b>Byte 65 → #12 → 54 additions</b><small>We know what the interpreter does. Where will the two compilers put the addition?</small>";
+      return;
+    }
     if (!/^#part-[1-5]$/.test(location.hash)) return;
     const panel=$(location.hash.slice(1));
     panel.open=true;

@@ -53,6 +53,8 @@
 
   function syntax(t) {
     const drop=ease(t),join=ease(t-1);
+    const tokenInk=1-ease((t-1)/.45);
+    const treeInk=ease((t-1.48)/.52);
     const rootY=mix(mix(125,216,drop),87,join);
     const wingY=mix(216,263,join);
     let shapes="",letters="";
@@ -66,13 +68,13 @@
     }
     let out=g(0,0,line("M35 70H605","pl-tick")+shapes+
       text(50,42,start,20,"pl-muted")+text(590,42,endByte-1,20,"pl-muted")+
-      text(320,42,plus[0],23,"pl-accent")+line("M314 71h12l-6 9Z","pl-accent"),1-join);
+      text(320,42,plus[0],23,"pl-accent")+line("M314 71h12l-6 9Z","pl-accent"),tokenInk);
     out+=g(0,0,guide(320,87,67)+text(320,28,"#12",22,"pl-accent")+
       [0,1].map(i=>{
         const x=i?478:162;
         return line(link([320,rootY],[x,wingY]))+rect(x,wingY,224,66,15)+
           text(x,wingY+63,i?"#11":"#7",22,"pl-accent");
-      }).join(""),join);
+      }).join(""),treeInk);
     for(const [a,b] of row) {
       if(a===plus[0])continue;
       const tokenX=at((a+b-1)/2);
@@ -81,7 +83,7 @@
       const middle=side?endByte-4.5:start+3.5;
       const landing=ease((t-.012*(a-start))/.8);
       const y=mix(mix(125,216,landing),wingY,join);
-      letters+=g(0,0,rect(tokenX,216,(b-a)*30-4,50,7),drop*(1-join));
+      letters+=g(0,0,rect(tokenX,216,(b-a)*30-4,50,7),drop*tokenInk);
       for(let i=a;i<b;i++) {
         const x=mix(at(i),target+(i-middle)*19,join);
         letters+=text(x,y,source[i],28);
@@ -89,9 +91,9 @@
       }
     }
     out+=g(0,0,rect(320,216,54,50,9,"pl-guide")+line("M320 148V188","pl-guide")+
-      text(320,290,"What kind of token?","23","pl-muted"),1-drop);
+      text(320,290,"What kind of token?",23,"pl-muted"),1-drop);
     out+=g(0,0,line("M320 246V273","pl-tick")+text(320,294,plus[2],23,"pl-accent")+
-      text(320,330,`[${plus[0]}, ${plus[1]})`,21,"pl-muted"),drop*(1-join));
+      text(320,330,`[${plus[0]}, ${plus[1]})`,21,"pl-muted"),drop*tokenInk);
     return out+letters+g(320,rootY,sign(19+join*22));
   }
 
@@ -129,15 +131,15 @@
       const opacity=ready(c)*(byId(i)?1:dim);
       if(opacity===0)continue;
       const [x,y]=pos[i];
-      const r=byId(i)?mix(size(i),mix(42,35,fold),focus):size(i);
+      const r=byId(i)?mix(size(i),mix(46,35,fold),focus):size(i);
       const leaf=c.n<3;
       let body=leaf?circle(r,"pl-orange"):sign(r);
       if(byId(i)&&focus>0) {
-        body=g(0,0,body,1-focus)+g(0,0,
-          circle(r,leaf?"pl-orange":"pl-blue")+
-          g(0,-fold*14,text(0,0,`fib(${c.n})`,22,leaf?"pl-rust":"pl-light"),1-fold)+
-          g(0,12*(1-fold),leaf?text(0,0,"1",31,"pl-rust"):sign(r),fold),focus);
-        if(!leaf)body+=g(r+32,0,text(0,0,"#12",18,"pl-accent"),focus);
+        const showCall=ease((focus-.62)/.38);
+        body=circle(r,leaf?"pl-orange":"pl-blue")+
+          g(0,-fold*14,text(0,0,`fib(${c.n})`,22,leaf?"pl-rust":"pl-light"),showCall*(1-ease(fold*2)))+
+          g(0,12*(1-fold),leaf?text(0,0,"1",31,"pl-rust"):sign(r),ease(2*fold-1));
+        if(!leaf)body+=g(r+32,0,text(0,0,"#12",18,"pl-accent"),showCall);
       }
       if(t===3&&!leaf) {
         const hit=`<circle class="pl-hit" r="${Math.max(10,r+1)}"/>`;
@@ -171,10 +173,8 @@
       [`fib(${chosen.n}) · ${chosen.left} + ${chosen.right} = ${chosen.value}`,
         `Addition ${selected+1} of ${additions.length}. Call ${chosen.id+1} reaches #12 after both its children return.`]:
       stages[index];
-    if(caption.firstElementChild.textContent!==title) {
-      caption.firstElementChild.textContent=title;
-      caption.lastElementChild.textContent=note;
-    }
+    caption.firstElementChild.textContent=title;
+    caption.lastElementChild.textContent=note;
     svg.setAttribute("aria-label",title+". "+note);
     tabs.forEach((button,i)=>button.setAttribute("aria-pressed",index===i));
     bar.setAttribute("aria-valuetext",labels[index]+". "+title);
@@ -195,7 +195,7 @@
     const link=index<2?["02-parser.html#plus","Give the sign two children"]:
       index===2?["03-interpreter.html#plus","Run this node"]:
       index===3?["03-interpreter.html#ev-advance","Try regrouping"]:
-      ["03-interpreter.html#study","Add x and enter the pentagon"];
+      ["03-interpreter.html#sum","Add x and enter the pentagon"];
     jump.href=link[0];
     jump.textContent=link[1]+" →";
     if(new URL(jump.href).pathname===location.pathname&&jump.hash==="#plus") {
@@ -222,7 +222,7 @@
     const from=t;
     animating=true;
     const start=performance.now();
-    const duration=goal===3?2080:1150;
+    const duration=goal===3?2080:goal===4?1750:1250;
     function tick(now) {
       const step=clamp((now-start)/duration);
       if(step<1) {

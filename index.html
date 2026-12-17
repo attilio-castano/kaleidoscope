@@ -15,7 +15,7 @@
 <body>
 <header data-book="home"></header>
 <main class="wrap">
-<section class="overture" aria-labelledby="cover-title">
+<section class="overture" id="plus" aria-labelledby="cover-title">
   <div class="opening">
     <div class="eyebrow">An interactive book <i></i> Compiler construction</div>
     <h1 id="cover-title">Kaleidoscope<br><em>in Mojo</em></h1>
@@ -50,7 +50,7 @@ fib(<strong>10</strong>);</code></pre>
           <use href="#west" transform="translate(600 0) scale(-1 1)"/>
         </g>
         <g class="wire" marker-end="url(#tip)">
-          <path d="M300 56V89"/><path d="M300 122V153"/><path d="M300 195V224"/>
+          <path d="M300 56V89"/><path d="M300 122V146"/><path d="M300 178V224"/>
           <path d="M300 252V309"/><path d="M300 365V421"/>
         </g>
         <a href="#part-2" aria-label="Explicit compiler, planned in Part II">
@@ -72,13 +72,14 @@ fib(<strong>10</strong>);</code></pre>
             <text x="-66" text-anchor="end">Tokens</text>
             <rect class="face" x="-49" y="-13" width="28" height="26" rx="4"/>
             <rect class="face" x="-14" y="-13" width="28" height="26" rx="4"/>
-            <rect class="face" x="21" y="-13" width="28" height="26" rx="4"/>
-            <text class="code token" x="-35">x</text><text class="code token">−</text><text class="code token" x="35">1</text>
+            <rect class="face" x="21" y="-13" width="48" height="26" rx="4"/>
+            <text class="code token" x="-35">)</text><text class="code token">+</text><text class="code token" x="45">fib</text>
           </g>
           <g transform="translate(300 174)" data-stop="2" tabindex="0" role="button" aria-label="Syntax tree">
             <text x="58">Syntax tree</text>
-            <path class="wire" d="M-29 13 0 -12 29 13M0-12V13"/>
-            <circle class="face" cy="-12" r="8"/><circle class="face" cx="-29" cy="13" r="7"/><circle class="face" cx="29" cy="13" r="7"/><circle class="face" cy="13" r="7"/>
+            <path class="wire" d="M-29 16 0 -12 29 16"/>
+            <circle class="face" cy="-12" r="13"/><text class="code token" y="-12">+</text>
+            <circle class="face" cx="-29" cy="16" r="7"/><circle class="face" cx="29" cy="16" r="7"/>
           </g>
           <g transform="translate(300 239)" data-stop="3" tabindex="0" role="button" aria-label="Resolved program">
             <text x="-39" text-anchor="end">Resolved names</text>

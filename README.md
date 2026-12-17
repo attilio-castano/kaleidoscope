@@ -83,6 +83,8 @@ We'll explore all three ways to run the same program.
 
 The first draft of Part I is ready to read and run. In the [opening](book/part-i.html), select the single `+` in the definition of `fib`. How many additions do you see? Change the input to 4 and watch what survives. Parts II–V are outlined on the [homepage](index.html#book).
 
+[Follow the plus](book/01-lexer.html#plus) from byte 65 through the parser to any of its 54 additions. In Chapter 3, [compare the two squares](book/03-interpreter.html#which-square-broke). Can evaluation respect the tree even when changing the tree changes the answer?
+
 | Chapter | Topic | Guiding question |
 | --- | --- | --- |
 | 01 | [The Kaleidoscope language and lexer](book/01-lexer.md) | How do we discover words in a sequence of characters? |

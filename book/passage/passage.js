@@ -99,7 +99,8 @@
     fraction($("time"));
     $("time").setAttribute("aria-valuetext",f<.5?"Calls":f<1.5?"Additions":"With x");
     const text=f<.5?"fib(4)":f<1.5?"(1 + 1) + 1":"<i>x</i> + ((1 + 1) + 1)";
-    caption(text,"Drag the slider to move between representations.");
+    const note=f<.5?"Five calls. Which ones add?":f<1.5?"Both blue signs come from #12. Drag back to see the calls.":"The outer + is new. Both blue additions came from fib(4).";
+    caption(text,study?note:"Drag the slider to move between representations.");
     const button=f>=1.5?"Remove <i>x</i>":"Add <i>x</i> on the left";
     if ($("attach").innerHTML!==button) $("attach").innerHTML=button;
   }

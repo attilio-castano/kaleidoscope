@@ -105,7 +105,7 @@ begin the next token.</p>
     if x &lt; 3 then
         1
     else
-        fib(x-1) + fib(x-2);
+        fib(x-1) <a class="pl-glyph" href="#plus" aria-label="Follow the plus">+</a> fib(x-2);
 
 fib(10);
 </code></pre>
@@ -251,7 +251,7 @@ Both times we want the same answer, down to the position of the caret.</p>
 </code></pre>
 <h2 id="four-occurrences">Four occurrences</h2>
 <p>Give the client our whole program on one line.</p>
-<pre><code class="language-sh">uv run --locked mojo run -I src examples/tokens.mojo &#39;def fib(x) if x &lt; 3 then 1 else fib(x-1) + fib(x-2); fib(10);&#39;
+<pre><code class="language-sh">uv run --locked mojo run -I src examples/tokens.mojo &#39;def fib(x) if x &lt; 3 then 1 else fib(x-1) <a class="pl-glyph" href="#plus" aria-label="Follow the plus">+</a> fib(x-2); fib(10);&#39;
 </code></pre>
 <p>The four names begin at bytes 4, 32, 43 and 53. Try changing the first
 one to <code>fibonacci</code>. What happens to the other three positions? Does the

@@ -460,7 +460,7 @@ three precisely when we need it.</p>
     if x &lt; 3 then
         1
     else
-        fib(x-1) + fib(x-2);
+        fib(x-1) <a class="pl-glyph" href="#plus" aria-label="Follow the plus">+</a> fib(x-2);
 
 fib(10);
 </code></pre>
@@ -471,7 +471,7 @@ fib(10);
 and addition separate with <code>--fp-mode contract=off</code>. We&#39;ll return to
 that choice when we <a href="../experiments/specialization/README.md">specialize the interpreter</a>.</p>
 <p>Change the final literal to three.</p>
-<pre><code class="language-sh">./build/kaleidoscope &#39;def fib(x) if x &lt; 3 then 1 else fib(x-1) + fib(x-2); fib(3);&#39;
+<pre><code class="language-sh">./build/kaleidoscope &#39;def fib(x) if x &lt; 3 then 1 else fib(x-1) <a class="pl-glyph" href="#plus" aria-label="Follow the plus">+</a> fib(x-2); fib(3);&#39;
 </code></pre>
 <p>The answer is <code>2.0</code>. The root of the function body is still <code>#13</code>,
 just where we left it in <a href="02-parser.html#how-can-a-finite-tree-contain-recursion">Chapter 2</a>.
@@ -507,8 +507,10 @@ additions. Pick any of them and follow its return to the caller.</p>
 <p>Now follow the left calls down to <code>fib(4)</code>. You&#39;ll find two
 additions there. Go one call deeper, to <code>fib(3)</code>, and there&#39;s just one.</p>
 <h2 id="does-grouping-matter-for-addition">Does grouping matter for addition?</h2>
-<p>The two leaves of <code>fib(3)</code> are ones. Substitute the arithmetic it performs
-into <code>x + fib(3)</code>, giving <code>x + (1 + 1)</code>. Can we move the parentheses?</p>
+<p>Put a <strong>new</strong> <code>+</code> beside our call. In <code>x + fib(3)</code>, the outer addition
+is the one we just wrote. The inner one is our old friend at <code>#12</code>.
+Substitute the work it does and we get <code>x + (1 + 1)</code>. Can we move the
+parentheses?</p>
 <p>Try it first with <code>x</code> equal to four. Then keep the type <code>Float64</code>
 and change the <strong>value</strong> to <span class="math">2<sup>53</sup></span>, or <span class="math">9,007,199,254,740,992</span>.
 The comparison below asks whether our sum is larger than <code>x</code>.</p>
@@ -588,10 +590,10 @@ How many shapes can this sum take?</p>
         <p>Five calls. Three ones. Where does a pentagon enter the picture?</p>
       </div>
       <div class="body">
-        <p>Follow the same body, #13, through all five calls of <i>fib</i>(4). This time watch the plus sign. How often do we reach it?</p>
+        <p>Here are those five calls again. Watch for the two returns that reach the plus sign at #12. Which comes first?</p>
         <pre id="code" aria-label="Fibonacci in Kaleidoscope"><code><span><b>def</b> fib(x)</span>
 <span>    <b>if</b> x &lt; 3 <b>then</b> <strong>1</strong></span>
-<span>    <b>else</b> fib(x-1) <strong>+</strong> fib(x-2);</span>
+<span>    <b>else</b> fib(x-1) <a class="pl-glyph" href="#plus" aria-label="Trace this plus back through the chapters">+</a> fib(x-2);</span>
 
 <span>fib(<strong>4</strong>);</span></code></pre>
         <p class="hint">Play the calls or pick a circle to step inside it.</p>
@@ -790,6 +792,10 @@ can exhaust it. Keep the example above in its unselected arm.</p>
 <p>Look again at <code>#13</code>. We&#39;ll need to compare <code>x</code> with three each time we
 run the function. Must we also look up the number of the expression that
 performs the comparison each time?</p>
+<p>Return to <a href="../index.html#plus">the plus sign on the first page</a>.
+We know where the interpreter finds it, which values reach it and
+even how a compiler could get the wrong answer by moving it.
+Where will we find it when the interpreter is gone?</p>
 <p>In Part II we&#39;ll begin turning expressions into instructions. In Part IV
 we&#39;ll return to this very interpreter and ask how much work Mojo can do
 before we even supply <code>x</code>.</p>
