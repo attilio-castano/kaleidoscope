@@ -2,46 +2,72 @@
 
 [Previous · Parsing](02-parser.md) · [Language reference](language.md) · [Mojo source](../src/kaleidoscope/interpreter.mojo)
 
-In our first chapter we found the name `fib` four times. One occurrence
-introduces a definition. The other three appear in calls. How many calls
-will we actually make?
+At the end of Chapter 2 we left a seven waiting for us. Can we reach it
+without getting lost in the other branch?
+
+<!-- run:choice -->
 
 ```text
-def fib(x)
-    if x < 3 then
-        1
-    else
-        fib(x-1) + fib(x-2);
-
-fib(10);
+def forever(x) forever(x);
+if 1 then 7 else forever(0);
 ```
 
-Run it. We'll build our [client](../examples/run.mojo) once so we can give
-it a succession of programs without invoking the Mojo compiler again.
+<!-- /run -->
+
+The printer in [Chapter 2](02-parser.md#what-can-a-tree-mean) visited
+every child. Imagine trying to do that here before choosing an answer.
+We'd keep entering `forever`. The interpreter gets its seven by leaving
+one expression entirely alone.
+
+## A choice
+
+Build our [client](../examples/run.mojo) once. Then we can give it a
+succession of programs without invoking the Mojo compiler again.
 
 ```sh
 mkdir -p build
 uv run --locked mojo build --fp-mode contract=off -I src examples/run.mojo -o build/kaleidoscope
-./build/kaleidoscope
+./build/kaleidoscope 'def forever(x) forever(x); if 1 then 7 else forever(0);'
+```
+
+The client prints `7.0`. Open [the interpreter](../src/kaleidoscope/interpreter.mojo)
+at `_eval`. Here's the choice it made.
+
+```mojo
+case .conditional(condition, yes, no):
+    if _eval(p, condition, env) != 0:
+        return _eval(p, yes, env)
+    return _eval(p, no, env)
+```
+
+A comparison returns one or zero. Any number different from zero counts
+as true. A conditional evaluates its condition and then exactly one arm.
+A call evaluates every argument before entering the body. A function with
+three ordinary parameters would have a hard time implementing our `if`.
+
+Now remove the definition of the function in the unselected arm.
+
+```sh
+./build/kaleidoscope 'if 1 then 7 else missing(0);'
 ```
 
 ```text
-55.0
+line 1, byte 17: undefined function 'missing'
+if 1 then 7 else missing(0);
+                 ^
 ```
 
-We've reached the answer on the first page of the book. The decimal point
-is a little clue about the [arithmetic](language.md#meaning) we chose.
-The flag asks Mojo to keep multiplication and addition separate. We'll
-return to why that matters when we [specialize the interpreter](../experiments/specialization/README.md).
+We checked both arms for meaning before we executed either one.
 
-This executable contains our interpreter. It can read a program that we
-hadn't thought of when we built it. Try changing the final argument to three.
+This gives us two different questions. **Can we find the definition?**
+We ask that of every call in the program. **Will we enter the definition?**
+We can answer that one as we run.
 
-```sh
-./build/kaleidoscope 'def fib(x) if x < 3 then 1 else fib(x-1) + fib(x-2); fib(3);'
-```
-
-We get `2.0`. Let's find out what we just asked our computer to do.
+There is a way back to our [commuting square](02-parser.md#the-universal-property).
+For a conditional, imagine giving the parent three *computations it can
+start* instead of three finished numbers. It can run the first, inspect
+the answer and start just one of the others. The choice of what travels
+up the tree matters.
 
 ## What does a name mean?
 
@@ -56,6 +82,10 @@ When we reach `x - y` we need two things. We need to know which parameter
 each name refers to, and we need the values supplied for this particular
 call. We can answer the first question once. The second answer may change
 with every call.
+
+<!-- run:slots -->
+
+<!-- /run -->
 
 The [resolver](../src/kaleidoscope/resolution.mojo) builds a table indexed
 by expression number. Here is the whole table for this program.
@@ -100,6 +130,13 @@ value     10.0    3.0
 
 We call this list an **environment**. Together with the resolved program
 and an expression number, it tells us enough to start evaluating.
+
+<!-- run:environment -->
+
+<!-- /run -->
+
+Follow the two arguments into the tree. Change either value. The name
+`x` always leads to slot zero, whatever number you find there.
 
 Open [interpreter.mojo](../src/kaleidoscope/interpreter.mojo) at `_eval`.
 Here are its first three cases.
@@ -151,54 +188,49 @@ of `x` while we compute the argument. Then we want a new `x` equal to two
 while we evaluate the body. When we come back to compute `fib(x-2)`,
 which value of `x` should we use?
 
+<!-- run:frames -->
+
+<!-- /run -->
+
 Each invocation owns its list of new values and lends it to the next
 invocation. The caller's environment is still there when the recursive
 call returns. This little division of ownership gives us the original
 three precisely when we need it.
 
-## A choice
+## One body, many calls
 
-Here is a program that invites disaster.
-
-```sh
-./build/kaleidoscope 'def forever(x) forever(x); if 1 then 7 else forever(0);'
-```
-
-What would happen if we evaluated all three children of the conditional
-before deciding which result to return?
-
-Our interpreter prints `7.0`. The last case we need to understand is
-
-```mojo
-case .conditional(condition, yes, no):
-    if _eval(p, condition, env) != 0:
-        return _eval(p, yes, env)
-    return _eval(p, no, env)
-```
-
-A comparison returns one or zero. Any number different from zero counts
-as true. A conditional evaluates its condition and then exactly one arm.
-A call evaluates every argument before entering the body. A function with
-three ordinary parameters would have a hard time implementing our `if`.
-
-Now remove the definition of the function in the unselected arm.
-
-```sh
-./build/kaleidoscope 'if 1 then 7 else missing(0);'
-```
+Now give our executable the program on the first page of the book.
 
 ```text
-line 1, byte 17: undefined function 'missing'
-if 1 then 7 else missing(0);
-                 ^
+def fib(x)
+    if x < 3 then
+        1
+    else
+        fib(x-1) + fib(x-2);
+
+fib(10);
 ```
 
-We checked both arms for meaning before we executed either one.
+```sh
+./build/kaleidoscope
+```
 
-## Three calls, one body
+It prints `55.0`. The decimal point is a clue about our choice of
+[arithmetic](language.md#meaning). We asked Mojo to keep multiplication
+and addition separate with `--fp-mode contract=off`. We'll return to
+that choice when we [specialize the interpreter](../experiments/specialization/README.md).
 
-Return to the numbered tree from [Chapter 2](02-parser.md). The root of
-the body is `#13`. Change only the final literal from ten to three.
+Change the final literal to three.
+
+```sh
+./build/kaleidoscope 'def fib(x) if x < 3 then 1 else fib(x-1) + fib(x-2); fib(3);'
+```
+
+The answer is `2.0`. The root of the function body is still `#13`,
+just where we left it in [Chapter 2](02-parser.md#how-can-a-finite-tree-contain-recursion).
+How many times did we enter it?
+
+<!-- run:calls -->
 
 ```text
 fib(3)    #13     3 < 3 is false   choose #12
@@ -206,6 +238,8 @@ fib(3)    #13     3 < 3 is false   choose #12
   fib(1)  #13     1 < 3 is true    choose #3    → 1
           #12     1 + 1                         → 2
 ```
+
+<!-- /run -->
 
 The same expression number appears three times with three different
 environments. Now count calls instead of additions. Each base case
@@ -224,9 +258,15 @@ nine actual invocations for `fib(10)`.
 The two leaves of `fib(3)` are ones. Substitute the arithmetic it performs
 into `x + fib(3)`, giving `x + (1 + 1)`. Can we move the parentheses?
 
-Compare the following two programs. Both pass the same value to
-`advance`. Its type is `Float64` and its value is $2^{53}$,
-or $9{,}007{,}199{,}254{,}740{,}992$.
+Try it first with `x` equal to four. Then keep the type `Float64`
+and change the **value** to $2^{53}$, or $9{,}007{,}199{,}254{,}740{,}992$.
+The comparison below asks whether our sum is larger than `x`.
+
+<!-- run:advance -->
+
+<!-- /run -->
+
+You can ask the interpreter the same question.
 
 ```sh
 ./build/kaleidoscope 'def fib(x) if x < 3 then 1 else fib(x-1)+fib(x-2); def advance(x) if x < x + fib(3) then 7 else 9; advance(9007199254740992);'
@@ -250,22 +290,24 @@ We have changed which branch runs by changing the shape of a tree.
 
 ## One more summand
 
-Change the three in `x + fib(3)` to a four. Now follow the two additions
-inside `fib(4)`. What tree have we just built?
+Change just one digit. In `x + fib(3)` make the three a four. The
+two ones on the right become three. How many shapes can this sum take?
 
-In [The shape of a sum](passage/README.md), you can watch the calls turn
-into additions, drag an edge of the tree and discover a pentagon.
-In **Spacing**, follow a single point as a grid of eight numbers doubles
-in width. Where the first two rows meet, 16 has neighbours 15 and 18.
-Find that same pattern at $2^{53}$ in `Float64`. Open
-`book/passage/index.html` in a browser from your checkout.
+<!-- study -->
 
-Two of the trees in the last experiment give the exact answer. Can you
-get from one to the other, keeping the answer exact at every step?
-You can also [reproduce the five computations](../experiments/reassociation/README.md#run-the-diagram)
-using the executable you just built.
+In [The shape of a sum](passage/README.md) you can follow the five calls
+of `fib(4)` into a pentagon. Two trees in the final experiment give the
+exact answer. Can you get from one to the other while keeping the answer
+exact at every step?
+
+<!-- /study -->
 
 ## Keep the interpreter
+
+You can [reproduce the five computations](../experiments/reassociation/README.md#run-the-diagram)
+using the executable you built at the beginning of this chapter.
+The square gave each tree a meaning. The pentagon showed us why a
+compiler needs an argument before replacing one tree by another.
 
 You can also supply the input from Mojo. The [interpreter tests](../tests/test_interpreter.mojo)
 use `call` to run a named function several times after a single parse and

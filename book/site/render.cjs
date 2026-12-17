@@ -38,6 +38,7 @@ function render([slug,chapter,subject,previous,next]) {
   const source=readFileSync(file,"utf8");
   const mojo=source.match(/\[Mojo source\]\(([^)]+)\)/)?.[1];
   const parser=slug==="02-parser";
+  const interpreter=slug==="03-interpreter";
   let md=source.split(/\n\n/).filter((p,i)=>
     i>0 && !/^\[(Next ·|Previous ·|Contents\]|Continue to the compiler)/.test(p)).join("\n\n");
   if(parser) {
@@ -74,6 +75,10 @@ ${yoneda}
   html=html.replace(/href="(01-lexer|02-parser|03-interpreter|free-algebra|language)\.md/g,'href="$1.html')
     .replaceAll('href="passage/README.md"','href="passage/index.html"');
   const scanner=slug==="01-lexer";
+  if(interpreter) {
+    html=html.replace(/<!-- run:([a-z]+) -->([\s\S]*?)<!-- \/run -->/g,(_,id,fallback)=>
+      `<figure hidden class="ev" id="ev-${id}"></figure>\n<div class="ev-fallback">${fallback.trim()}</div>`);
+  }
   if (parser) {
     html=html.replace(/<!-- tree:([a-z]+) -->([\s\S]*?)<!-- \/tree -->/g,(_,id,fallback)=>
       `<figure hidden class="tree-demo" id="${id}"></figure>\n<div class="tree-fallback">${fallback.trim()}</div>`);
@@ -103,7 +108,12 @@ ${yoneda}
 <link rel="icon" href="passage/mark.svg">
 <link rel="stylesheet" href="site/book.css">
 <link rel="stylesheet" href="site/reader.css">
-${parser?`<link rel="stylesheet" href="site/parser.css">
+${interpreter?`<link rel="stylesheet" href="site/interpreter.css">
+<script defer src="passage/sums.js"></script>
+<script defer src="site/frames.js"></script>
+<script defer src="site/execution.js"></script>
+<script defer src="site/interpreter.js"></script>
+`:""}${parser?`<link rel="stylesheet" href="site/parser.css">
 <script defer src="site/scan.js"></script>
 <script defer src="site/trees.js"></script>
 <script defer src="site/record.js"></script>
