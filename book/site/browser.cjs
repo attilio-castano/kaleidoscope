@@ -89,7 +89,13 @@ async function walkthrough(browser,width,height,reduced) {
     }
     await pick(".turn a:last-child");
   }
+  await check("book/part-ii.html");
+  await pick("a.button");
+  await check("book/04-mlir.html");
+  await pick(".turn a:last-child");
   await page.waitForSelector("#part-2[open]");
+  await pick('#part-2 a[href$="/book/part-ii.html"]');
+  await check("book/part-ii.html");
   await page.goto(file("book/part-i.html"));
   await pick(".first-tree");
   await page.waitForURL(file("book/03-interpreter.html")+"#study");

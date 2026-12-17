@@ -10,7 +10,7 @@
     ["A finite syntax tree","The + joins two calls, fib(x−1) on the left and fib(x−2) on the right."],
     ["Names find their definitions","Three places call fib. All three point to the same definition."],
     ["One body, many calls","The interpreter starts with x = 10. Each new call gets its own x."],
-    [`fib(10) = ${result}`,"Recorded with our Mojo interpreter. Two compiler paths lie ahead."]
+    [`fib(10) = ${result}`,"Recorded with our Mojo interpreter. Part II begins with arithmetic. Fibonacci needs control flow."]
   ];
   const lines=Object.assign(document.createElement("span"),{className:"listing"});
   // Retain the original byte positions in the display.

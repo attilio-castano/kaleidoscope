@@ -1,0 +1,89 @@
+/* Text, paper and ink from Part I. Orange marks a value in motion. */
+.reading:has(.ir) h1 { font-size:clamp(43px,5vw,72px); margin:18px 0 28px }
+.reading .language-mlir { white-space:pre-wrap; overflow-wrap:anywhere }
+.ir:not([hidden]) + .ir-fallback { display:none }
+.ir-note { padding:18px 0; border-block:1px solid var(--rule) }
+.ir-note summary { cursor:pointer; color:var(--blue) }
+.ir { margin:30px 0; border-block:1px solid var(--rule); padding:16px 0; font:16px/1.4 var(--sans); text-align:center; position:relative; container-type:inline-size }
+.ir-head,.ir-player,.ir-options,.ir-input,.ir form,.ir form label { display:flex; align-items:center; justify-content:space-between; gap:10px }
+.ir-head { font:14px var(--mono); color:var(--quiet); padding:4px 8px 14px }
+.ir-head .eyebrow { font-size:14px; text-transform:none; letter-spacing:0 }
+.ir-paper { position:relative; background:radial-gradient(#46589324 .9px,transparent 1px) center/17px 17px }
+.ir-paper:before,.ir-paper:after { position:absolute; content:"+"; color:#8797b1; font:16px var(--mono) }
+.ir-paper:before { left:0; top:0 }
+.ir-paper:after { right:0; bottom:0 }
+.ir-paper svg { display:block; width:100%; margin:auto; overflow:visible }
+.ir-paper svg text { dominant-baseline:central; text-anchor:middle; fill:var(--ink); font:23px var(--mono); letter-spacing:-.04em }
+.ir-paper svg path { fill:none; stroke:#8c9ebd; stroke-width:2 }
+.ir-paper circle,.ir-paper rect { fill:var(--paper); stroke:var(--blue); stroke-width:1.8 }
+.ir-paper .done circle,.ir-paper .done rect,.ir .ir-play,.ir form button,.ir-options [aria-pressed=true] { background:var(--blue); border-color:var(--blue); color:white; fill:var(--blue) }
+.ir-paper svg .done text,.ir-paper svg .hot text { fill:white }
+.ir figcaption { padding:14px 0; min-height:105px; text-wrap:balance }
+.ir figcaption b { display:block; color:var(--blue); font:normal clamp(22px,4.1cqw,30px)/1.18 var(--serif); letter-spacing:-.025em }
+.ir figcaption small { display:block; margin:7px auto 0; color:var(--quiet); font-size:16px; max-width:53ch }
+.ir-player { border-top:1px solid var(--rule); padding-top:14px }
+.ir button { border:1px solid var(--rule); border-radius:24px; padding:9px 16px; font-size:15px }
+.ir .ir-play:hover,.ir form button:hover,.ir-options [aria-pressed=true]:hover { background:#143ba7; color:white }
+.ir-player button { width:40px; height:40px; display:grid; place-items:center; padding:0; font:21px var(--sans); flex:none }
+.ir-player output,.ir-input label { font:14px var(--mono); white-space:nowrap; color:var(--quiet) }
+.ir input[type=range] { flex:1; min-width:0; accent-color:var(--blue); cursor:pointer; height:32px; margin:0; touch-action:pan-y }
+.ir-options { justify-content:center; flex-wrap:wrap; gap:7px }
+.ir-credit { color:var(--quiet); font-size:13px; margin:14px 0 0 }
+.ir-writing { display:grid; grid-template-columns:43% 57%; align-items:center; padding:14px 0 }
+.ir-writing svg { max-width:308px }
+.ir-writing svg g { cursor:pointer; outline:none }
+.ir-writing svg .ring { fill:none; stroke-dasharray:3 4; stroke:transparent }
+.ir-writing :is([aria-pressed=true],g:hover,g:focus-visible) circle.ring { stroke:var(--hot) }
+.ir-writing svg path.done { stroke:var(--blue); stroke-width:2.6 }
+.ir-writing svg .done text { font-size:21px }
+.ir-sheet { font:clamp(13px,2.33cqw,17px)/2.12 var(--mono); letter-spacing:-.04em; color:var(--ink); text-align:left; margin-left:4%; border-left:1px solid #9bacd8; background:#faf9f3a6 }
+.ir-sheet div { padding-left:8%; white-space:nowrap; border-bottom:1px solid #9bacd84f }
+.ir-sheet div:first-child,.ir-sheet div:last-child { padding-left:3% }
+.ir-sheet strong { color:var(--blue); font-weight:500 }
+.ir-sheet .waiting { color:transparent; user-select:none; visibility:hidden }
+.ir-sheet .current { background:#e4ebff }
+.ir-flight { position:absolute; pointer-events:none; border-radius:22px; padding:4px 9px; left:0; top:0; font:19px var(--mono); background:var(--hot); color:white; opacity:0 }
+.ir form label { flex:1; min-width:0; font:18px var(--mono); white-space:nowrap }
+.ir form input { font:inherit; color:var(--blue); padding:10px 8px; width:100%; min-width:0; border:0; border-bottom:1px solid var(--blue); background:var(--pale) }
+#ir-desk .ir-options { margin:14px auto 22px; font-family:var(--mono) }
+#ir-desk .ir-options button { font-size:14px; padding:7px 12px }
+.ir-lines button { width:100%; display:grid; align-items:center; text-align:left; grid-template-columns:minmax(0,1fr) 22%; border:0; gap:8px; border-bottom:1px solid #d6dbe1; border-radius:0; padding:12px 8px; font:clamp(14px,2.6cqw,18px)/1.35 var(--mono); overflow-wrap:anywhere; letter-spacing:-.035em }
+.ir-lines output { text-align:right; font-weight:500; color:var(--hot) }
+.ir-lines .operand { box-shadow:inset 3px 0 var(--hot); background:#fbebdc }
+.ir-lines button[aria-pressed=true] { color:var(--blue); background:var(--pale); box-shadow:inset 3px 0 var(--blue) }
+.ir-lines button:hover { text-decoration:underline }
+.ir-input { padding:16px 0 }
+.ir-input textarea { position:absolute; width:100%; height:180px; left:0; background:var(--paper) }
+.ir [role=alert] { color:var(--hot) }
+#ir-square .ir-paper { max-width:610px; margin:10px auto }
+#ir-square .ir-options:first-child { font-family:var(--mono) }
+#ir-square .ir-paper .hint { font:19px var(--sans); fill:var(--quiet); letter-spacing:0 }
+#ir-square .orange path,#ir-square .changed rect { stroke:var(--hot) }
+#ir-square .blue path { stroke:var(--blue) }
+#ir-square .hot rect { fill:var(--hot); stroke:var(--hot) }
+#ir-square .future path { stroke-dasharray:4 5 }
+#ir-square .equal,#ir-square .different { font:40px var(--serif); fill:var(--blue) }
+#ir-square .different { fill:var(--hot) }
+#ir-square .given { font-size:26px }
+@container (max-width:570px) {
+ .ir-writing { grid-template-columns:100%; padding:0 }
+ .ir-writing svg { max-width:228px }
+ .ir-sheet { width:fit-content; min-width:94%; margin:4px auto; font-size:clamp(11px,4.15cqw,16px); line-height:1.8 }
+ .ir-head { padding-inline:0 }
+ .ir-head,.ir-head .eyebrow { font-size:12px }
+ .ir-player { gap:4px }
+ .ir-player button { width:34px;height:34px }
+ .ir-player output { font-size:12px }
+ .ir figcaption { min-height:122px }
+ .ir-options { gap:5px }
+ .ir-options button,.ir-input button { font-size:13px; padding:9px 8px }
+ .ir form label { font-size:15px }
+ .ir form button { padding:9px 12px }
+ .ir-lines button { grid-template-columns:minmax(0,1fr) 19%; font-size:clamp(12px,3.8cqw,15px); padding:10px 6px }
+ #ir-square .ir-paper .hint { font-size:22px }
+}
+@media print {
+ .ir:not([hidden])+.ir-fallback { display:block }
+ .ir { break-inside:avoid }
+ .ir-player,.ir-options { display:none }
+}

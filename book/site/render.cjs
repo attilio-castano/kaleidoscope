@@ -6,13 +6,15 @@ const pages=[
   ["01-lexer","Chapter 01","Lexer","part-i","02-parser"],
   ["02-parser","Chapter 02","Parser","01-lexer","03-interpreter"],
   ["free-algebra","Notes to Chapter 02","Free algebras","02-parser","03-interpreter"],
-  ["03-interpreter","Chapter 03","Interpreter","02-parser","../index"],
+  ["03-interpreter","Chapter 03","Interpreter","02-parser","part-ii"],
+  ["04-mlir","Chapter 04","MLIR","part-ii","../index"],
   ["language","Reference","Language","part-i","01-lexer"]
 ];
 const labels=Object.fromEntries(pages.map(([slug])=>[slug,
   readFileSync(resolve(__dirname,"..",slug+".md"),"utf8").split("\n")[0].replace(/^# (\d+\. )?/,"")]));
 labels["part-i"]="Building a language";
-labels["../index"]="Part II · Building a compiler";
+labels["part-ii"]="Part II · Building a compiler";
+labels["../index"]="Chapter 5 outline · Lowering to LLVM";
 
 // Keep the few formulas in Part I selectable, including offline. Fail on
 // new notation rather than silently losing it in the web edition.
@@ -39,6 +41,8 @@ function render([slug,chapter,subject,previous,next]) {
   const mojo=source.match(/\[Mojo source\]\(([^)]+)\)/)?.[1];
   const parser=slug==="02-parser";
   const interpreter=slug==="03-interpreter";
+  const emitter=slug==="04-mlir";
+  const part=emitter?"part-ii":"part-i";
   let md=source.split(/\n\n/).filter((p,i)=>
     i>0 && !/^\[(Next ·|Previous ·|Contents\]|Continue to the compiler)/.test(p)).join("\n\n");
   if(parser) {
@@ -72,9 +76,13 @@ ${yoneda}
     const style=delim.length===2?"equation":"math";
     return "FORMULA"+(formulas.push(`<span class="${style}">${formula(tex)}</span>`)-1)+"END";
   })).replace(/FORMULA(\d+)END/g,(_,i)=>formulas[i]);
-  html=html.replace(/href="(01-lexer|02-parser|03-interpreter|free-algebra|language)\.md/g,'href="$1.html')
+  html=html.replace(/href="(01-lexer|02-parser|03-interpreter|04-mlir|free-algebra|language)\.md/g,'href="$1.html')
     .replaceAll('href="passage/README.md"','href="passage/index.html"');
   const scanner=slug==="01-lexer";
+  if(emitter) {
+    html=html.replace(/<!-- emit:([a-z]+) -->([\s\S]*?)<!-- \/emit -->/g,(_,id,fallback)=>
+      `<figure hidden class="ir" id="ir-${id}"></figure>\n<div class="ir-fallback">${fallback.trim()}</div>`);
+  }
   const plus=scanner||parser||interpreter;
   if(plus) {
     if(!html.includes("<!-- plus -->")) throw Error("Missing plus sign in "+slug);
@@ -102,7 +110,7 @@ ${yoneda}
   }
   const contents=[];
   html=html.replace(/<h2>(.+?)<\/h2>/g,(_,text)=>{
-    const id=text==="The shape of a sum"?"study":text.replace(/<[^>]+>/g,"").toLowerCase().replace(/[^\w -]/g,"").replaceAll(" ","-");
+    const id=text==="The shape of a sum"?"study":text.replace(/<[^>]+>|&#39;/g,"").toLowerCase().replace(/[^\w -]/g,"").replaceAll(" ","-");
     contents.push(`<a href="#${id}">${text}</a>`);
     // Older copies linked directly to these scenes of the essay.
     const title=id==="study"?`<span id="sum"><span id="rotate">${text}</span></span>`:text;
@@ -118,7 +126,13 @@ ${yoneda}
 <link rel="icon" href="passage/mark.svg">
 <link rel="stylesheet" href="site/book.css">
 <link rel="stylesheet" href="site/reader.css">
-${plus?`<link rel="stylesheet" href="site/plus.css">
+${emitter?`<link rel="stylesheet" href="site/compiler.css">
+<script defer src="site/scan.js"></script>
+<script defer src="site/trees.js"></script>
+<script defer src="site/results.js"></script>
+<script defer src="site/emission.js"></script>
+<script defer src="site/compiler.js"></script>
+`:""}${plus?`<link rel="stylesheet" href="site/plus.css">
 <script defer src="site/record.js"></script>
 <script defer src="passage/sums.js"></script>
 <script defer src="site/frames.js"></script>
@@ -140,22 +154,22 @@ ${plus?`<link rel="stylesheet" href="site/plus.css">
 <script defer src="site/reader.js"></script>
 </head>
 <body>
-<header data-book="part"></header>
+<header data-book="${emitter?"compiler":"part"}"></header>
 <main class="wrap reading">
-<aside><a class="eyebrow" href="part-i.html">Part I <i></i> ${subject}</a>
+<aside><a class="eyebrow" href="${part}.html">Part ${emitter?"II":"I"} <i></i> ${subject}</a>
 <nav aria-label="In this chapter">${contents.join("\n")}</nav>
 ${plus?`<a class="pl-shortcut" href="#plus"><span class="pl-mark">+</span> Follow the plus</a>
 `:""}<a href="language.html">Language reference</a>${mojo?`
 <a href="${mojo}">Mojo source ↗</a>`:""}
 <a href="${slug}.md">Chapter source ↗</a></aside>
 <article>
-<div class="eyebrow"><a href="part-i.html">Building a language</a> <i></i> ${chapter}</div>
+<div class="eyebrow"><a href="${part}.html">Building a ${emitter?"compiler":"language"}</a> <i></i> ${chapter}</div>
 <h1>${labels[slug]}</h1>
 ${html.trimEnd()}
 
 <nav class="turn" aria-label="Continue reading">
 <a href="${previous}.html">← ${labels[previous]}</a>
-<a href="${next}.html${interpreter?"#part-2":""}">${labels[next]} →</a>
+<a href="${next}.html${emitter?"#part-2":""}">${labels[next]} →</a>
 </nav>
 </article>
 </main>

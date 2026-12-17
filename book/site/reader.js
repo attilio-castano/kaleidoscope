@@ -2,10 +2,10 @@
   for (const code of document.querySelectorAll("article pre > code")) {
     const pre=code.parentElement;
     const name=code.className.split("-")[1];
-    if (name!=="sh" && name!=="mojo") continue;
+    if (!["sh","mojo","mlir"].includes(name)) continue;
     const box=document.createElement("div");
     box.className="sample";
-    box.innerHTML=`<div>${name==="mojo"?"Mojo":"Terminal"}<button>Copy</button></div>`;
+    box.innerHTML=`<div>${name==="mojo"?"Mojo":name==="mlir"?"MLIR":"Terminal"}<button>Copy</button></div>`;
     pre.replaceWith(box);
     box.append(pre);
     const button=box.querySelector("button");

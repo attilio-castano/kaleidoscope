@@ -1,0 +1,312 @@
+<!doctype html>
+<!-- Generated from 04-mlir.md by site/render.cjs -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What can we do without knowing x? · Kaleidoscope</title>
+<link rel="icon" href="passage/mark.svg">
+<link rel="stylesheet" href="site/book.css">
+<link rel="stylesheet" href="site/reader.css">
+<link rel="stylesheet" href="site/compiler.css">
+<script defer src="site/scan.js"></script>
+<script defer src="site/trees.js"></script>
+<script defer src="site/results.js"></script>
+<script defer src="site/emission.js"></script>
+<script defer src="site/compiler.js"></script>
+<script defer src="site/nav.js"></script>
+<script defer src="site/reader.js"></script>
+</head>
+<body>
+<header data-book="compiler"></header>
+<main class="wrap reading">
+<aside><a class="eyebrow" href="part-ii.html">Part II <i></i> MLIR</a>
+<nav aria-label="In this chapter"><a href="#a-program-that-writes-a-program">A program that writes a program</a>
+<a href="#a-name-for-a-future-value">A name for a future value</a>
+<a href="#change-what-comes-back">Change what comes back</a>
+<a href="#follow-a-use-back-to-its-definition">Follow a use back to its definition</a>
+<a href="#ask-a-second-reader">Ask a second reader</a>
+<a href="#can-we-make-the-square-commute">Can we make the square commute?</a>
+<a href="#a-small-workshop">A small workshop</a>
+<a href="#the-first-instruction-we-cant-write">The first instruction we can&#39;t write</a></nav>
+<a href="language.html">Language reference</a>
+<a href="../src/kaleidoscope/mlir.mojo">Mojo source ↗</a>
+<a href="04-mlir.md">Chapter source ↗</a></aside>
+<article>
+<div class="eyebrow"><a href="part-ii.html">Building a compiler</a> <i></i> Chapter 04</div>
+<h1>What can we do without knowing x?</h1>
+<p>We know how to evaluate this expression.</p>
+<pre><code class="language-text">def advance(x) x + (1 + 1);
+</code></pre>
+<p>There&#39;s just one difficulty. Nobody has told us what <code>x</code> is.</p>
+<p>Put a finger over the left leaf. What can we still do on the right?
+And when we get back to the root, what could we put there in place of
+an answer?</p>
+<figure hidden class="ir" id="ir-walk"></figure>
+<div class="ir-fallback"><pre><code class="language-text">       +                 %0 = arith.constant 1.0 : f64
+      / \                %1 = arith.constant 1.0 : f64
+     x   +               %2 = arith.addf %0, %1 : f64
+        / \              %3 = arith.addf %x, %2 : f64
+       1   1             return %3 : f64
+</code></pre></div>
+
+<p>Watch the two ones. We could add them now. For our first compiler,
+let&#39;s do something a little more generous. Leave a record of <em>every</em>
+addition, even the one we know how to do.</p>
+<p>At the root we can write down an instruction to add the argument to
+the result of the previous addition. We know which two things to add.
+That&#39;s enough to finish writing the function.</p>
+<h2 id="a-program-that-writes-a-program">A program that writes a program</h2>
+<p>Try <a href="../examples/emit.mojo">our new client</a> with the
+<a href="../docs/development.md#set-up-the-toolchain">tools from Part I</a>.
+The emitter is written in Mojo. You can run it before installing any
+MLIR tools.</p>
+<pre><code class="language-sh">mkdir -p build
+uv run --locked mojo build -I src examples/emit.mojo -o build/emit
+./build/emit &#39;def advance(x) x + (1 + 1);&#39;
+</code></pre>
+<p>Here&#39;s the whole output.</p>
+<pre><code class="language-mlir">module {
+  func.func @advance(%x: f64) -&gt; f64 {
+    %0 = arith.constant 1.0 : f64
+    %1 = arith.constant 1.0 : f64
+    %2 = arith.addf %0, %1 : f64
+    %3 = arith.addf %x, %2 : f64
+    return %3 : f64
+  }
+}
+</code></pre>
+<p>The interpreter would wait for a call. Our compiler has already
+produced a little program in a second language.</p>
+<p>We&#39;re using <strong>MLIR</strong>, short for Multi-Level Intermediate Representation.
+It gives us a way to write programs using several vocabularies, called
+<em>dialects</em>, together. Here <a href="https://mlir.llvm.org/docs/Dialects/Func/">func</a>
+gives us a function, its arguments and its return.
+<a href="https://mlir.llvm.org/docs/Dialects/ArithOps/">arith</a> gives us constants
+and floating-point addition. The enclosing <code>module</code> holds our definitions.</p>
+<p>Find <code>@advance</code>. The <code>@</code> gives us a name we can use to call this function.
+Read <code>%x: f64</code> as “when you call me, give this place a 64-bit floating-point
+value.” The arrow promises one such value in return.</p>
+<p>Now cover the two lines that begin with <code>%2</code> and <code>%3</code>. Could you write
+them back from the tree?</p>
+<h2 id="a-name-for-a-future-value">A name for a future value</h2>
+<p>Think about <code>#12</code> in <a href="02-parser.html#plus">the Fibonacci tree</a>.
+It was an address in our list of expressions. The interpreter went
+there 54 times for <code>fib(10)</code>.</p>
+<p>Here <code>%2</code> names the <strong>result</strong> of an operation. We can use that result
+as often as we like. We give it a definition only once. This is
+<em>static single assignment</em>, or <strong>SSA</strong>. The rule applies to the text
+of the function. Call the same function twice and the two invocations
+can give <code>%3</code> entirely different values.</p>
+<p>Try a smaller example.</p>
+<pre><code class="language-sh">./build/emit &#39;def square(x) x * x;&#39;
+</code></pre>
+<p>There are two leaves named <code>x</code>. How many arguments do we need?
+How many instructions will we need to fetch them?</p>
+<pre><code class="language-mlir">module {
+  func.func @square(%x: f64) -&gt; f64 {
+    %0 = arith.mulf %x, %x : f64
+    return %0 : f64
+  }
+}
+</code></pre>
+<p>Both leaves refer to the same slot. We can use the argument twice
+without emitting anything for either leaf. In <code>advance</code> we gave the
+two literal ones separate names. Must we? We&#39;ll come back to that.</p>
+<h2 id="change-what-comes-back">Change what comes back</h2>
+<p>Open <a href="../src/kaleidoscope/mlir.mojo">mlir.mojo</a> beside
+<a href="../src/kaleidoscope/interpreter.mojo">interpreter.mojo</a>.
+In Chapter 3 we wrote</p>
+<pre><code class="language-mojo">case .binary(op, left, right):
+    var a = _eval(p, left, env)
+    var b = _eval(p, right, env)
+    return _apply(op, a, b)
+</code></pre>
+<p>Here is the corresponding case of <code>_Body.visit</code>.</p>
+<pre><code class="language-mojo">case .binary(op, left, right):
+    var a = self.visit(p, left, parameters)
+    var b = self.visit(p, right, parameters)
+    return self.binary(op, a, b)
+</code></pre>
+<p>In the first piece of code <code>a</code> and <code>b</code> are numbers. In the second
+they&#39;re strings like <code>&quot;%x&quot;</code> and <code>&quot;%2&quot;</code>. There&#39;s one more difference.
+By the time the left child returns, it may have written several lines.
+The right child has to start where the left child stopped.</p>
+<p>Here&#39;s all the state we need for one function.</p>
+<pre><code class="language-mojo">struct _Body:
+    var text: String
+    var next: Int
+</code></pre>
+<p>And here&#39;s how we write a line.</p>
+<pre><code class="language-mojo">def emit(mut self, operation: String) -&gt; String:
+    var result = String(&quot;%&quot;, self.next)
+    self.next += 1
+    self.text.write(&quot;    &quot;, result, &quot; = &quot;, operation, &quot;\n&quot;)
+    return result^
+</code></pre>
+<p><code>mut self</code> lets the method change the body. The caret transfers
+ownership of the name to the caller. We wrote the name into the text
+and kept a copy to give to the parent.</p>
+<p>Imagine starting the counter at zero again for the right child.
+The moment both children write an instruction we&#39;ll have two definitions
+of <code>%0</code>. Which one did the parent mean?</p>
+<h2 id="follow-a-use-back-to-its-definition">Follow a use back to its definition</h2>
+<p>Pick an instruction. Find the values it uses above it. Then change
+the input. Which lines have to be written again?</p>
+<figure hidden class="ir" id="ir-desk"></figure>
+<div class="ir-fallback"><pre><code class="language-text">def f(x) x * x + 1;
+
+%x   argument                 3       4
+%0   arith.mulf %x, %x        9      16
+%1   arith.constant 1.0       1       1
+%2   arith.addf %0, %1       10      17
+</code></pre></div>
+
+<p>Change <code>x * x + 1</code> to <code>x * (x + 1)</code>. Before supplying a value,
+try to predict the last instruction. The position of a parenthesis
+has changed which values meet there.</p>
+<p>Try <code>x &lt; 3</code>. Kaleidoscope promises a number, one or zero. The ordered
+comparison <code>arith.cmpf olt</code> produces a single bit, <code>i1</code>. We use
+<code>arith.uitofp</code> to read it as an unsigned integer and convert it to
+<code>f64</code>. That little <code>u</code> matters. A one-bit signed integer with its bit
+set would give us minus one.</p>
+<p>One expression can require <strong>zero, one or several</strong> instructions.
+This is why we keep our own counter.</p>
+<details class="ir-note">
+<summary>Where did the decimal point go?</summary>
+
+<p>Try <code>x + 0.1</code> with the client. In the <a href="../src/kaleidoscope/syntax/parser.mojo">parser</a>
+we already rounded the literal to a <code>Float64</code>. Which value should we
+hand to the next compiler?</p>
+<p>For small nonnegative whole numbers we print a decimal with <code>.0</code>.
+For the other values <code>_literal</code> uses <code>bitcast</code> to look at the very
+same bits as an unsigned integer. MLIR can read <code>0x3fb999999999999a</code>
+as the bits of an <code>f64</code> constant. No second conversion through an
+approximate decimal spelling is needed.</p>
+</details>
+
+<h2 id="ask-a-second-reader">Ask a second reader</h2>
+<p>Write the module to a file. If you have
+<a href="../docs/development.md#check-chapter-4">mlir-opt</a> on your path,
+ask it to read the file.</p>
+<pre><code class="language-sh">./build/emit &gt; build/advance.mlir
+mlir-opt build/advance.mlir
+</code></pre>
+<p>You may get different names back. Look for the two additions. Follow
+each operand to its definition. Is it still the same computation?</p>
+<p>Now change <code>%2</code> to <code>%8</code> <strong>only where it is used</strong> in the last
+addition. Run <code>mlir-opt</code> again. This time it has to find a definition
+that doesn&#39;t exist. Restore the original with <code>./build/emit &gt; build/advance.mlir</code>.</p>
+<p>For a more interesting mistake, change <code>addf</code> to <code>subf</code> in the last
+addition. Both operands have the right type. Every use has a definition.
+The verifier is perfectly happy. Who will tell us we&#39;ve gone wrong?</p>
+<h2 id="can-we-make-the-square-commute">Can we make the square commute?</h2>
+<p>Keep the interpreter.</p>
+<p>Across the top we compile the definition once. Down the left we give
+the interpreter a value for <code>x</code>. On the right we supply that very
+same value to the generated function. Should we arrive at the same
+number?</p>
+<figure hidden class="ir" id="ir-square"></figure>
+<div class="ir-fallback"><pre><code class="language-text">advance(x)   ────── compile ─────▶   @advance
+    │                                    │
+    │ interpret at x                     │ run at x
+    ▼                                    ▼
+  answer            equal?             answer
+</code></pre>
+<p>With <code>x = 4</code> both routes give six. Reassociating only on the right
+still gives six. With <code>x = 9007199254740992</code> the original returns
+<code>9007199254740994</code> and the regrouped version returns <code>9007199254740992</code>.</p></div>
+
+<p>Leave <code>x</code> at four and move the parentheses on the compiler side.
+Now try <span class="math">2<sup>53</sup></span>. There it is again, the gap we met on
+<a href="03-interpreter.html#where-did-the-one-go">the number line</a>.</p>
+<p>Both versions pass the verifier. Only one implements our source
+on this input. Restore the original tree and the square closes again.</p>
+<p>These are recorded runs of the Mojo interpreter and of the generated
+MLIR lowered and executed with LLVM tools. You can
+<a href="../docs/development.md#check-chapter-4">reproduce them</a>.
+We&#39;ll take the machinery on the right apart in the next two chapters.
+A single disagreement refutes a proposed compiler. Agreement on four
+inputs leaves us with a proof to find.</p>
+<details class="ir-note">
+<summary>What would we have to prove?</summary>
+
+<p>Keep just literals, parameters and binary arithmetic. Fix an input.
+Assume each target operation implements the corresponding source operation,
+including the rounding rule and a separate rounding at each node.
+Use the <a href="language.html#meaning">language&#39;s observations</a> for signed zero
+and NaN. These assumptions about execution are part of the contract
+we&#39;ll need to check as we lower the program.</p>
+<p>Here is a stronger claim than equality at the root. Start the emitter
+with any well-formed prefix of instructions, the arguments in scope and
+a counter fresh for that prefix. Execute the extended list. <strong>Every
+old name keeps its value, and the name we return holds the interpreter&#39;s
+answer for this subtree.</strong></p>
+<p>A parameter already has its value. A constant defines a fresh name
+with the literal&#39;s bits. At a binary node, apply the claim first to
+the left child, then to the right. The second application tells us
+that the left answer is still available. The new instruction can now
+use both, and our assumption about arithmetic finishes the step.</p>
+<p>This is the induction from <a href="02-parser.html#the-universal-property">Chapter 2</a>
+with a different choice of what travels up the tree. An expression
+gives us a way to extend a body and return a name. To combine two such
+ways we must say which goes first. Uniqueness of the walk alone
+doesn&#39;t tell us whether the target arithmetic is faithful.</p>
+</details>
+
+<h2 id="a-small-workshop">A small workshop</h2>
+<p>Can we pass an answer straight into another call?</p>
+<pre><code class="language-text">def twice(x) x + x;
+def four(x) twice(twice(x));
+four(3);
+</code></pre>
+<p>Predict the body of <code>four</code>. Then run both clients.</p>
+<pre><code class="language-sh">./build/emit &#39;def twice(x) x + x; def four(x) twice(twice(x)); four(3);&#39;
+./build/kaleidoscope &#39;def twice(x) x + x; def four(x) twice(twice(x)); four(3);&#39;
+</code></pre>
+<p>Find the two <code>func.call</code> operations. Which result becomes the argument
+of the second call? The final expression lives in a little function
+called <code>@k.result</code>. A dot can&#39;t occur in a Kaleidoscope name, so we&#39;ve
+left the reader all the names they can spell.</p>
+<p>Now write a test in <a href="../tests/test_mlir.mojo">test_mlir.mojo</a> for
+<code>def identity(x) x;</code>. How many lines should there be between the
+function header and its closing brace? Run your test.</p>
+<pre><code class="language-sh">uv run --locked mojo run -I src tests/test_mlir.mojo
+</code></pre>
+<details class="ir-note">
+<summary>Compare your test</summary>
+
+<pre><code class="language-mojo">def test_identity() raises:
+    assert_equal(
+        _emit(&quot;def identity(x) x;&quot;),
+        &quot;module {\n  func.func @identity(%x: f64) -&gt; f64 {\n    return %x : f64\n  }\n}&quot;,
+    )
+</code></pre>
+<p>The argument already has a name. The only line we write is the return.</p>
+</details>
+
+<h2 id="the-first-instruction-we-cant-write">The first instruction we can&#39;t write</h2>
+<p>Try the program we left running in our imagination in Chapter 3.</p>
+<pre><code class="language-sh">./build/emit &#39;def forever(x) forever(x);&#39;
+</code></pre>
+<p>The compiler finishes. It can write a call without entering the
+function. Now try</p>
+<pre><code class="language-sh">./build/emit &#39;def forever(x) forever(x); if 1 then 7 else forever(0);&#39;
+</code></pre>
+<p>Our emitter stops at the <code>if</code>. Imagine visiting both arms and writing
+all their instructions in a single straight line. We&#39;d have to get
+past the call to <code>forever</code> before we could choose seven. In Chapter 7
+we&#39;ll give the program somewhere else to go.</p>
+<p>First let&#39;s follow the addition a little further. We&#39;ve written
+<code>arith.addf</code> on a sheet of paper. What has to happen before a
+processor can do it?</p>
+
+<nav class="turn" aria-label="Continue reading">
+<a href="part-ii.html">← Part II · Building a compiler</a>
+<a href="../index.html#part-2">Chapter 5 outline · Lowering to LLVM →</a>
+</nav>
+</article>
+</main>
+<footer class="wrap"><a href="../index.html">Kaleidoscope</a><button data-contents>Book contents ↑</button></footer>
+</body>
+</html>

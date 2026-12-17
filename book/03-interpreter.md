@@ -487,7 +487,7 @@ other and stay exact all the way? [Try the two routes](passage/index.html#paths)
 ## Keep the interpreter
 
 We began by asking how a program acquires a meaning. We now have
-an interpreter that gives it one. In [Part II](../index.html#part-2)
+an interpreter that gives it one. In [Part II](part-ii.html)
 we'll turn the same program into instructions. Keep the interpreter
 beside you. It gives us something to compare the instructions against.
 
@@ -514,4 +514,4 @@ disappear before we supply `x`?
 And when we change the program, what exactly have we promised to
 preserve?
 
-[Continue to the compiler outline](../README.md#part-ii--building-a-compiler)
+[Continue to the compiler](part-ii.html)
