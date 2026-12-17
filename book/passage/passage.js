@@ -19,7 +19,7 @@
   let event=0, phase=1, bits=4, ledger=2, route="", stops=[0];
   let exponent=53, probe=1;
   let ruler=false, point=3, stretch=0, drawGrid;
-  let tracing=false, progress=1, drawStep, trace;
+  let tracing=false, progress=1, stepFigure, trace;
   const fraction = el => el.style.setProperty("--frac",100*(+el.value - +el.min)/(el.max-el.min)+"%");
   const press = (id,value) => all("#"+id+" button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.value===String(value)));
   let lastCaption="";
@@ -247,12 +247,12 @@
     step=i;
     trace=evaluate(side,sample("lost"));
     press("compare",side);
-    drawStep=Figure.showRounding(side,i,trace);
+    stepFigure=Figure.showRounding(side,i,trace);
     $("figTitle").textContent="Tree "+names[side]+" · "+expression(trees[side],["x",1,1,1]);
   }
   function paintStep(f) {
     progress=f;
-    const {arrived,settled}=drawStep(f);
+    const {arrived,settled}=stepFigure.draw(f);
     const s=trace.steps[step], x=trace.exact-3n;
     const print=v=>Figure.small(v,x);
     const operand=v=>v>x?"("+print(v)+")":print(v);
@@ -265,13 +265,14 @@
         add===sum?`<b>${value}</b> fits exactly`:`${add} = <b>${value}</b> exactly`;
       note=step===2?`Tree ${names[side]} · exact sum ${print(s.exact)} · total error ${Figure.signed(trace.error)}`:
         s.error?`One lost here. The next node receives ${value}.`:`No rounding error. This node returns ${value}.`;
+      if (step===2 && !s.error && trace.error) note="B lost one in its left branch. The root adds no error.";
     } else if (arrived) {
       line=equation;
       note=s.tie?"Halfway between two Float64 values.":"This sum fits exactly.";
     }
     caption(line,note);
     const bar=$("time");
-    bar.value=step*100+Math.floor(f*100);
+    bar.value=step*100+Math.floor(Math.max(0,f)*100);
     fraction(bar);
     $("timeValue").textContent=`${step+1} / 3`;
     bar.setAttribute("aria-valuetext",`Addition ${step+1} of 3. ${settled?"Returned "+value:arrived?"Sum "+sum:add}`);
@@ -396,7 +397,7 @@
         roundingTools();
         selectStep(reset?0:step);
         if (reset || former===5 || Figure.reduced()) paintStep(1);
-        else runStep(false);
+        else runStep(false,stepFigure.zoom?-.25:0);
         break;
       case 6:
         if (reset) {route="";stops=[0];bits=4;}
@@ -500,6 +501,9 @@
   all("#compare button").forEach(b=>b.onclick=()=>{
     ensure(5);stop();side=+b.dataset.value;selectStep(0);runStep(true);
   });
+  $("inherited").onclick=()=>{
+    ensure(5);side=1;replay(2);
+  };
   all("#routes button").forEach(b=>b.onclick=()=>{ensure(6);takeRoute(b.dataset.path)});
   function setBits(n) { ensure(6);bits=n;showPaths(); }
   $("bits").oninput=e=>setBits(+e.target.value);

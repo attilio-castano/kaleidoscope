@@ -18,8 +18,12 @@ offline. No server, packages or compiler are needed to read it.
 - Continue to **Float64 spacing**. Choose $2^{52}$ and then $2^{53}$.
   Watch the blue point at $x+1$. Drag the orange mark to $x-1$ and
   repeat. Why do the two sides behave differently?
-- Follow the missing one into **Rounding**. Compare A and D to see
-  how the same rule for ties sends two sums in opposite directions.
+- In **Rounding**, play A and watch the three orange $-1$ marks appear.
+  Drag the slider back to the moment just before a tie breaks. Pick
+  a letter on the pentagon to replay the same addition number in another
+  tree. In E two ones meet first. In D all three meet before reaching $x$.
+- Inspect B at its root. The final addition fits exactly. Which node
+  explains why the answer is still one unit low?
 - Compare the two routes at four significant bits. Slide up to 53 and
   look inside A and C. The final two notes connect the passage to the
   [free algebra](../free-algebra.md) and the [research](../../experiments/reassociation/README.md).
@@ -81,6 +85,15 @@ is $2^{e-52}$. The gap just below is half as large. The drawing uses
 small displacements from $x$ so it can place the exact integer $x+1$
 even when binary64 would round it back to $x$.
 
+In section 6 the leaves stay in order across all five trees. At each
+node the ruler receives the exact sum of the two values its children
+returned. The blue result goes back into the tree. The signed mark at
+the node is the returned value minus that local sum. **Error so far**
+adds the marks in evaluation order. At the root they sum to the final
+answer minus the sum of the original leaves. For small sums the ruler
+shows integer ticks only. Near $2^{53}$ it shows neighbouring Float64
+values and the parity of their last stored bits.
+
 ## Replay the checks
 
 After [toolchain setup](../../docs/development.md#set-up-the-toolchain) use
@@ -111,7 +124,8 @@ node book/passage/browser.cjs build/the-shape-of-a-sum.html
 ```
 
 The walkthrough blocks network requests and checks motion on desktop,
-touch and reduced motion on two narrow screens, both routes and the
-commuting square. The initial checks used Node 22.17.1, Playwright 1.62.1,
+touch and reduced motion on two narrow screens, all five rounding
+traces, seeking across a tie, both routes and the commuting square.
+The initial checks used Node 22.17.1, Playwright 1.62.1,
 Chromium headless shell build 1208 and the [locked Mojo compiler](../../docs/development.md#set-up-the-toolchain)
 on Apple silicon.

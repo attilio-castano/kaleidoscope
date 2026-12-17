@@ -517,7 +517,7 @@ const Figure = (() => {
         if (i===step) pulse.push([a,b]);
       }
       const plus=circle(0,0,23,paper,i===step?blue:"#8793aa",2)+text(0,0,"+","accent",32);
-      const active=`<g id="adding">${circle(0,0,29,"none",blue,1.5)}${plus}</g><g id="returned">${stored(op)}</g>`;
+      const active=`<g id="adding">${circle(0,0,29,"none",blue,1.5)}${plus}</g><g id="returned"></g>`;
       tree+=group(u,v,i===step?active:i<step?stored(op):plus);
       keys+=group(u,v,circle(0,0,31,"none","none",1,"focus"),
         button("step-"+i,`Replay addition ${i+1}, ${print(op.a)} plus ${print(op.b)}`)+` aria-pressed="${i===step}"`);
@@ -559,22 +559,28 @@ const Figure = (() => {
     const opacity=(id,t)=>$(id).setAttribute("opacity",t);
     const track=`M${loc} ${y}Q${(target+loc)/2} ${y-72} ${target} ${y}`;
     const error=total=>text(555,223,signed(total),total?"rust":"accent",26);
-    let wasSettled, wasZoom;
-    return f=>{
-      const z=zoom?clamp(f/.26):1;
+    const answer=stored(s);
+    let wasSettled, wasZoom, wasReturned;
+    // The entrance from the previous figure is separate from the
+    // three additions. Seeking to a time always shows the same sum.
+    function draw(t) {
+      const z=clamp(1+t*4);
       if (large && z!==wasZoom) {
         $("branches").innerHTML=scallops(mix(300,48,z),mix(spacingY,y,z),mix(rulerUnit,84,z),mix(pitch,2,z));
         wasZoom=z;
       }
       for (const id of ["construction","map","vertices","lens"]) opacity(id,z);
-      const t=zoom?clamp((f-.26)/.74):f;
       const snap=clamp((t-.58)/.19), settled=t>=.77;
       if (settled!==wasSettled) {
         $("runningError").innerHTML=error(s.accumulated-(settled?0n:s.error));
         wasSettled=settled;
       }
-      opacity("adding",t<.94?1:0);
-      opacity("returned",t>=.94?1:0);
+      const returned=t>=.94;
+      if (returned!==wasReturned) {
+        opacity("adding",returned?0:1);
+        $("returned").innerHTML=returned?answer:"";
+        wasReturned=returned;
+      }
       opacity("requested",t>=.37?1:0);
       let motion="";
       if (z<1) {
@@ -597,7 +603,8 @@ const Figure = (() => {
       }
       $("flights").innerHTML=motion;
       return {arrived:t>=.37,settled};
-    };
+    }
+    return {draw,zoom};
   }
 
   function showLedger(index,result, ms) {
