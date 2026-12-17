@@ -2,17 +2,18 @@
 const {marked} = require("marked");
 const {readFileSync,writeFileSync} = require("node:fs");
 const {resolve} = require("node:path");
+const study = require("./study.cjs");
 const pages=[
   ["01-lexer","Chapter 01","Lexer","part-i","02-parser"],
   ["02-parser","Chapter 02","Parser","01-lexer","03-interpreter"],
   ["free-algebra","Notes to Chapter 02","Free algebras","02-parser","03-interpreter"],
-  ["03-interpreter","Chapter 03","Interpreter","02-parser","passage/index"],
+  ["03-interpreter","Chapter 03","Interpreter","02-parser","../index"],
   ["language","Reference","Language","part-i","01-lexer"]
 ];
 const labels=Object.fromEntries(pages.map(([slug])=>[slug,
   readFileSync(resolve(__dirname,"..",slug+".md"),"utf8").split("\n")[0].replace(/^# (\d+\. )?/,"")]));
 labels["part-i"]="Building a language";
-labels["passage/index"]="The shape of a sum";
+labels["../index"]="Part II · Building a compiler";
 
 // Keep the few formulas in Part I selectable, including offline. Fail on
 // new notation rather than silently losing it in the web edition.
@@ -98,6 +99,15 @@ ${yoneda}
     contents.push(`<a href="#${id}">${text}</a>`);
     return `<h2 id="${id}">${text}</h2>`;
   });
+  if(interpreter) {
+    contents.splice(-1,0,'<a href="#study">The shape of a sum</a>');
+    if(!html.includes("<!-- study -->")) throw Error("Missing sum passage in Chapter 3");
+    html=html.replace(/<!-- study -->[\s\S]*?<!-- \/study -->/,()=>`</article>
+</div>
+${study.figures()}
+<div class="wrap reading coda">
+<article>`);
+  }
   return `<!doctype html>
 <!-- Generated from ${slug}.md by site/render.cjs -->
 <html lang="en">
@@ -108,7 +118,8 @@ ${yoneda}
 <link rel="icon" href="passage/mark.svg">
 <link rel="stylesheet" href="site/book.css">
 <link rel="stylesheet" href="site/reader.css">
-${interpreter?`<link rel="stylesheet" href="site/interpreter.css">
+${interpreter?`${study.stylesheet()}
+<link rel="stylesheet" href="site/interpreter.css">
 <script defer src="passage/sums.js"></script>
 <script defer src="site/frames.js"></script>
 <script defer src="site/execution.js"></script>
@@ -123,10 +134,12 @@ ${interpreter?`<link rel="stylesheet" href="site/interpreter.css">
 <script defer src="site/lexer.js"></script>
 `:""}<script defer src="site/nav.js"></script>
 <script defer src="site/reader.js"></script>
-</head>
+${interpreter?`<script defer src="passage/figure.js"></script>
+<script defer src="passage/passage.js"></script>
+`:""}</head>
 <body>
 <header data-book="part"></header>
-<main class="wrap reading">
+${interpreter?"<main>\n<div":"<main"} class="wrap reading">
 <aside><a class="eyebrow" href="part-i.html">Part I <i></i> ${subject}</a>
 <nav aria-label="In this chapter">${contents.join("\n")}</nav>
 <a href="language.html">Language reference</a>${mojo?`
@@ -139,9 +152,9 @@ ${html.trimEnd()}
 
 <nav class="turn" aria-label="Continue reading">
 <a href="${previous}.html">← ${labels[previous]}</a>
-<a href="${next}.html">${labels[next]} →</a>
+<a href="${next}.html${interpreter?"#part-2":""}">${labels[next]} →</a>
 </nav>
-</article>
+</article>${interpreter?"\n</div>":""}
 </main>
 <footer class="wrap"><a href="../index.html">Kaleidoscope</a><button data-contents>Book contents ↑</button></footer>
 </body>

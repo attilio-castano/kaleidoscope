@@ -9,7 +9,7 @@
     ["02","Where does the multiplication belong?","02-parser.html"],
     ["↳","The universal property","02-parser.html#the-universal-property"],
     ["03","Which expressions run?","03-interpreter.html"],
-    ["◇","The shape of a sum","passage/index.html"]
+    ["↳","The shape of a sum","03-interpreter.html#study"]
   ];
   const parts=["Building a compiler","Preserving structure","Deriving a compiler","How do we know we’re right?"];
   const romans=["II","III","IV","V"];

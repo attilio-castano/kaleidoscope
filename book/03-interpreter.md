@@ -304,10 +304,16 @@ exact at every step?
 
 ## Keep the interpreter
 
+Remember the seven we were trying to reach? A compiler that moves a
+pair of parentheses might send us to the nine. Even if it happens to
+recover the seven after a second move, how could we justify the first?
+
 You can [reproduce the five computations](../experiments/reassociation/README.md#run-the-diagram)
 using the executable you built at the beginning of this chapter.
 The square gave each tree a meaning. The pentagon showed us why a
 compiler needs an argument before replacing one tree by another.
+
+[Open The shape of a sum on its own](passage/index.html)
 
 You can also supply the input from Mojo. The [interpreter tests](../tests/test_interpreter.mojo)
 use `call` to run a named function several times after a single parse and

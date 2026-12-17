@@ -23,8 +23,8 @@
       setTimeout(()=>button.textContent="Copy",1800);
     };
   }
-  const headings=[...document.querySelectorAll("article h2")];
   const links=[...document.querySelectorAll("aside nav a")];
+  const headings=links.map(a=>document.getElementById(a.hash.slice(1)));
   function locate() {
     const index=headings.findLastIndex(h=>h.getBoundingClientRect().top<innerHeight*.35);
     links.forEach((a,i)=>{

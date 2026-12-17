@@ -274,7 +274,7 @@
       };
       const seen=trace.calls.filter(a=>a.start<=i);
       const count=seen.length;
-      el.querySelector(".ev-tally span").textContent=`${count} / ${trace.calls.length} entered`;
+      el.querySelector(".ev-tally > span").textContent=`${count} / ${trace.calls.length} entered`;
       tree.innerHTML=seen.slice(1).map(a=>path(branch(a.parent,a),a.finish<=i?"rust":"")).join("")+
         seen.map(a=>{
           const done=a.finish<=i;

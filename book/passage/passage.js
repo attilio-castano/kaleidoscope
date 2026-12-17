@@ -1,7 +1,8 @@
 (() => {
   const $ = id => document.getElementById(id);
   const all = query => [...document.querySelectorAll(query)];
-  const sections = all("section");
+  const study = $("study");
+  const sections = all(study?"#study section":"section");
   const titles = ["Call tree","From calls to sums","Rotation","The associahedron","Multiplicative symmetry","Tree and number line","Two paths","Local errors"];
   const {evaluate,trees,names,sample,expression,events,start} = Sums;
   const action = {
@@ -511,8 +512,14 @@
   $("binary").onclick=()=>setBits(53);
 
   const drawer=$("drawer");
-  const reference=(file,title)=>document.documentElement.hasAttribute("data-portable")?
-    "":`<a href="${file}">${title}</a>`;
+  function reference(file,title) {
+    if(document.documentElement.hasAttribute("data-portable")) return "";
+    if(study) {
+      if(file==="../03-interpreter.html") return '<a href="#ev-calls">Replay the interpreter</a>';
+      file=file.replace(/^\.\//,"passage/").replace(/^\.\.\//,"");
+    }
+    return `<a href="${file}">${title}</a>`;
+  }
   function open(title,body) {
     stop();
     $("panelTitle").textContent=title;
@@ -521,7 +528,7 @@
     drawer.scrollTop=0;
   }
   $("close").onclick=()=>drawer.close();
-  drawer.onclick=e=>{ if (e.target===drawer) drawer.close(); };
+  drawer.onclick=e=>{ if (e.target===drawer || e.target.closest("a")) drawer.close(); };
   function runSquare(i) {
     press("pair",i);
     const t=trees[i], inputs=sample("lost");
@@ -603,7 +610,7 @@
       <p class="formula">${c.steps[0].sum} → ${c.steps[0].value}</p>
       <p>B makes the same rounding decision. Adding 6 all at once rounds up again, giving ${b.value}. In C, adding 5 and then 1 loses a unit each time. We’re back at ${a.value}, exactly.</p>`);
   };
-  document.querySelector("[data-contents]")?.addEventListener("click",stop);
+  document.addEventListener("bookmenuopen",stop);
   $("contents").onclick=()=>{
     open("In this passage",sections.map((s,i)=>`<a href="#${s.id}">0${i+1} 　${titles[i]}</a>`+
       (s.id==="spacing"?'<a href="#float64">05 　Float64 spacing</a>':"")).join("")+
@@ -653,7 +660,7 @@
       ruler=numberLine;
       render(index);
     }
-    $("progress").style.width=Math.max(0,Math.min(100,scrollY/(document.documentElement.scrollHeight-innerHeight)*100))+"%";
+    if(!study) $("progress").style.width=Math.max(0,Math.min(100,scrollY/(document.documentElement.scrollHeight-innerHeight)*100))+"%";
   }
   let pending=false;
   function queue() {
@@ -663,7 +670,10 @@
   addEventListener("scroll",queue,{passive:true}); addEventListener("resize",queue);
   document.addEventListener("click",e=>{
     if (e.target.closest('a[href="#calls"]')) {
-      e.preventDefault();history.replaceState(null,"","#calls");window.scrollTo(0,0);
+      e.preventDefault();
+      history.replaceState(null,"",study?"#study":"#calls");
+      if(study) study.scrollIntoView();
+      else window.scrollTo(0,0);
     }
   });
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
