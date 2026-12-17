@@ -18,6 +18,17 @@ for (let p = 4; p <= 53; p++) {
     const leaves = sample(kind, p);
     const results = trees.map((tree, i) => {
       const {steps, error, value} = evaluate(i, leaves, p);
+      const returned=new Map(leaves.map((v,j)=>["l"+j,v]));
+      let running=0n;
+      for (const s of steps) {
+        assert.equal(s.a,returned.get(s.t.left.id));
+        assert.equal(s.b,returned.get(s.t.right.id));
+        assert.equal(s.exact,leaves.slice(s.t.first,s.t.last+1).reduce((a,b)=>a+b));
+        running+=s.value-s.sum;
+        assert.equal(s.accumulated,running);
+        returned.set(s.t.id,s.value);
+      }
+      assert.equal(steps.at(-1).accumulated,error);
       assert.equal(steps.reduce((n, s) => n + s.error, 0n), error);
       return {source:expression(tree, leaves) + ";", value, error,
         steps:steps.map(s => [s.a,s.b,s.sum,s.value,s.error])};
@@ -25,6 +36,14 @@ for (let p = 4; p <= 53; p++) {
     data.push({p, kind, leaves, results});
   }
 }
+// A loses one three times. D rounds up only at the root. E first
+// preserves two ones, then adds them to x in one exact step.
+const large=sample("lost"), x=large[0];
+const trace=i=>evaluate(i,large).steps;
+assert.deepEqual(trace(0).map(s=>s.sum),[x+1n,x+1n,x+1n]);
+assert.deepEqual(trace(0).map(s=>s.accumulated),[-1n,-2n,-3n]);
+assert.deepEqual(trace(3).map(s=>s.error),[0n,0n,1n]);
+assert.deepEqual(trace(4).map(s=>s.value),[2n,x+2n,x+4n]);
 const orbits=Array.from({length:8},(_,k)=>doubling(k));
 for (const [r,row] of miniature.entries()) {
   assert.equal(row.count,8);

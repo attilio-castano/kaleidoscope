@@ -79,15 +79,21 @@ const Sums = (() => {
 
   function evaluate(i, leaves, bits = 53) {
     const steps = [];
+    let accumulated = 0n;
     function visit(t) {
-      if (!t.left) return leaves[t.first];
-      const a = visit(t.left), b = visit(t.right), sum = a + b;
-      const step = {t, a, b, sum, ...round(sum, bits)};
+      if (!t.left) return {value:leaves[t.first], exact:leaves[t.first]};
+      const left = visit(t.left), right = visit(t.right);
+      // The ruler sees the sum of the two *returned* values. Keep the
+      // original leaf sum separate so an earlier loss is never counted twice.
+      const a = left.value, b = right.value, sum = a + b;
+      const exact = left.exact + right.exact;
+      const rounded = round(sum, bits);
+      accumulated += rounded.error;
+      const step = {t, a, b, sum, exact, ...rounded, accumulated};
       steps.push(step);
-      return step.value;
+      return step;
     }
-    const value = visit(trees[i]);
-    const exact = leaves.reduce((a,b) => a + b);
+    const {value,exact} = visit(trees[i]);
     return {steps, value, exact, error:value - exact};
   }
 
