@@ -1,5 +1,4 @@
-// Replay the chapter from disk. The eight scenes also have their own
-// end-to-end walkthrough in ../passage/browser.cjs.
+// Replay the chapter from disk. The separate essay has its own walkthrough.
 const assert=require("node:assert/strict");
 const {chromium}=require("playwright");
 const {resolve}=require("node:path");
@@ -20,7 +19,7 @@ async function check(browser,width,height,touch) {
   const player=id=>get(`#ev-${id} .ev-player input`);
   const checkWidth=async()=>assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
   await page.goto(url);
-  assert.equal(await get(".ev:visible").count(),9);
+  assert.equal(await get(".ev:visible").count(),10);
   assert.equal(await get(".ev-fallback:visible").count(),0);
   await checkWidth();
   await player("choice").press("End");
@@ -127,6 +126,7 @@ async function check(browser,width,height,touch) {
     await page.mouse.up();
   } else await pick(beside("E"));
   await trail(2,1);
+  assert.match(await title("observe"),/^E ·/);
   await get(beside("D")).press("Enter");
   await trail(2,1);
   for(const [i,name] of [..."CBAE"].entries()) {
@@ -149,6 +149,21 @@ async function check(browser,width,height,touch) {
     await pick(".rot-nav button:first-child");
     await get(".rot-map polygon").waitFor({timeout:9000});
     await trail(5,5);
+  }
+  const sums=["x","x+2","x+4","x+4","x+4"];
+  const rounded=[3,1,1,1,1];
+  for(const [t,branches] of ["97777","99777","99999"].entries()) {
+    await option("observe",t+1,2);
+    assert.equal(await get(".obs-flow .ev-box").count(),t===2?4:5);
+    for(const [i,result] of [...branches].entries()) {
+      const btn=get('#ev-observe [role="button"]').nth(i);
+      if(t===1) await btn.press("Enter");
+      else if(touch) await btn.tap();
+      else await btn.click();
+      assert.equal(await btn.getAttribute("aria-pressed"),"true");
+      assert((await title("observe")).endsWith(`→ ${sums[i]} → ${result}`));
+      assert.equal(await get("#ev-observe .rounded").count(),rounded[i]);
+    }
   }
   await pick(".ev-proof:has(#ev-factor) summary");
   assert.match(await title("factor"),/3 answers/);
@@ -181,6 +196,7 @@ async function check(browser,width,height,touch) {
     assert.equal(await page.locator(".ev:visible").count(),0);
     assert.match(await page.locator(".ev-fallback").first().innerText(),/forever/);
     assert.match(await page.locator("#ev-rotate + .ev-fallback").innerText(),/D → E → A → B → C → D/);
+    assert.match(await page.locator("#ev-observe + .ev-fallback").innerText(),/B\s+x \+ 2\s+7\s+9/);
     await page.locator(".ev-proof:has(#ev-factor) summary").click();
     assert.match(await page.locator(".ev-proof:has(#ev-factor) pre").innerText(),/nonempty words/);
     console.log("Static edition passed");

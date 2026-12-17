@@ -170,6 +170,7 @@
     visited.add(to);
     previous=from;
     current=to;
+    follow(current);
     const after=centre();
     update();
     animate(690*(1-fraction*.6),t=>{
@@ -186,6 +187,7 @@
     drag=null;
     previous=null;
     current=start;
+    follow(start);
     visited.clear();
     visited.add(current);
     links.clear();
@@ -239,6 +241,82 @@
       if(!e.detail&&!drag) {stop();turn(options[i].target)}
     };
   }
+  // Reuse the five miniature trees in a second reading of the drawing.
+  // A choice of threshold changes only the arrows out of the middle column.
+  function observation() {
+    const figure=document.getElementById("ev-observe");
+    const inputs=Sums.sample("lost"),x=inputs[0];
+    const readings=trees.map((_,i)=>Sums.evaluate(i,inputs));
+    const values=[...new Set(readings.map(r=>r.value))];
+    const label=n=>n<x?String(n):n===x?"x":`x+${n-x}`;
+    const y=i=>78+i*74;
+    const middle=v=>114+values.indexOf(v)*111;
+    const curve=(a,b,c,d)=>`M${a} ${b}C${(a+c)/2} ${b} ${(a+c)/2} ${d} ${c} ${d}`;
+    const text=(x,y,s)=>`<text x="${x}" y="${y}">${s}</text>`;
+    figure.innerHTML=`<div class="obs-if">if <b>t</b> &lt; sum then 7 else 9</div>
+      <div class="ev-options" role="group" aria-label="Choose the threshold">
+      ${values.map(v=>`<button>t = ${label(v)}</button>`).join("")}</div>
+      <div class="ev-paper"><svg viewBox="0 0 540 410" role="group" aria-label="Follow a tree to its sum and branch">
+        <g class="obs-label">${text(73,21,"Tree")}${text(282,21,"Sum")}${text(478,21,"Return")}</g>
+        <g class="obs-flow"></g>
+        ${tiny.map((body,i)=>`<g transform="translate(70 ${y(i)})" role="button" tabindex="0">
+          <rect x="-54" y="-32" rx="18" width="112" height="64"/>${text(-30,0,names[i])}
+          ${group([18,0],body)}</g>`).join("")}
+      </svg></div>
+      <figcaption aria-live="polite"><b></b><small></small></figcaption>`;
+    figure.hidden=false;
+    figure.setAttribute("aria-label","Which rotations can this comparison detect?");
+    const controls=[...figure.querySelectorAll("button")];
+    const picks=[...figure.querySelectorAll('[role="button"]')];
+    const flows=figure.querySelector(".obs-flow");
+    let selected=start,threshold=x,prior=[];
+    function draw(animate=false) {
+      const {steps,value}=readings[selected];
+      const branch=v=>Sums.observe(threshold,v);
+      const outcomes=[...new Set(values.map(branch))];
+      const end=v=>outcomes.length===1?225:branch(v)===9n?156:294;
+      const routes=values.map(v=>curve(344,middle(v),437,end(v)));
+      const card=(x,y,w,label,active,hot=false)=>group([x,y],
+        `<rect x="${-w/2}" y="-25" width="${w}" height="50" rx="15"/>${text(0,0,label)}`,
+        "ev-box "+(active?hot?"warm":"lit":""));
+      flows.innerHTML=readings.map(({value:v},i)=>
+        `<path d="${curve(128,y(i),220,middle(v))}" class="${i===selected?"chosen":"quiet"}"/>`).join("")+
+        routes.map((d,i)=>`<path d="${d}" class="out ${values[i]===value?"chosen rust":"quiet"}"/>`).join("")+
+        values.map(v=>card(282,middle(v),124,label(v),v===value)).join("")+
+        outcomes.map(n=>card(478,end(values.find(v=>branch(v)===n)),82,n,n===branch(value),true)).join("");
+      if(animate&&!reduced()) {
+        flows.querySelectorAll(".out").forEach((p,i)=>{
+          if(prior[i]!==routes[i]) p.animate([prior[i],routes[i]].map(d=>({d:`path("${d}")`})),
+            {duration:450,easing:"ease-in-out"});
+        });
+        flows.querySelectorAll(".chosen").forEach((p,i)=>{
+          const l=p.getTotalLength();
+          p.animate([{strokeDasharray:l,strokeDashoffset:l},{strokeDasharray:l,strokeDashoffset:0}],
+            {duration:380,delay:i*350,fill:"backwards"});
+        });
+      }
+      prior=routes;
+      controls.forEach((b,i)=>b.setAttribute("aria-pressed",threshold===values[i]));
+      picks.forEach((b,i)=>{
+        const v=readings[i].value;
+        b.setAttribute("aria-pressed",i===selected);
+        b.setAttribute("aria-label",`Tree ${names[i]}, ${formula(i)} gives ${label(v)}, return ${branch(v)}`);
+      });
+      figure.querySelector(".obs-if b").textContent=label(threshold);
+      figure.querySelector("figcaption b").textContent=`${names[selected]} · ${formula(selected)} → ${label(value)} → ${branch(value)}`;
+      figure.querySelector("small").innerHTML=steps.map(s=>
+        `<span class="${s.error?"rounded":""}">${label(s.a)} + ${label(s.b)} → ${label(s.value)}</span>`).join("");
+    }
+    controls.forEach((b,i)=>b.onclick=()=>{threshold=values[i];draw(true)});
+    picks.forEach((b,i)=>{
+      b.onclick=()=>{selected=i;draw(true)};
+      b.onkeydown=e=>{
+        if(e.key==="Enter"||e.key===" ") {e.preventDefault();b.onclick()}
+      };
+    });
+    return i=>{selected=i;draw()};
+  }
+  const follow=observation();
   rewind();
   document.addEventListener("bookmenuopen",stop);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});

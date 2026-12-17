@@ -36,3 +36,25 @@
  .rot-tree button svg { width:28px }
  #ev-rotate figcaption { min-height:120px }
 }
+
+#ev-observe .ev-paper { max-width:525px }
+#ev-observe .obs-if { font:clamp(16px,2vw,21px) var(--mono); letter-spacing:-.04em }
+.obs-if b { font-weight:normal; color:var(--blue) }
+#ev-observe .ev-options { font-family:var(--mono) }
+#ev-observe .obs-label text { font:21px var(--sans); fill:var(--quiet) }
+#ev-observe [role=button] { cursor:pointer; outline:none }
+#ev-observe [role=button] rect { fill:var(--paper); stroke:#aab4c8; stroke-width:1.5 }
+#ev-observe [role=button]:is(:hover,:focus-visible) rect { stroke:var(--hot); stroke-width:3 }
+#ev-observe [role=button][aria-pressed=true] rect { fill:var(--pale); stroke:var(--blue); stroke-width:3 }
+#ev-observe [role=button]:focus-visible rect { stroke-dasharray:5 4 }
+#ev-observe text { font-size:25px }
+.obs-flow .chosen { stroke-width:4 }
+.obs-flow .quiet { stroke:#899abb }
+#ev-observe figcaption small { display:flex; flex-wrap:wrap; gap:4px 18px; justify-content:center; font:15px/1.5 var(--mono); letter-spacing:-.03em; max-width:none }
+#ev-observe .rounded { color:var(--hot) }
+#ev-observe figcaption b { font:normal clamp(15px,1.6vw,21px)/1.5 var(--mono); letter-spacing:-.04em }
+@media(max-width:550px) {
+ #ev-observe figcaption small { flex-direction:column; gap:0 }
+ #ev-observe figcaption b { font-size:clamp(13px,3.95vw,18px) }
+ #ev-observe .ev-options button { padding-inline:6px }
+}

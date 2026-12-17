@@ -16,7 +16,7 @@ The byte offset belongs to the indented source in [record.js](record.js). The co
 - [Part I](../part-i.html) introduces the three chapters. [part.js](part.js) reconstructs the call tree for this specific example. Each orange leaf returns one. Each branch gets a share of the circle proportional to the number of leaves below it.
 - [Chapter 1](../01-lexer.html) opens with a reversible scan. The reader can edit one line, step between decisions with the timeline’s arrow keys and select a token to find the bytes it borrows.
 - [Chapter 2](../02-parser.html) turns five tokens into two trees. Drag the two, change the precedence rule, or follow a pair of subtrees around [the commuting square](../02-parser.html#the-universal-property).
-- [Chapter 3](../03-interpreter.html) follows a skipped call, resolves names, supplies arguments, and returns to a waiting caller. Compare the numbered body with [the calls](../03-interpreter.html#ev-calls). Then [change the observation](../03-interpreter.html#pentagon) from the sum to the branch that runs.
+- [Chapter 3](../03-interpreter.html) follows a skipped call, resolves names, supplies arguments, and returns to a waiting caller. Compare the numbered body with [the calls](../03-interpreter.html#ev-calls). Then [change the threshold](../03-interpreter.html#what-can-the-program-observe) to see which rotations change the branch that runs.
 - [nav.js](nav.js) supplies the book navigation and contents. The script resolves links relative to its own location so the book can live in a subdirectory or open directly from disk.
 - The chapter, mathematical notes and reference Markdown files under `book/` are the originals. [render.cjs](render.cjs) writes their HTML editions, including section links and reading order. It handles the small set of formulas currently used in Part I. Check new notation visually when adding formulas.
 - In [The shape of a sum](../03-interpreter.html#study), [rotations.js](rotations.js) grows the map one rotation at a time. Each line records an actual move. Retracing a line keeps both endpoints and adds no new edge. The chapter shares [the tree and arithmetic model](../passage/sums.js) with the [longer essay](../passage/README.md), which has its own drawings, checks and single-file export.
@@ -74,7 +74,7 @@ node book/site/check-execution.cjs
 
 [check-execution.cjs](check-execution.cjs) compares the diagrams with the unmodified client and checks the order of the five calls and returns against the opening of the sum passage. The missing name is a real resolution diagnostic. Visiting all the children is a counterfactual illustration that stops after four entries. The checks never run the divergent call on its own.
 
-The final foldout asks whether forgetting parentheses is possible. Its diagram checks one word at a time using all five trees, with the same rounding and branch functions as the pentagon. The argument for arbitrary words is in the text.
+The comparison starts with your last tree. Change the threshold while keeping the leaves fixed. The client checks all five sums against all three thresholds. The proof foldout asks whether forgetting parentheses is possible. Its diagram checks one word at a time with the threshold fixed to the first leaf. The argument for arbitrary words is in the text.
 
 ## Build and check the reading editions
 

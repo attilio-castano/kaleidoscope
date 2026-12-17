@@ -326,10 +326,9 @@ The second asks two different trees to give the same answer.
 That&#39;s <strong>associativity</strong>. One disagreement settles the question.
 We kept the numbers in the same order throughout.</p>
 <h2 id="study"><span id="sum"><span id="rotate">The shape of a sum</span></span></h2>
-<p>Change one digit. In <code>x + fib(3)</code>, make the three a four.</p>
-<p>Remember the two visits to <a href="#plus">our plus sign</a>? They give us
-<code>(1 + 1) + 1</code>. Put the new addition back on the outside. Now we
-have four leaves and two places to move a pair of parentheses.</p>
+<p>Change one digit. In <code>x + fib(3)</code>, make the three a four.
+The two visits to <a href="#plus">our plus sign</a> give us <code>(1 + 1) + 1</code>.
+Put <code>x</code> back on the left. How many shapes can this sum take?</p>
 <p>Changing <code>(a + b) + c</code> into <code>a + (b + c)</code>, or back again, is a
 <strong>rotation</strong>. Any of the three pieces can itself be a tree.
 Keep the leaves in order. Can you find a way home without retracing
@@ -343,32 +342,39 @@ B    (x + 1) + (1 + 1)
 C    x + (1 + (1 + 1))
 </code></pre></div>
 
-<p><span id="pentagon"></span>
-Why does the path close? Split the four leaves at the root. A single
-leaf on the left leaves two ways to group the other three. A single
-leaf on the right gives two more. Split them evenly and there&#39;s
-just one way. We&#39;ve found all five trees.</p>
+<p>Could we have missed a tree? Split the four leaves at the root.
+Leave one on the left and there are two ways to group the other
+three. Leave one on the right and we get two more. Split them evenly
+and there&#39;s just one way. Two, two and one. We&#39;ve found them all.</p>
 <p>Each tree has two edges joining additions, so each has just two
 neighbours. The five rotations trace the boundary of a pentagon.
 Fill it in and you have the <strong>associahedron</strong> for four inputs.</p>
 <h2 id="what-can-the-program-observe">What can the program observe?</h2>
-<p>Remember the seven we were trying to reach? Put <span class="math">x=2<sup>53</sup></span>.
-Look at C and D. Two different trees give the same <code>x + 4</code>.
-Now step from C to B. The sum drops to <code>x + 2</code>, yet both trees
-still choose seven. Take one more step to A and the answer flips
-to nine.</p>
-<p>There are three questions here. Did we preserve the tree? Did we
-preserve its value? Did we preserve what this particular program
-does with the value? Each yes implies the next. We have just seen
-both converses fail.</p>
-<p>You can <a href="../experiments/reassociation/README.md#run-the-diagram">reproduce the five computations</a>
-using the executable you built at the beginning of this chapter.
-The <a href="02-parser.html#the-universal-property">square in Chapter 2</a> still
-commutes for each addition tree. It says that joining two trees and
-evaluating gives the same answer as evaluating each and adding in
-<code>Float64</code>. To forget all the parentheses we would need something more.
-Evaluation would have to give equal answers on every edge of every
-such pentagon. We can already point to an edge where it fails.</p>
+<p><span id="pentagon"></span>
+Keep <span class="math">x=2<sup>53</sup></span>. Our Fibonacci tree D adds three to <code>x</code>.
+That&#39;s the other tie on <a href="#where-did-the-one-go">the number line</a>.
+The even last bit belongs to <code>x + 4</code> this time.</p>
+<p>Now put the sum back inside our <code>if</code>. Start with the threshold <code>t</code>
+equal to <code>x</code>. Pick D, then C, then B, then A. The additions that
+round are marked in orange below the trees. When does the sum
+change? When does the program stop returning seven?</p>
+<figure hidden class="ev" id="ev-observe"></figure>
+<div class="ev-fallback"><pre><code class="language-text">if t &lt; sum then 7 else 9
+
+tree     sum      t = x    t = x + 2
+ A        x         9          9
+ B      x + 2       7          9
+ C      x + 4       7          7
+ D      x + 4       7          7
+ E      x + 4       7          7
+</code></pre></div>
+
+<p>From D to C only the tree changes. From C to B the sum changes too,
+but we still get seven. From B to A even the branch changes.</p>
+<p>Now move <code>t</code> to <code>x + 2</code>. Look at B and C again. <strong>We can tell them
+apart by changing the question.</strong> A compiler that replaces C with B
+inside the first test would need a new argument to do it inside
+the second.</p>
 <details class="ev-proof">
 <summary>When can we forget the parentheses?</summary>
 
@@ -384,7 +390,7 @@ function on words that gives the same answers?</p>
 nonempty words ───────────────┘
 </code></pre></div>
 
-<p>For one word we can check all its trees. At <span class="math">x=2<sup>53</sup></span> there
+<p>Here we set the threshold back to <code>x</code>. At <span class="math">x=2<sup>53</sup></span> there
 is nowhere to send the word <code>x 1 1 1</code> that would agree with all
 five sums. At the next representable value of <code>x</code> the sums still
 disagree, but all five branches agree. That&#39;s enough to give this
@@ -408,27 +414,34 @@ values in the surrounding operations preserves equality. This is how
 the free semigroup on the labels emerges from the free binary algebra.</p>
 </details>
 
-<p>In the <a href="passage/index.html">longer investigation</a> we change the four
-leaves. Two trees now give the exact answer, yet every path between
-them passes through a wrong answer. <a href="passage/index.html#paths">Try the two routes</a>.</p>
+<p>You can <a href="../experiments/reassociation/README.md#run-the-diagram">run all five trees in Mojo</a>.
+In the <a href="passage/index.html">longer investigation</a> we change the four
+leaves. Two trees give the exact answer. Can you get from one to the
+other and stay exact all the way? <a href="passage/index.html#paths">Try the two routes</a>.</p>
 <h2 id="keep-the-interpreter">Keep the interpreter</h2>
-<p>You can also supply the input from Mojo. The <a href="../tests/test_interpreter.mojo">interpreter tests</a>
-use <code>call</code> to run a named function several times after a single parse and
-resolution. The <a href="../tests/test_resolution.mojo">resolution tests</a> let you
-inspect what was known before the first argument arrived.</p>
+<p>We began by asking how a program acquires a meaning. We now have
+an interpreter that gives it one. In <a href="../index.html#part-2">Part II</a>
+we&#39;ll turn the same program into instructions. Keep the interpreter
+beside you. It gives us something to compare the instructions against.</p>
+<details class="ev-proof">
+<summary>Try more than one input</summary>
+
+<p>The <a href="../tests/test_interpreter.mojo">interpreter tests</a> use <code>call</code> to
+run a named function several times after a single parse and resolution.
+The <a href="../tests/test_resolution.mojo">resolution tests</a> let you inspect
+what was known before the first argument arrived.</p>
 <p>The implementation is meant for small examples. Deep trees and recursive
 calls use the host stack. A divergent call such as <code>forever(0)</code> on its own
 can exhaust it. Keep the example above in its unselected arm.</p>
-<p>Look again at <code>#13</code>. We&#39;ll need to compare <code>x</code> with three each time we
-run the function. Must we also look up the number of the expression that
-performs the comparison each time?</p>
+</details>
+
 <p>Return to <a href="../index.html#plus">the plus sign on the first page</a>.
-We know where the interpreter finds it, which values reach it and
-even how a compiler could get the wrong answer by moving it.
-Where will we find it when the interpreter is gone?</p>
-<p>In Part II we&#39;ll begin turning expressions into instructions. In Part IV
-we&#39;ll return to this very interpreter and ask how much work Mojo can do
-before we even supply <code>x</code>.</p>
+One byte, one token, one node, 54 additions. In
+<a href="../index.html#part-4">Part IV</a> we&#39;ll give Mojo the definition of
+<code>fib</code> and leave the input blank. How much of the interpreter can
+disappear before we supply <code>x</code>?</p>
+<p>And when we change the program, what exactly have we promised to
+preserve?</p>
 
 <nav class="turn" aria-label="Continue reading">
 <a href="02-parser.html">← Where does the multiplication belong?</a>

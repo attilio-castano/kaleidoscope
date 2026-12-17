@@ -35,7 +35,7 @@ for(let n=1;n<=10;n++) {
       assert.equal(c.value,a.value+b.value);
     }
   }
-  // The five calls in the last spread are the same five invocations.
+  // The five calls inside the starting tree are the same five invocations.
   if(n===4) assert.deepEqual(steps.filter(s=>s.id===13).map(s=>[s.call.n,s.value]),
     sums.events.map(e=>[e.call.n,e.returning?e.call.value:undefined]));
 }
@@ -58,5 +58,15 @@ for(const kind of ["small","lost","round"]) {
     return answer;
   });
   assert.deepEqual(answers,[kind==="lost"?9n:7n,7n,7n,7n,7n]);
+}
+// Hold the leaves fixed while changing only the comparison.
+const leaves=sums.sample("lost");
+const values=sums.trees.map((_,i)=>sums.evaluate(i,leaves).value);
+assert.deepEqual(values.map(v=>v-leaves[0]),[0n,2n,4n,4n,4n]);
+for(const t of new Set(values)) {
+  sums.trees.forEach((tree,i)=>{
+    const expr=sums.expression(tree,leaves);
+    assert.equal(Number(run(`if ${t} < ${expr} then 7 else 9;`)),Number(sums.observe(t,values[i])));
+  });
 }
 console.log(checked+" interpreter runs agree with Chapter 3. The fib(4) call order matches the sum passage.");

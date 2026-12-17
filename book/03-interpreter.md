@@ -362,10 +362,8 @@ We kept the numbers in the same order throughout.
 ## The shape of a sum
 
 Change one digit. In `x + fib(3)`, make the three a four.
-
-Remember the two visits to [our plus sign](#plus)? They give us
-`(1 + 1) + 1`. Put the new addition back on the outside. Now we
-have four leaves and two places to move a pair of parentheses.
+The two visits to [our plus sign](#plus) give us `(1 + 1) + 1`.
+Put `x` back on the left. How many shapes can this sum take?
 
 Changing `(a + b) + c` into `a + (b + c)`, or back again, is a
 **rotation**. Any of the three pieces can itself be a tree.
@@ -386,11 +384,10 @@ C    x + (1 + (1 + 1))
 
 <!-- /run -->
 
-<span id="pentagon"></span>
-Why does the path close? Split the four leaves at the root. A single
-leaf on the left leaves two ways to group the other three. A single
-leaf on the right gives two more. Split them evenly and there's
-just one way. We've found all five trees.
+Could we have missed a tree? Split the four leaves at the root.
+Leave one on the left and there are two ways to group the other
+three. Leave one on the right and we get two more. Split them evenly
+and there's just one way. Two, two and one. We've found them all.
 
 Each tree has two edges joining additions, so each has just two
 neighbours. The five rotations trace the boundary of a pentagon.
@@ -398,25 +395,38 @@ Fill it in and you have the **associahedron** for four inputs.
 
 ## What can the program observe?
 
-Remember the seven we were trying to reach? Put $x = 2^{53}$.
-Look at C and D. Two different trees give the same `x + 4`.
-Now step from C to B. The sum drops to `x + 2`, yet both trees
-still choose seven. Take one more step to A and the answer flips
-to nine.
+<span id="pentagon"></span>
+Keep $x = 2^{53}$. Our Fibonacci tree D adds three to `x`.
+That's the other tie on [the number line](#where-did-the-one-go).
+The even last bit belongs to `x + 4` this time.
 
-There are three questions here. Did we preserve the tree? Did we
-preserve its value? Did we preserve what this particular program
-does with the value? Each yes implies the next. We have just seen
-both converses fail.
+Now put the sum back inside our `if`. Start with the threshold `t`
+equal to `x`. Pick D, then C, then B, then A. The additions that
+round are marked in orange below the trees. When does the sum
+change? When does the program stop returning seven?
 
-You can [reproduce the five computations](../experiments/reassociation/README.md#run-the-diagram)
-using the executable you built at the beginning of this chapter.
-The [square in Chapter 2](02-parser.md#the-universal-property) still
-commutes for each addition tree. It says that joining two trees and
-evaluating gives the same answer as evaluating each and adding in
-`Float64`. To forget all the parentheses we would need something more.
-Evaluation would have to give equal answers on every edge of every
-such pentagon. We can already point to an edge where it fails.
+<!-- run:observe -->
+
+```text
+if t < sum then 7 else 9
+
+tree     sum      t = x    t = x + 2
+ A        x         9          9
+ B      x + 2       7          9
+ C      x + 4       7          7
+ D      x + 4       7          7
+ E      x + 4       7          7
+```
+
+<!-- /run -->
+
+From D to C only the tree changes. From C to B the sum changes too,
+but we still get seven. From B to A even the branch changes.
+
+Now move `t` to `x + 2`. Look at B and C again. **We can tell them
+apart by changing the question.** A compiler that replaces C with B
+inside the first test would need a new argument to do it inside
+the second.
 
 <details class="ev-proof">
 <summary>When can we forget the parentheses?</summary>
@@ -438,7 +448,7 @@ nonempty words ───────────────┘
 
 <!-- /run -->
 
-For one word we can check all its trees. At $x = 2^{53}$ there
+Here we set the threshold back to `x`. At $x = 2^{53}$ there
 is nowhere to send the word `x 1 1 1` that would agree with all
 five sums. At the next representable value of `x` the sums still
 disagree, but all five branches agree. That's enough to give this
@@ -467,32 +477,39 @@ the free semigroup on the labels emerges from the free binary algebra.
 
 </details>
 
+You can [run all five trees in Mojo](../experiments/reassociation/README.md#run-the-diagram).
 In the [longer investigation](passage/index.html) we change the four
-leaves. Two trees now give the exact answer, yet every path between
-them passes through a wrong answer. [Try the two routes](passage/index.html#paths).
+leaves. Two trees give the exact answer. Can you get from one to the
+other and stay exact all the way? [Try the two routes](passage/index.html#paths).
 
 ## Keep the interpreter
 
-You can also supply the input from Mojo. The [interpreter tests](../tests/test_interpreter.mojo)
-use `call` to run a named function several times after a single parse and
-resolution. The [resolution tests](../tests/test_resolution.mojo) let you
-inspect what was known before the first argument arrived.
+We began by asking how a program acquires a meaning. We now have
+an interpreter that gives it one. In [Part II](../index.html#part-2)
+we'll turn the same program into instructions. Keep the interpreter
+beside you. It gives us something to compare the instructions against.
+
+<details class="ev-proof">
+<summary>Try more than one input</summary>
+
+The [interpreter tests](../tests/test_interpreter.mojo) use `call` to
+run a named function several times after a single parse and resolution.
+The [resolution tests](../tests/test_resolution.mojo) let you inspect
+what was known before the first argument arrived.
 
 The implementation is meant for small examples. Deep trees and recursive
 calls use the host stack. A divergent call such as `forever(0)` on its own
 can exhaust it. Keep the example above in its unselected arm.
 
-Look again at `#13`. We'll need to compare `x` with three each time we
-run the function. Must we also look up the number of the expression that
-performs the comparison each time?
+</details>
 
 Return to [the plus sign on the first page](../index.html#plus).
-We know where the interpreter finds it, which values reach it and
-even how a compiler could get the wrong answer by moving it.
-Where will we find it when the interpreter is gone?
+One byte, one token, one node, 54 additions. In
+[Part IV](../index.html#part-4) we'll give Mojo the definition of
+`fib` and leave the input blank. How much of the interpreter can
+disappear before we supply `x`?
 
-In Part II we'll begin turning expressions into instructions. In Part IV
-we'll return to this very interpreter and ask how much work Mojo can do
-before we even supply `x`.
+And when we change the program, what exactly have we promised to
+preserve?
 
 [Continue to the compiler outline](../README.md#part-ii--building-a-compiler)
