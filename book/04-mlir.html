@@ -65,6 +65,16 @@ MLIR tools.</p>
 uv run --locked mojo build -I src examples/emit.mojo -o build/emit
 ./build/emit &#39;def advance(x) x + (1 + 1);&#39;
 </code></pre>
+<p>The new part of the client fits in one line. Where we used to call
+<code>evaluate</code> we call <code>emit_mlir</code>. Both accept the same resolved program.</p>
+<pre><code class="language-mojo">from kaleidoscope.syntax import parse
+from kaleidoscope.resolution import resolve
+from kaleidoscope.mlir import emit_mlir
+
+def main() raises:
+    var program = resolve(parse(&quot;def advance(x) x + (1 + 1);&quot;))
+    print(emit_mlir(program))
+</code></pre>
 <p>Here&#39;s the whole output.</p>
 <pre><code class="language-mlir">module {
   func.func @advance(%x: f64) -&gt; f64 {
@@ -218,7 +228,10 @@ still gives six. With <code>x = 9007199254740992</code> the original returns
 <code>9007199254740994</code> and the regrouped version returns <code>9007199254740992</code>.</p></div>
 
 <p>Leave <code>x</code> at four and move the parentheses on the compiler side.
-Now try <span class="math">2<sup>53</sup></span>. There it is again, the gap we met on
+We&#39;re playing the part of an optimizer. We emitted a second function
+from <code>(x + 1) + 1</code> and left the interpreter&#39;s source alone. Inspect
+the generated function. Which addition now needs <code>%x</code>?</p>
+<p>Now try <span class="math">2<sup>53</sup></span>. There it is again, the gap we met on
 <a href="03-interpreter.html#where-did-the-one-go">the number line</a>.</p>
 <p>Both versions pass the verifier. Only one implements our source
 on this input. Restore the original tree and the square closes again.</p>
@@ -260,7 +273,8 @@ doesn&#39;t tell us whether the target arithmetic is faithful.</p>
 def four(x) twice(twice(x));
 four(3);
 </code></pre>
-<p>Predict the body of <code>four</code>. Then run both clients.</p>
+<p>Predict the body of <code>four</code>. Then run the emitter and the
+<a href="03-interpreter.html#a-choice">client we built in Chapter 3</a>.</p>
 <pre><code class="language-sh">./build/emit &#39;def twice(x) x + x; def four(x) twice(twice(x)); four(3);&#39;
 ./build/kaleidoscope &#39;def twice(x) x + x; def four(x) twice(twice(x)); four(3);&#39;
 </code></pre>

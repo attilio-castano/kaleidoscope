@@ -20,6 +20,7 @@ The byte offset belongs to the indented source in [record.js](record.js). The co
 - [nav.js](nav.js) supplies the book navigation and contents. The script resolves links relative to its own location so the book can live in a subdirectory or open directly from disk.
 - The chapter, mathematical notes and reference Markdown files under `book/` are the originals. [render.cjs](render.cjs) writes their HTML editions, including section links and reading order. It handles the small set of formulas currently used in Part I. Check new notation visually when adding formulas.
 - In [The shape of a sum](../03-interpreter.html#study), [rotations.js](rotations.js) grows the map one rotation at a time. Each line records an actual move. Retracing a line keeps both endpoints and adds no new edge. The chapter shares [the tree and arithmetic model](../passage/sums.js) with the [longer essay](../passage/README.md), which has its own drawings, checks and single-file export.
+- [Part II](../part-ii.html) opens with the two routes through `advance`. [Chapter 4](../04-mlir.html) visits the leaves, writes MLIR and lets you trace operands to their definitions. [compiler.js](compiler.js) draws the three figures.
 
 ## Reproduce the opening
 
@@ -76,6 +77,19 @@ node book/site/check-execution.cjs
 
 The comparison starts with your last tree. Change the threshold while keeping the leaves fixed. The client checks all five sums against all three thresholds. The proof foldout asks whether forgetting parentheses is possible. Its diagram checks one word at a time with the threshold fixed to the first leaf. The argument for arbitrary words is in the text.
 
+## Check the emitter
+
+First [build the two clients](../../docs/development.md#check-chapter-4). Then run
+
+```sh
+node book/site/check-emission.cjs
+python3 book/site/check-mlir.py --check
+```
+
+The editable exercise uses [emission.js](emission.js) with the Chapter 1 scanner and Chapter 2 parser. It models one expression in `x` with browser numbers. The Node check compares its modules with the Mojo client and its answers with the interpreter. No MLIR installation is required for this check.
+
+The opening and final square use [results.js](results.js). The Python check requires the two MLIR tools and runs both compiled functions on four inputs, plus twelve other programs. Omit `--check` to regenerate the recording. The rows hold decimal strings so they can be read as exact integers. Check the first figure’s node positions and captions if you change the opening function.
+
 ## Build and check the reading editions
 
 The HTML editions are checked in. Only contributors rebuilding or testing them need Node. We used Node 22.17.1. To keep the tools under the ignored `build/` directory, run
@@ -97,6 +111,7 @@ node book/site/lexer-browser.cjs
 node book/site/parser-browser.cjs
 node book/site/interpreter-browser.cjs
 node book/site/plus-browser.cjs
+node book/site/compiler-browser.cjs
 node book/passage/browser.cjs
 ```
 

@@ -2,9 +2,9 @@
 
 *One little language. Two ways to compile it. How do we know they agree?*
 
-**[Open the interactive book](index.html)** · [Begin Part I](book/part-i.html) · [The shape of a sum](book/03-interpreter.html#study)
+**[Open the interactive book](index.html)** · [Begin Part I](book/part-i.html) · [The shape of a sum](book/03-interpreter.html#study) · [Begin Part II](book/part-ii.html)
 
-Download or clone the repository, then open `index.html` in a browser. The book works offline with JavaScript enabled. Press play to follow `fib(10)` through the interpreter. The dashed paths lead to the two compiler outlines.
+Download or clone the repository, then open `index.html` in a browser. The book works offline with JavaScript enabled. Press play to follow `fib(10)` through the interpreter. The dashed paths lead to the explicit compiler and the planned route through specialization.
 
 Chris Lattner's [LLVM tutorial](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/) has introduced generations of programmers to compiler construction through a small language called Kaleidoscope.
 
@@ -81,7 +81,7 @@ We'll explore all three ways to run the same program.
 
 ## Part I — Building a language
 
-The first draft of Part I is ready to read and run. In the [opening](book/part-i.html), select the single `+` in the definition of `fib`. How many additions do you see? Change the input to 4 and watch what survives. Parts II–V are outlined on the [homepage](index.html#book).
+The first draft of Part I is ready to read and run. In the [opening](book/part-i.html), select the single `+` in the definition of `fib`. How many additions do you see? Change the input to 4 and watch what survives.
 
 [Follow the plus](book/01-lexer.html#plus) from byte 65 through the parser to any of its 54 additions. In Chapter 3, [compare the two squares](book/03-interpreter.html#which-square-broke). Can evaluation respect the tree even when changing the tree changes the answer?
 
@@ -99,11 +99,17 @@ In [Chapter 2](book/02-parser.html#the-universal-property), follow two paths aro
 
 ## Part II — Building a compiler
 
-We'll follow the spirit of the original LLVM tutorial while introducing MLIR as an intermediate layer.
+In [the opening of Part II](book/part-ii.html), supply the same input to an interpreter and a compiled function. In [Chapter 4](book/04-mlir.html), leave the input blank and discover how much code we can write. Chapters 5–10 are forthcoming.
+
+```sh
+uv run --locked mojo run -I src examples/emit.mojo 'def advance(x) x + (1 + 1);'
+```
+
+The [emitter](src/kaleidoscope/mlir.mojo) accepts resolved programs with arithmetic, comparisons and direct calls. Conditionals need control flow. [Run the square](book/04-mlir.html#can-we-make-the-square-commute) or [check the generated instructions](docs/development.md#check-chapter-4).
 
 | Chapter | Topic |
 | --- | --- |
-| 04 | Generating MLIR |
+| 04 | [Generating MLIR](book/04-mlir.md) |
 | 05 | Lowering to LLVM |
 | 06 | Optimization and JIT compilation |
 | 07 | Structured control flow |
@@ -111,7 +117,7 @@ We'll follow the spirit of the original LLVM tutorial while introducing MLIR as 
 | 09 | Mutable variables |
 | 10 | Object files and debugging |
 
-As soon as our compiler can run a program, we'll have a way to check its work. We can run the same program through our interpreter and compare the results.
+We use the interpreter to check the compiler’s work. What can a disagreement tell us that a hundred agreements cannot?
 
 We'll return to the conditional we interpreted in Chapter 3 when we learn to compile control flow. This time we have to generate code for both branches while ensuring that only one runs.
 

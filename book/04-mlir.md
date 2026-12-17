@@ -47,6 +47,19 @@ uv run --locked mojo build -I src examples/emit.mojo -o build/emit
 ./build/emit 'def advance(x) x + (1 + 1);'
 ```
 
+The new part of the client fits in one line. Where we used to call
+`evaluate` we call `emit_mlir`. Both accept the same resolved program.
+
+```mojo
+from kaleidoscope.syntax import parse
+from kaleidoscope.resolution import resolve
+from kaleidoscope.mlir import emit_mlir
+
+def main() raises:
+    var program = resolve(parse("def advance(x) x + (1 + 1);"))
+    print(emit_mlir(program))
+```
+
 Here's the whole output.
 
 ```mlir
@@ -259,6 +272,10 @@ still gives six. With `x = 9007199254740992` the original returns
 <!-- /emit -->
 
 Leave `x` at four and move the parentheses on the compiler side.
+We're playing the part of an optimizer. We emitted a second function
+from `(x + 1) + 1` and left the interpreter's source alone. Inspect
+the generated function. Which addition now needs `%x`?
+
 Now try $2^{53}$. There it is again, the gap we met on
 [the number line](03-interpreter.md#where-did-the-one-go).
 
@@ -312,7 +329,8 @@ def four(x) twice(twice(x));
 four(3);
 ```
 
-Predict the body of `four`. Then run both clients.
+Predict the body of `four`. Then run the emitter and the
+[client we built in Chapter 3](03-interpreter.md#a-choice).
 
 ```sh
 ./build/emit 'def twice(x) x + x; def four(x) twice(twice(x)); four(3);'

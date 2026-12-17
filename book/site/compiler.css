@@ -40,7 +40,7 @@
 .ir-sheet div { padding-left:8%; white-space:nowrap; border-bottom:1px solid #9bacd84f }
 .ir-sheet div:first-child,.ir-sheet div:last-child { padding-left:3% }
 .ir-sheet strong { color:var(--blue); font-weight:500 }
-.ir-sheet .waiting { color:transparent; user-select:none; visibility:hidden }
+.ir-sheet .waiting,.ir-sheet .waiting strong { color:transparent; user-select:none }
 .ir-sheet .current { background:#e4ebff }
 .ir-flight { position:absolute; pointer-events:none; border-radius:22px; padding:4px 9px; left:0; top:0; font:19px var(--mono); background:var(--hot); color:white; opacity:0 }
 .ir form label { flex:1; min-width:0; font:18px var(--mono); white-space:nowrap }
@@ -65,6 +65,12 @@
 #ir-square .equal,#ir-square .different { font:40px var(--serif); fill:var(--blue) }
 #ir-square .different { fill:var(--hot) }
 #ir-square .given { font-size:26px }
+.ir-listing { text-align:left; margin:14px 0 0; font-size:15px }
+.ir-listing summary { cursor:pointer; color:var(--blue); text-align:center; padding:7px }
+.ir-listing pre { margin-top:8px; white-space:pre-wrap; font-size:clamp(11px,3.5cqw,16px) }
+.ir-listing pre span { display:block }
+.ir-listing .edited { background:#ffdebf; color:#88330e }
+.ir-listing p { color:var(--quiet); text-align:center }
 @container (max-width:570px) {
  .ir-writing { grid-template-columns:100%; padding:0 }
  .ir-writing svg { max-width:228px }

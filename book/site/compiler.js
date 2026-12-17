@@ -64,7 +64,7 @@
       <div class="ir-head"><span class="eyebrow">x + (1 + 1)</span><span>Input unknown</span></div>
       <div class="ir-paper ir-writing">
         <svg viewBox="0 0 300 274" role="group" aria-label="Choose a node to visit it"></svg>
-        <div class="ir-sheet">${lines.map((s,i)=>`<div>${i===0?s.replace("%x","<strong>%x</strong>"):s.replace(/%\d+/g,v=>`<strong>${v}</strong>`)}</div>`).join("")}<div>}</div></div>
+        <div class="ir-sheet">${lines.map(s=>`<div>${s.replace(/%(?:x|\d+)/g,v=>`<strong>${v}</strong>`)}</div>`).join("")}<div>}</div></div>
       </div>${caption}${controls}`);
     const svg=el.querySelector("svg"),rows=[...el.querySelectorAll(".ir-sheet div")];
     const positions=[[42,222],[151,222],[258,222],[205,125],[125,38]];
@@ -90,6 +90,7 @@
       el.querySelector(".ir-flight")?.remove();
       rows.forEach((r,j)=>{
         r.classList.toggle("waiting",j>0&&j>=i&&i<6);
+        r.setAttribute("aria-hidden",r.classList.contains("waiting"));
         r.classList.toggle("current",j===i-1);
       });
       choices.forEach((node,j)=>{
@@ -97,12 +98,15 @@
         node.classList.toggle("done",ready);
         node.setAttribute("aria-pressed",j===i-1);
         node.querySelector("text").textContent=ready?program.names[j]:nodes[j].text;
+        node.setAttribute("aria-label",`Node ${j}, ${nodes[j].text}${ready?" returns "+program.names[j]:""}`);
       });
       for(const edge of svg.querySelectorAll("path")) edge.classList.toggle("done",+edge.dataset.edge<i);
       say(el,...steps[i]);
       if(!animate||!i)return;
       const origin=choices[Math.min(4,i-1)].getBoundingClientRect();
       const target=rows[i-1].querySelector("strong").getBoundingClientRect();
+      if(i>1) rows[i-1].animate([{opacity:.1,transform:"translateY(-7px)"},{opacity:1,transform:"translateY(0)"}],
+        {duration:370,delay:330,fill:"backwards"});
       const frame=el.getBoundingClientRect();
       const chip=document.createElement("span");
       chip.className="ir-flight";
@@ -203,13 +207,27 @@
       <div class="ir-options" aria-label="Input">${["4","2⁵²","2⁵³","2⁵³ + 2"].map(s=>`<button>x = ${s}</button>`).join("")}</div>
       <div class="ir-paper"><svg viewBox="0 0 590 333" role="img"></svg></div>
       <div class="ir-options" aria-label="Compiler choice"><button>Keep the tree</button><button>Move the parentheses</button></div>
-      ${caption}${controls}<div class="ir-credit">Recorded in Mojo and mlir-runner · <a href="site/results.js">See the runs ↗</a></div>`);
+      ${caption}${controls}
+      <details class="ir-listing"><summary>Inspect the generated function</summary>
+      <pre></pre><p></p></details>
+      <div class="ir-credit">Recorded in Mojo and mlir-runner · <a href="site/results.js">See the runs ↗</a></div>`);
     const svg=el.querySelector("svg");
     const [inputs,shapes]=el.querySelectorAll(".ir-options");
     let at=0,shape=0;
     const seek=player(el,"Compare the two routes",3,(i,animate)=>{
       const [x,a]=Compiled[0].rows[at],b=Compiled[shape].rows[at][2];
       const match=a===b,open=i===3;
+      const listing=el.querySelector(".ir-listing");
+      const original=Compiled[0].module.split("\n");
+      listing.querySelector("pre").replaceChildren(...Compiled[shape].module.split("\n").map((line,k)=>{
+        const row=document.createElement("span");
+        row.textContent=line;
+        row.classList.toggle("edited",original[k]!==line);
+        return row;
+      }));
+      listing.querySelector("p").textContent=shape?
+        "The marked lines come from emitting the other tree. The first addition now uses %x.":
+        "The first addition uses the two constants. Only the second needs %x.";
       const value=n=>at===0?n:x===n?"x":`x + ${BigInt(n)-BigInt(x)}`;
       const format=n=>BigInt(n).toLocaleString("en-US");
       const box=(x,y,s,cls="")=>`<g transform="translate(${x} ${y})" class="${cls}"><rect x="-114" y="-31" width="228" height="62" rx="15"/>${text(0,0,s)}</g>`;
@@ -231,7 +249,7 @@
       });
       const [title,note]=[
         ["An expression and a free input","Which two additions should the compiler write?"],
-        [shape?"The compiler changed the tree":"The compiler kept the tree","The top arrow is independent of x."],
+        [shape?"We changed the tree":"The compiler kept the tree","The top arrow is independent of x."],
         ["Supply the same x on both sides",`The interpreter and the generated function both receive ${format(x)}.`],
         [match?shape?"The change is invisible here":"The two routes agree":"The square breaks",
           match?`Both return ${format(a)}.${shape?" Can you separate them?":" Try moving the parentheses."}`:

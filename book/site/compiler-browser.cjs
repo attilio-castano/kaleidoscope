@@ -1,0 +1,110 @@
+// Exercise the book offline, including the two distinct compiler-side orders.
+const assert=require("node:assert/strict");
+const {resolve}=require("node:path");
+const {pathToFileURL}=require("node:url");
+const {chromium}=require("playwright");
+const file=name=>pathToFileURL(resolve(__dirname,"..",name+".html")).href;
+
+async function read(browser,width,height,touch) {
+  const page=await browser.newPage({viewport:{width,height},offline:true,hasTouch:touch,
+    reducedMotion:touch?"reduce":"no-preference"});
+  const errors=[];
+  page.setDefaultTimeout(7000);
+  page.on("pageerror",e=>errors.push(e.message));
+  page.on("requestfailed",r=>errors.push(r.url()));
+  const get=s=>page.locator(s);
+  const click=s=>touch?get(s).tap():get(s).click();
+  const fits=async()=>assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
+  await page.goto(file("part-ii"));
+  await fits();
+  assert.equal(await get("#argument").textContent(),"x");
+  await click(".supply button:nth-child(2)");
+  assert.equal(await get("#executed").textContent(),"6");
+  await click(".supply button:last-child");
+  assert.equal(await get("#interpreted").textContent(),"x + 2");
+  assert.match(await get(".comparison").innerText(),/9,007,199,254,740,994/);
+  await click(".supply button:first-child");
+  assert.equal(await get("#agreement").textContent(),"?");
+  await click(".program a");
+  await page.waitForURL(file("04-mlir")+"#ir-walk");
+  await fits();
+  assert.equal(await get("figure.ir:visible").count(),3);
+  assert.equal(await get(".ir-fallback:visible").count(),0);
+  const bar=get("#ir-walk input");
+  const num=()=>get(".ir-sheet div:not(.waiting)").count();
+  assert.equal(await num(),1);
+  await click("#ir-walk .ir-play");
+  await page.waitForFunction(()=>document.querySelector("#ir-walk input").value==="1");
+  await click('#ir-walk .ir-play[title="Pause"]');
+  assert.equal(await num(),1);
+  await bar.press("ArrowRight");
+  assert.equal(await num(),2);
+  await get(".ir-writing g").nth(3).press("Enter");
+  assert.match(await get(".ir-sheet .current").innerText(),/%2 = arith.addf %0, %1/);
+  await bar.press("End");
+  assert.equal(await num(),7);
+  assert.match(await get(".ir-sheet .current").innerText(),/return %3/);
+  await click('#ir-walk [aria-label="Rewind"]');
+  assert.equal(await num(),1);
+  const value=()=>get(".ir-lines button:last-child output").innerText();
+  assert.equal(await value(),"10");
+  await click(".ir-lines button:nth-child(2)");
+  assert.equal(await get(".ir-lines .operand").count(),1);
+  assert.match(await get("#ir-desk figcaption").innerText(),/Both operands/);
+  await get("#ir-x").press("ArrowRight");
+  assert.equal(await value(),"17");
+  await click("#ir-desk .ir-options button:nth-child(2)");
+  assert.equal(await value(),"20");
+  await click("#ir-desk .ir-options button:nth-child(3)");
+  assert.equal(await value(),"0");
+  await get("#ir-x").press("Home");
+  assert.equal(await value(),"1");
+  const body=get("form input");
+  await body.fill("x + 0.1");
+  await body.press("Enter");
+  assert.match(await get(".ir-lines").innerText(),/0x3fb999999999999a/);
+  await fits();
+  await body.fill("x + y");
+  await click("#ir-desk form button");
+  assert.match(await get("[role=alert]").innerText(),/only parameter/);
+  assert(!await get(".ir-lines").isVisible());
+  await body.fill("x + 2 * x");
+  await body.press("Enter");
+  assert.equal(await value(),"-15");
+  const side="#ir-square .ir-options:nth-of-type(3)";
+  const result=()=>get("#ir-square figcaption b").innerText();
+  await click(side+" button:last-child");
+  assert.match(await result(),/invisible/);
+  await click("#ir-square .ir-listing summary");
+  assert.equal(await get(".ir-listing .edited").count(),3);
+  for(const [i,expected] of ["invisible","invisible","breaks","invisible"].entries()){
+    await click(`#ir-square .ir-options:first-child button:nth-child(${i+1})`);
+    assert((await result()).includes(expected));
+  }
+  await click("#ir-square .ir-options:first-child button:nth-child(3)");
+  await get("#ir-square input").press("Home");
+  await click("#ir-square .ir-play");
+  await page.waitForFunction(()=>document.querySelector("#ir-square input").value==="3");
+  assert.match(await result(),/breaks/);
+  await click(side+" button:first-child");
+  assert.match(await result(),/agree/);
+  assert.equal(await get(".ir-listing .edited").count(),0);
+  await fits();
+  await click("header [data-contents]");
+  await click('#book-menu a[href$="part-ii.html"]');
+  await page.waitForURL(file("part-ii"));
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log(width+" × "+height+" · emission, use-def chains and both orders passed");
+}
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
+  try {
+    for(const viewport of [[1366,900,false],[390,844,true],[320,640,true]])await read(browser,...viewport);
+    const page=await browser.newPage({javaScriptEnabled:false,offline:true});
+    await page.goto(file("04-mlir"));
+    assert.equal(await page.locator(".ir-fallback:visible").count(),3);
+    assert.match(await page.locator(".ir-fallback").last().innerText(),/9007199254740994/);
+    console.log("Static chapter passed");
+  } finally {await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
