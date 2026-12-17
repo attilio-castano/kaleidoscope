@@ -2,7 +2,7 @@
 
 *What does a Fibonacci number have to do with a pentagon?*
 
-This essay closes [Part I](../part-i.html) of [Kaleidoscope in Mojo](../../index.html).
+This essay appears inside [Chapter 3](../03-interpreter.html#study) of [Kaleidoscope in Mojo](../../index.html). The chapter follows the interpreter into the pentagon and ends with a proof about forgetting parentheses.
 
 Open [index.html](index.html) in a browser from your checkout. On GitHub,
 download the repository first. The passage needs JavaScript and works
@@ -13,7 +13,8 @@ offline. No server, packages or compiler are needed to read it.
   Pull back before releasing to undo the move.
 - On the pentagon, selecting a vertex inspects it directly. The step
   buttons follow edges and keep a trail. Change `x` to see which edges
-  preserve the answer.
+  preserve the answer. At $2^{53}$ step from B to C. Switch between
+  **Show the sum** and **Run the if** to see the edge change.
 - In **Spacing**, press play to follow $11 \to 22 \to 44$. Drag the
   slider back to see the grid contract. Pick a different solid point in
   the bottom row. Which part of its binary representation stays fixed?

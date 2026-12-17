@@ -10,9 +10,10 @@ Press play on the cover, then [begin Part I](../part-i.html). Select the `+` in 
 - [Part I](../part-i.html) introduces the three chapters. [part.js](part.js) reconstructs the call tree for this specific example. Each orange leaf returns one. Each branch gets a share of the circle proportional to the number of leaves below it.
 - [Chapter 1](../01-lexer.html) opens with a reversible scan. The reader can edit one line, step between decisions with the timeline’s arrow keys and select a token to find the bytes it borrows.
 - [Chapter 2](../02-parser.html) turns five tokens into two trees. Drag the two, change the precedence rule, or follow a pair of subtrees around [the commuting square](../02-parser.html#the-universal-property).
+- [Chapter 3](../03-interpreter.html) follows a skipped call, resolves names, supplies arguments, and returns to a waiting caller. Compare the numbered body with [the calls](../03-interpreter.html#ev-calls). Then [change the observation](../03-interpreter.html#pentagon) from the sum to the branch that runs.
 - [nav.js](nav.js) supplies the book navigation and contents. The script resolves links relative to its own location so the book can live in a subdirectory or open directly from disk.
 - The chapter, mathematical notes and reference Markdown files under `book/` are the originals. [render.cjs](render.cjs) writes their HTML editions, including section links and reading order. It handles the small set of formulas currently used in Part I. Check new notation visually when adding formulas.
-- [The shape of a sum](../passage/README.md) has its own figures, checks and single-file export. The export omits the book navigation.
+- [The shape of a sum](../passage/README.md) has its own figures, checks and single-file export. [study.cjs](study.cjs) brings the same eight scenes and their styles into Chapter 3. Regenerate the chapter after changing the essay markup or stylesheet. Both editions use the same scripts.
 
 ## Reproduce the opening
 
@@ -54,6 +55,21 @@ node book/site/check-trees.cjs
 
 The checks compare expression numbering, printing, operation counts and evaluation against the three clients. They check both paths at each internal node, then alter one proposed parent answer and require a disagreement. These examples cover the arithmetic fragment. The general proof is in [the mathematical notes](../free-algebra.md), which also supply the two expandable sections of Chapter 2.
 
+## Check the interpreter
+
+```sh
+mkdir -p build
+python3 book/site/execution.py --check
+uv run --locked mojo build --fp-mode contract=off -I src examples/run.mojo -o build/kaleidoscope
+node book/site/check-execution.cjs
+```
+
+[execution.py](execution.py) makes a temporary copy of the Mojo evaluator and logs entry to the Fibonacci body and returns from `_eval` for inputs 1 through 10. Repeated invocations with the same input must have identical recordings. Omit `--check` to update [frames.js](frames.js). [execution.js](execution.js) expands the recording into separate calls, combining some returns into a single step for the reader. A return from `#13` includes the selected literal or addition. The browser replays these fixed examples offline.
+
+[check-execution.cjs](check-execution.cjs) compares the diagrams with the unmodified client and checks the order of the five calls and returns against the opening of the sum passage. The missing name is a real resolution diagnostic. Visiting all the children is a counterfactual illustration that stops after four entries. The checks never run the divergent call on its own.
+
+The final foldout asks whether forgetting parentheses is possible. Its diagram checks one word at a time using all five trees, with the same rounding and branch functions as the pentagon. The argument for arbitrary words is in the text.
+
 ## Build and check the reading editions
 
 The HTML editions are checked in. Only contributors rebuilding or testing them need Node. We used Node 22.17.1. To keep the tools under the ignored `build/` directory, run
@@ -73,6 +89,8 @@ build/book-tools/node_modules/.bin/playwright install chromium
 node book/site/browser.cjs
 node book/site/lexer-browser.cjs
 node book/site/parser-browser.cjs
+node book/site/interpreter-browser.cjs
+node book/passage/browser.cjs book/03-interpreter.html
 ```
 
-The book walkthrough blocks network requests, checks local links and horizontal overflow, and follows the reading path from the cover through the finale and back. The lexer walkthrough tests the pause at byte 3, both predictions, reversible motion, editable examples and the Mojo view. The parser walkthrough covers grouping, list numbering, recursive calls, diagnostics, the four readings, the square and the static fallback. All three cover keyboard navigation and reduced motion at touch widths. See the [essay checks](../passage/README.md) for the numerical comparisons and the separate walkthrough of the finale.
+The book walkthrough blocks network requests, checks local links and horizontal overflow, and follows the reading path from the cover through Part I and back. The lexer walkthrough tests the pause at byte 3, both predictions, reversible motion, editable examples and the Mojo view. The parser walkthrough covers grouping, list numbering, recursive calls, diagnostics, the four readings, the square and the static fallback. The interpreter walkthrough exercises all seven chapter figures, the handoff to the passage and the return to the proof. The last command replays the passage inside the chapter. See the [essay checks](../passage/README.md) for numerical comparisons and the standalone edition.
