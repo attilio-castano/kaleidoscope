@@ -1,6 +1,6 @@
 # The universal property of a syntax tree
 
-*An optional interlude after [Chapter 2](02-parser.md).*
+*Mathematical notes for [Chapter 2](02-parser.md#the-universal-property).*
 
 Can we print an expression and count its operations in one walk? Try the
 [two readings](../examples/interpretations.mojo) of a small tree.

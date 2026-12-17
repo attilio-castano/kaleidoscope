@@ -77,10 +77,17 @@ async function walkthrough(browser,width,height,reduced) {
   await pick('[data-site="add"]');
   assert.equal(await count(),54);
   await pick("a.button");
-  for (const pageName of ["01-lexer","02-parser","free-algebra","03-interpreter"]) {
+  for (const pageName of ["01-lexer","02-parser","03-interpreter"]) {
     await check("book/"+pageName+".html");
     assert(await page.locator("article h2").count());
-    await pick(pageName==="02-parser"?".reading .row-link":".turn a:last-child");
+    if(pageName==="02-parser") {
+      await pick(".pt-proof:last-of-type summary");
+      await pick('.pt-proof a[href="free-algebra.html"]');
+      await check("book/free-algebra.html");
+      await pick(".turn a:first-child");
+      await check("book/02-parser.html");
+    }
+    await pick(".turn a:last-child");
   }
   await check("book/passage/index.html");
   await pick("header [data-contents]");

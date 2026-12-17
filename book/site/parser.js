@@ -354,10 +354,211 @@
     change(0);
   }
 
+  // Two views of one fold. Changing the assignment or the interpretation
+  // updates the parent and its local commuting square together.
+  function mathematics() {
+    const modes=["evaluate","print","count","rebuild"];
+    let which=active, mode="evaluate", x=2, atRoot=true, changed=false;
+    const tree=()=>trees[which];
+    const parent=()=>atRoot?tree().root:tree().nodes.find(n=>n.children.length).id;
+    const rule=op=>({
+      evaluate:`a ${symbol(op)} b`,count:"1 + a + b",
+      print:`print (a ${op} b)`,rebuild:`join with ${symbol(op)}`
+    })[mode];
+    function settings() {
+      return `<div class="pt-bar">
+        <select aria-label="Choose a tree">${expressions.map((s,i)=>`<option value="${i}">${s}</option>`).join("")}</select>
+        <label class="pt-value">x = <output>2</output><input type="range" min="0" max="5" step="1" value="2" aria-label="Value of x"></label>
+        <span class="eyebrow">Arithmetic</span>
+      </div>
+      ${choices("Interpretation",["Evaluate","Print","Count","Rebuild"],0)}`;
+    }
+    const readings=mount("readings","Read the same tree four ways",`${settings()}${plate}${caption}
+      <div class="pt-inspect"><span>Pick either operator to inspect its rule.</span>
+      <a href="#the-universal-property">Open its square ↓</a></div>`);
+    const square=mount("square","Two routes around the interpretation square",`${settings()}
+      <div class="pt-paper"><svg viewBox="0 0 620 398" role="img"></svg></div>
+      <div class="pt-local">${choices("Which node?",["Root","Inner node"],0)}
+        <button id="pt-change" aria-pressed="false">Change the parent</button></div>
+      ${caption}`);
+    const svg=readings.querySelector("svg");
+    const view=diagram(svg,"A bottom-up reading. Select a binary node.");
+    const diagramSvg=square.querySelector("svg");
+    const detail=document.createElementNS("http://www.w3.org/2000/svg","g");
+    svg.append(detail);
+    detail.setAttribute("class","pt-answers");
+    const value=(id,m=mode)=>Trees.read(tree(),m,x,id);
+    const showValue=v=>typeof v==="object"?
+      (v.left?`(${showValue(v.left)} ${symbol(v.text)} ${showValue(v.right)})`:v.text):String(v);
+    const description={
+      evaluate:"Each operator combines two values.",
+      print:"Keep every pair of parentheses. The printer preserves the shape.",
+      count:"Leaves contribute zero. Each join adds one operation.",
+      rebuild:"Give back a leaf for each leaf. Join two trees under the original operator."
+    };
+    // The small trees in the square use the same join as the rebuild fold.
+    function miniature(v,cx,cy,w,h,scale=1) {
+      const level=v=>v.left?1+Math.max(level(v.left),level(v.right)):0;
+      const dy=h/Math.max(1,level(v));
+      function draw(n,a,b,y) {
+        const mid=(a+b)/2,rad=scale*15;
+        const edges=n.left?`<path d="M${(a+mid)/2} ${y+dy}L${mid} ${y}L${(mid+b)/2} ${y+dy}" stroke="currentColor" stroke-width="2" fill="none"/>
+          ${draw(n.left,a,mid,y+dy)}${draw(n.right,mid,b,y+dy)}`:"";
+        return `${edges}<circle cx="${mid}" cy="${y}" r="${rad}" stroke="currentColor" stroke-width="1.6" fill="var(--paper)"/>
+          <text x="${mid}" y="${y}" style="font-size:${scale*20}px">${symbol(n.text)}</text>`;
+      }
+      return draw(v,cx-w/2,cx+w/2,cy-(v.left?h/2:0));
+    }
+    function result(v,cx,cy,w=205,h=72,font=28) {
+      if(typeof v==="object") return miniature(v,cx,cy,w,h);
+      const size=Math.min(font,w/(String(v).length*.61));
+      return `<text x="${cx}" y="${cy}" style="font-size:${size}px">${v}</text>`;
+    }
+    function readStep(count) {
+      const t=tree(),id=count-1;
+      view.draw(t,{visible:count});
+      let marks="";
+      for(const [k,n] of order(t).entries()) {
+        const [a,b]=locationFor(t,k);
+        if(n.id===parent()) marks+=`<circle cx="${a}" cy="${b}" r="36" fill="none" stroke="var(--hot)" stroke-width="1.8" stroke-dasharray="4 4"/>`;
+        if(n.id>=count) continue;
+        if(n.id===id) view.parts[k].classList.add("pt-active");
+        const v=value(n.id);
+        if (mode==="rebuild") {
+          // The numbered nodes themselves are the new copies as they light up.
+          marks+=`<circle class="pt-copy" cx="${a}" cy="${b}" r="31" fill="none" stroke="var(--blue)" stroke-width="2"/>`;
+        } else {
+          marks+=`<g class="pt-readout">${result(v,a,b+48,n.id===4?370:n.children.length?225:95,0,24)}</g>`;
+        }
+        if(n.id!==id || reduced.matches) continue;
+        const children=n.children.map(c=>order(t).findIndex(item=>item.id===c));
+        for(const j of children) {
+          const [u,v]=locationFor(t,j);
+          marks+=`<circle class="pt-drop" cx="${a}" cy="${b}" r="7" style="--dx:${u-a}px;--dy:${v-b}px"/>`;
+        }
+      }
+      detail.innerHTML=marks;
+      const title=count===5?showValue(value(4)):count?`#${id}  →  ${showValue(value(id))}`:"Begin with the leaves.";
+      say(readings,title,description[mode]);
+    }
+    const walk=timeline(readings,"Read the tree in postorder",readStep,930);
+    const setParent=wire(square.querySelector(".pt-local .pt-choices"),i=>selectParent(i===0));
+    function selectParent(root) {
+      atRoot=root;
+      changed=false;
+      walk.reset(5,5);
+      updateSquare();
+      const node=tree().nodes[parent()];
+      say(readings,`${symbol(node.text)}  ·  ${rule(node.text)}`,`This node returns ${showValue(value(node.id))}. Follow its two inputs around the square.`);
+    }
+    [1,3].forEach(k=>view.enable(k,()=>selectParent(order(tree())[k].id===tree().root)));
+
+    // The blue route joins first. The orange route reads each child first.
+    // The two endpoints are computed separately, including the experiment
+    // in which only the proposed reading at this parent changes.
+    let routes;
+    function updateSquare() {
+      const t=tree(), id=parent(), n=t.nodes[id], [l,r]=n.children;
+      const s=Trees.square(t,id,mode,x,changed);
+      setParent(atRoot?0:1);
+      $("pt-change").textContent=changed?"Restore the rule":"Change the parent";
+      $("pt-change").setAttribute("aria-pressed",changed);
+      const answer=s.agrees?result(s.top,490,296,224,69,36):
+        `<g class="pt-upper">${result(s.top,490,247,220,43,26)}</g>
+         <path d="M370 297H610" stroke="var(--rule)"/>
+         <g class="pt-lower">${result(s.bottom,490,348,220,43,26)}</g>`;
+      const label=`Join first gives ${showValue(s.top)}. Read first gives ${showValue(s.bottom)}.`;
+      diagramSvg.setAttribute("aria-label",label);
+      diagramSvg.innerHTML=`
+        <g class="pt-compass"><path d="M130 35V370M490 35V370M20 100H600M20 296H600"/></g>
+        <g class="pt-route pt-upper">
+          <path d="M243 100H377M490 163V${changed?203:234}"/>
+          <path class="pt-tip" d="M380 100l-13 -6v12z M490 ${changed?206:237}l-6 -13h12z"/>
+          <text x="310" y="72">join ${symbol(n.text)}</text>
+          <text x="517" y="${changed?184:199}" class="pt-h">${changed?"h′":"h"}</text>
+        </g>
+        <g class="pt-route pt-lower">
+          <path d="M130 163V234M243 296H${changed?310:377}${changed?"Q340 296 365 343":""}"/>
+          <path class="pt-tip" d="M130 237l-6 -13h12z ${changed?"M367 346l-12 -8 11 -6z":"M380 296l-13 -6v12z"}"/>
+          <text x="77" y="199" class="pt-h">${changed?"h′ × h′":"h × h"}</text>
+          <text x="310" y="263" class="pt-rule">${rule(n.text)}</text>
+        </g>
+        <g class="pt-pair">
+          ${miniature(value(l,"rebuild"),69,100,106,60)}
+          <text x="130" y="100">,</text>
+          ${miniature(value(r,"rebuild"),191,100,106,60)}
+        </g>
+        <g class="pt-whole">${miniature(value(id,"rebuild"),490,100,216,82)}</g>
+        <g class="pt-children">
+          ${result(s.a,69,296,108,60)}<text x="130" y="296">,</text>${result(s.b,191,296,108,60)}
+        </g>
+        <g class="pt-destination">${answer}</g>
+        <g class="pt-label">
+          <text x="130" y="18">T(X) × T(X)</text><text x="490" y="18">T(X)</text>
+          <text x="130" y="381">D × D</text><text x="490" y="386">D</text>
+        </g>
+        <circle class="pt-ball pt-upper" r="9"/><circle class="pt-ball pt-lower" r="9"/>`;
+      routes={s,label};
+      run.reset(4,4);
+    }
+    function routeStep(i) {
+      const {s,label}=routes;
+      const caption=[
+        ["Start with two trees.","Both routes begin with the same pair."],
+        ["Two ways to start","Blue joins the trees. Orange reads each one separately."],
+        ["One tree or two answers",`The orange route has ${showValue(s.a)} and ${showValue(s.b)}. Blue has the new tree.`],
+        ["Finish the two routes",`Blue reads the parent. Orange applies the rule ${rule(tree().nodes[parent()].text)}.`],
+        [s.agrees?"The two routes agree.":"The square no longer commutes.",label+(s.agrees?"":" Only the parent’s reading changed.")]
+      ];
+      say(square,...caption[i]);
+      const corner=["pt-pair","pt-whole","pt-children","pt-destination"];
+      corner.forEach((cls,j)=>diagramSvg.querySelector("."+cls).style.opacity=i>=[0,2,2,4][j]?1:.13);
+      const moving=i===1 || i===3;
+      const positions=i===1?[[243,100,377,100],[130,163,130,234]]:
+        [[490,163,490,changed?203:234],[243,296,changed?365:377,changed?343:296]];
+      diagramSvg.querySelectorAll(".pt-ball").forEach((ball,j)=>{
+        const [a,b,c,d]=positions[j];
+        ball.style.opacity=moving?1:0;
+        ball.setAttribute("cx",c);
+        ball.setAttribute("cy",d);
+        ball.getAnimations().forEach(anim=>anim.cancel());
+        if(moving && !reduced.matches) ball.animate([{transform:`translate(${a-c}px,${b-d}px)`},{transform:"translate(0,0)"}],
+          {duration:970,easing:"ease-in-out"});
+      });
+    }
+    const run=timeline(square,"Travel around the commuting square",routeStep,1150);
+    $("pt-change").onclick=()=>{changed=!changed;updateSquare();if(!reduced.matches) run.start()};
+    const setters=[readings,square].map(el=>{
+      const select=el.querySelector("select"), range=el.querySelector(".pt-value input");
+      const setMode=wire(el.querySelector(".pt-choices"),i=>{mode=modes[i];refresh(el)});
+      select.onchange=()=>{which=+select.value;atRoot=true;refresh(el)};
+      range.oninput=()=>{x=+range.value;refresh()};
+      return ()=>{
+        setMode(modes.indexOf(mode));
+        select.value=which;
+        range.value=x;
+        el.querySelector(".pt-value output").value=x;
+        const show=which>=2 && mode==="evaluate";
+        el.querySelector(".pt-value").hidden=!show;
+        el.querySelector(".eyebrow").hidden=show;
+      };
+    });
+    function refresh(animate) {
+      changed=false;
+      setters.forEach(set=>set());
+      walk.reset(5,5);
+      updateSquare();
+      if(animate && !reduced.matches) (animate===readings?walk:run).start();
+    }
+    observers.push(i=>{which=i;atRoot=true;refresh()});
+    refresh();
+  }
+
   const group=opening();
   numbering(group);
   climb();
   recursion();
+  mathematics();
   document.addEventListener("visibilitychange",()=>{if(document.hidden) pauses.forEach(fn=>fn())});
   document.addEventListener("bookmenuopen",()=>pauses.forEach(fn=>fn()));
 })();

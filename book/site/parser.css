@@ -111,3 +111,63 @@
  .tree-demo { display:none }
  .tree-demo:not([hidden])+.tree-fallback { display:block }
 }
+
+.tree-demo [hidden] { display:none }
+.pt-value { display:flex; align-items:center; gap:6px }
+.pt-value input { min-width:0; width:118px; height:30px; margin:0 0 0 6px; accent-color:var(--blue) }
+.pt-value output { color:var(--blue); font:17px var(--mono) }
+.tree-demo select { padding:7px 8px; background:var(--paper); color:var(--blue); border:1px solid var(--faint); border-radius:5px; font:16px var(--mono); cursor:pointer }
+#readings>.pt-choices,#square>.pt-choices { padding-bottom:17px }
+#readings .pt-paper svg { height:clamp(260px,39svh,374px) }
+.pt-readout text { fill:var(--hot); stroke:var(--paper); stroke-width:6px; paint-order:stroke }
+.pt-answers { pointer-events:none }
+.pt-readout:last-of-type,.pt-copy:last-of-type { animation:pt-bloom .43s ease both }
+.pt-drop { fill:var(--hot); stroke:white; stroke-width:1.7; animation:pt-drop .55s ease-in-out both }
+@keyframes pt-bloom { from { opacity:0 } to { opacity:1 } }
+@keyframes pt-drop {
+  0% { transform:translate(var(--dx),var(--dy)); opacity:0 }
+  18%,74% { opacity:1 }
+  100% { transform:translate(0,0); opacity:0 }
+}
+.pt-inspect,.pt-local { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:6px 10px; font-size:14px; color:var(--quiet) }
+.pt-inspect { padding-bottom:16px }
+.pt-local { margin-top:16px }
+#pt-change { font-size:14px; text-decoration:underline; text-underline-offset:4px }
+#pt-change[aria-pressed=true] { color:var(--hot) }
+#pt-rows div { cursor:pointer }
+#square .pt-paper svg { max-height:430px }
+#square .pt-paper { color:var(--blue) }
+#square .pt-paper text { fill:currentColor }
+#square .pt-upper,#square .pt-whole { color:var(--blue) }
+#square .pt-lower,#square .pt-children { color:var(--hot) }
+#square .pt-destination { color:var(--ink) }
+#square .pt-label { font:italic 21px var(--serif); color:var(--quiet) }
+.pt-route path { fill:none; stroke:currentColor; stroke-width:2.2 }
+.pt-route .pt-tip,.pt-ball { fill:currentColor }
+.pt-route text { font:21px var(--serif); stroke:var(--paper); stroke-width:6px; paint-order:stroke }
+.pt-route .pt-rule { font-size:20px }
+.pt-route .pt-h { font:italic 25px var(--serif) }
+.pt-ball { stroke:white; stroke-width:2 }
+.pt-whole,.pt-children,.pt-destination { transition:opacity .35s }
+.pt-proof { margin:20px 0; border-top:1px solid var(--rule); font-size:.94em }
+.pt-proof summary { cursor:pointer; font:22px/1.3 var(--serif); color:var(--blue); padding-top:17px }
+@media(max-width:620px) {
+ #readings>.pt-choices,#square>.pt-choices { flex-wrap:nowrap; gap:3px }
+ #readings>.pt-choices button,#square>.pt-choices button { padding:5px 0; flex:1; font-size:13px }
+ .tree-demo select { padding:7px 3px; font-size:14px }
+ .pt-value input { width:68px }
+ #readings .pt-paper svg { height:auto; padding-block:12px }
+ .pt-inspect { font-size:13px }
+ .pt-local { gap:3px }
+ .pt-local .pt-choices button { font-size:12px; padding:4px 9px }
+ #pt-change { font-size:12px }
+ .pt-proof summary { font-size:20px }
+ #square .pt-paper svg { margin-block:6px }
+}
+@media(max-width:480px) {
+ #square .pt-paper { margin-inline:-3vw }
+ #square .pt-label { font-size:24px }
+ #square .pt-route .pt-h { font-size:27px }
+ #square .pt-route .pt-rule { font-size:22px }
+ .reading article:has(#grouping) .equation { font-size:clamp(16px,5vw,21px) }
+}

@@ -7,7 +7,7 @@
     ["I","Building a language","part-i.html"],
     ["01","Where does a word end?","01-lexer.html"],
     ["02","Where does the multiplication belong?","02-parser.html"],
-    ["∗","The universal property of a syntax tree","free-algebra.html"],
+    ["↳","The universal property","02-parser.html#the-universal-property"],
     ["03","Which expressions run?","03-interpreter.html"],
     ["◇","The shape of a sum","passage/index.html"]
   ];

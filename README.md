@@ -93,7 +93,7 @@ The [mathematical finale](book/passage/README.md) follows `fib(4)` into a pentag
 
 We'll explore Mojo's unions, pattern matching, ownership and value semantics as we encounter problems they help solve.
 
-An optional interlude on [the universal property of a syntax tree](book/free-algebra.md) takes a second look at what we've built. Why do printing a tree, counting its operations and evaluating it have so much in common? You can follow the compiler tutorial without a background in category theory.
+In [Chapter 2](book/02-parser.html#the-universal-property), follow two paths around a commuting square to discover the universal property of a syntax tree. Why do printing a tree, counting its operations and evaluating it have so much in common? The [mathematical notes](book/free-algebra.md) include the proof.
 
 ## Part II — Building a compiler
 

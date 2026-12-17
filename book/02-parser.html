@@ -24,7 +24,10 @@
 <a href="#the-definition-suggests-the-data">The definition suggests the data</a>
 <a href="#a-parser-with-a-stopping-rule">A parser with a stopping rule</a>
 <a href="#how-can-a-finite-tree-contain-recursion">How can a finite tree contain recursion?</a>
-<a href="#leave-an-operand-out">Leave an operand out</a></nav>
+<a href="#leave-an-operand-out">Leave an operand out</a>
+<a href="#what-can-a-tree-mean">What can a tree mean?</a>
+<a href="#the-universal-property">The universal property</a>
+<a href="#what-may-we-forget">What may we forget?</a></nav>
 <a href="language.html">Language reference</a>
 <a href="../src/kaleidoscope/syntax/parser.mojo">Mojo source ↗</a>
 <a href="02-parser.md">Chapter source ↗</a></aside>
@@ -241,10 +244,145 @@ check exact child positions and retain a program after the local string
 that supplied its text has gone away. Run them with</p>
 <pre><code class="language-sh">uv run --locked mojo run -I src tests/test_parser.mojo
 </code></pre>
-<p>One last question. If I give you a number for every leaf and a rule for
-combining two answers, how much freedom do you have left in deciding
-what the whole tree means?</p>
-<a class="row-link" href="free-algebra.html">Optional interlude · The universal property of a syntax tree <span>→</span></a>
+<h2 id="what-can-a-tree-mean">What can a tree mean?</h2>
+<p>Put your finger on the multiplication in <code>1 + 2 * 3</code>. What should
+come back from that branch?</p>
+<p>Six, perhaps. But if you were counting operations you would say <strong>one</strong>.
+A printer would hand back <code>(2.0 * 3.0)</code>. And the parser itself would
+give you a little tree.</p>
+<p>Keep the tree still. Change what travels up the branches.</p>
+<figure hidden class="tree-demo" id="readings"></figure>
+<div class="tree-fallback"></div>
+
+<p>Try the two trees with <code>x</code>. Give <code>x</code> the value two. One tree gives five,
+the other gives six. Now count operations. What happened to the difference?</p>
+<p>We can even ask for two answers on a single walk. Here&#39;s the binary case
+from <a href="../examples/interpretations.mojo">a little Mojo client</a>.</p>
+<pre><code class="language-mojo">var a = read_tree(p, left)
+var b = read_tree(p, right)
+return Reading(
+    String(&quot;(&quot;, a.spelling, &quot; &quot;, op, &quot; &quot;, b.spelling, &quot;)&quot;),
+    1 + a.operations + b.operations,
+)
+</code></pre>
+<pre><code class="language-sh">uv run --locked mojo run -I src examples/interpretations.mojo &#39;x * x + 1;&#39;
+uv run --locked mojo run -I src examples/interpretations.mojo &#39;x * (x + 1);&#39;
+</code></pre>
+<p>Each child returns a spelling and a count. The parent combines the two
+spellings and adds one to the sum of the counts. How much freedom does
+that leave us in deciding the answer at the root?</p>
+<h2 id="the-universal-property">The universal property</h2>
+<p>Imagine cutting the two branches just below the root. We have two
+smaller trees and two ways to finish the calculation.</p>
+<p><strong>Join first.</strong> Put the branches back. Read the whole tree.</p>
+<p><strong>Read first.</strong> Read the two branches separately. Combine their answers
+using the rule for the root.</p>
+<p>Press play. Blue takes the first route, orange the second. In the
+picture <span class="math">T(X)</span> is the collection of trees with names from <span class="math">X</span>,
+<span class="math">D</span> is the collection of possible answers and <span class="math">h</span> is the way we
+read a tree. The little multiplication sign between two collections
+means “take a pair.”</p>
+<figure hidden class="tree-demo" id="square"></figure>
+<div class="tree-fallback"><pre><code class="language-text">     two trees  ─────── join ───────▶  one tree
+         │                                │
+     read both                           read
+         │                                │
+         ▼                                ▼
+    two answers ────── combine ─────▶  one answer
+</code></pre></div>
+
+<p>When both routes give the same answer for <strong>every</strong> pair of trees,
+we say the square <strong>commutes</strong>. A single run checks one pair. Try
+changing just the answer at the parent. Which route notices?</p>
+<p>For a moment keep only finite trees built from numbers, variables and
+binary operators. Forget byte offsets and expression numbers. Pick an
+answer for every leaf and a rule for each operator that takes two answers
+to one. There is <strong>exactly one</strong> way to read all the trees that respects
+those choices.</p>
+<p>We already know how to do it. Start at the leaves and work up. Could
+two such readings ever disagree? Find a smallest tree on which they
+disagree. Its leaves were settled at the outset. Both readings agree
+on the smaller trees hanging from its root. The bottom arrow now forces
+the same answer at the root. There is nowhere for a first disagreement
+to occur.</p>
+<p>This is the universal property of the <strong>free algebra</strong> of trees. Here
+is the same claim written in one line.</p>
+<p><span class="equation">Hom<sub>Alg<sub>Σ</sub></sub>(T(X), D) ≅ Hom<sub>Set</sub>(X, U(D)).</span></p>
+<p>Read it from right to left. Give the names in <span class="math">X</span> values in <span class="math">D</span>.
+The algebra <span class="math">D</span> already supplies the literals and the operations of
+our signature <span class="math">Σ</span>. Here <span class="math">U(D)</span> is the set of answers, forgetting
+those operations. Your assignment extends uniquely to an
+interpretation of every tree in <span class="math">T(X)</span>. Going back is easy. Read only
+the one-leaf trees bearing names.</p>
+<details class="pt-proof">
+<summary>Proof and naturality</summary>
+
+<p>Fix a signature <span class="math">Σ</span> consisting of a constant symbol for each literal
+value we allow and a binary operation symbol for each operator. A
+<span class="math">Σ</span>-algebra is a set <span class="math">D</span> with a distinguished element <span class="math">c<sub>D</sub></span> for each
+constant and a function <span class="math">⋆<sub>D</sub>:D<sup>2</sup> → D</span> for each binary symbol <span class="math">⋆</span>.
+At this point we impose <strong>no equations</strong> on those operations. Even the
+symbol <code>+</code> has no predetermined meaning.</p>
+<p>Let <span class="math">X</span> be a set of variable names. Let <span class="math">T(X)</span> be the trees we can make
+from those names and this signature. It is itself an algebra. Its
+operations join two trees by putting a new node above them.</p>
+<p>Choose any algebra <span class="math">D</span> and a function <span class="math">v:X → U(D)</span> assigning a value
+to each name. Here <span class="math">U</span> forgets the operations. We seek a function <span class="math">h</span>
+on trees extending <span class="math">v</span> and respecting the operations. For each binary
+symbol we want this square to commute.</p>
+<p><em>Existence.</em> Define <span class="math">h</span> on a name by <span class="math">v</span>, on a constant by <span class="math">c<sub>D</sub></span>, and
+on a binary tree by applying the bottom arrow to the answers on the two
+children. Each child has fewer nodes. This defines <span class="math">h</span> everywhere and
+makes every required square commute.</p>
+<p><em>Uniqueness.</em> Any two extensions agree on leaves. If they agree on two
+children, commutativity forces them to agree on their parent. Induction
+on tree size finishes the proof.</p>
+<p><em>Naturality.</em> Rename the variables before interpreting or change the
+assignment by the same renaming. The two maps agree on generators. So do
+the maps obtained by applying an algebra homomorphism to the answer or
+by applying it to the assignment first and interpreting in the new algebra.
+In each case uniqueness gives the equality on all trees.</p>
+<p>Our Mojo function takes values in the product of the printing and counting
+algebras. The projections preserve all operations. Projecting the paired
+answer therefore gives exactly what either walk would have computed alone.</p>
+<p>The theorem describes mathematical trees. Our finite machine has limits on
+stack space and integer size. The spelling in the example is for inspection.
+We make no promise that every printed floating-point value is a literal
+in the language.</p>
+</details>
+<details class="pt-proof">
+<summary>Can we recover the tree? · Yoneda</summary>
+
+<p>Suppose instead someone hands us, for every algebra <span class="math">D</span>, a way to compute
+an answer given values for <span class="math">X</span>. Suppose further that the answers commute
+with <strong>every</strong> homomorphism. What expression did they give us?</p>
+<p>Run their computation in <span class="math">T(X)</span> itself. Give each name the one-leaf tree
+bearing that name. The answer is a tree <span class="math">t</span>. Now take the unique homomorphism
+<span class="math">h:T(X) → D</span> determined by any assignment. Naturality says that applying
+<span class="math">h</span> to <span class="math">t</span> gives exactly the answer we would have obtained directly in <span class="math">D</span>.</p>
+<p>With the usual universe convention this is Yoneda in the form</p>
+<p><span class="equation">U(T(X)) ≅ Nat(U<sup>X</sup>, U).</span></p>
+<p>Our <a href="../experiments/specialization/algebra/README.md">generic polynomial experiment</a>
+makes this idea tangible. A generic Mojo function still needs an argument
+for naturality. A trait tells us which operations are available. It does
+not prove that the function commutes with all homomorphisms.</p>
+<p><a href="free-algebra.html">Read the mathematical notes separately</a></p>
+</details>
+
+<h2 id="what-may-we-forget">What may we forget?</h2>
+<p>The square compares two routes around <strong>one tree</strong>. Changing the tree
+asks a new question. If we replace <code>x + (1 + 1)</code> by <code>(x + 1) + 1</code>,
+must our two answers agree? Each tree has its own commuting square.
+Nothing in the proof required addition to be associative.</p>
+<p>Keep that question. We&#39;ll put it to our interpreter.</p>
+<p>First there is a more immediate difficulty. In our little client we
+read both children before we combined their answers. Suppose we did
+the same for all three children of an <code>if</code>.</p>
+<pre><code class="language-text">if 1 then 7 else forever(0)
+</code></pre>
+<p>Suppose <code>forever</code> calls itself without stopping. If the last child
+never returns, how will we ever get our seven?</p>
+
 <nav class="turn" aria-label="Continue reading">
 <a href="01-lexer.html">← Where does a word end?</a>
 <a href="03-interpreter.html">Which expressions run? →</a>

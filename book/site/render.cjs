@@ -5,7 +5,7 @@ const {resolve} = require("node:path");
 const pages=[
   ["01-lexer","Chapter 01","Lexer","part-i","02-parser"],
   ["02-parser","Chapter 02","Parser","01-lexer","03-interpreter"],
-  ["free-algebra","Interlude","Free algebras","02-parser","03-interpreter"],
+  ["free-algebra","Notes to Chapter 02","Free algebras","02-parser","03-interpreter"],
   ["03-interpreter","Chapter 03","Interpreter","02-parser","passage/index"],
   ["language","Reference","Language","part-i","01-lexer"]
 ];
@@ -37,8 +37,35 @@ function render([slug,chapter,subject,previous,next]) {
   const file=resolve(__dirname,"..",slug+".md");
   const source=readFileSync(file,"utf8");
   const mojo=source.match(/\[Mojo source\]\(([^)]+)\)/)?.[1];
-  const md=source.split(/\n\n/).filter((p,i)=>
-    i>0 && !/^\[(Next ·|Previous ·|Contents\]|Continue to the compiler|Optional interlude)/.test(p)).join("\n\n");
+  const parser=slug==="02-parser";
+  let md=source.split(/\n\n/).filter((p,i)=>
+    i>0 && !/^\[(Next ·|Previous ·|Contents\]|Continue to the compiler)/.test(p)).join("\n\n");
+  if(parser) {
+    const notes=readFileSync(resolve(__dirname,"../free-algebra.md"),"utf8");
+    function excerpt(from,to) {
+      const a=notes.indexOf(from),b=notes.indexOf(to,a);
+      if(a<0 || b<0) throw Error("Missing proof excerpt "+from);
+      return notes.slice(a,b).trim();
+    }
+    // Keep the proof in one source, available inline and as a direct link.
+    const proof=excerpt("Fix a signature","```text\n                join")+"\n\n"+
+      excerpt("*Existence.*","## Can we recover");
+    const yoneda=excerpt("Suppose instead","## What can we forget");
+    md=md.replace(/<!-- proof -->[\s\S]*?<!-- \/proof -->/,()=>`<details class="pt-proof">
+<summary>Proof and naturality</summary>
+
+${proof}
+
+</details>
+<details class="pt-proof">
+<summary>Can we recover the tree? · Yoneda</summary>
+
+${yoneda}
+
+[Read the mathematical notes separately](free-algebra.md)
+
+</details>`);
+  }
   const formulas=[];
   let html=marked.parse(md.replace(/(\$\$?)([^$]+?)\1/g,(_,delim,tex)=>{
     const style=delim.length===2?"equation":"math";
@@ -47,7 +74,6 @@ function render([slug,chapter,subject,previous,next]) {
   html=html.replace(/href="(01-lexer|02-parser|03-interpreter|free-algebra|language)\.md/g,'href="$1.html')
     .replaceAll('href="passage/README.md"','href="passage/index.html"');
   const scanner=slug==="01-lexer";
-  const parser=slug==="02-parser";
   if (parser) {
     html=html.replace(/<!-- tree:([a-z]+) -->([\s\S]*?)<!-- \/tree -->/g,(_,id,fallback)=>
       `<figure hidden class="tree-demo" id="${id}"></figure>\n<div class="tree-fallback">${fallback.trim()}</div>`);
@@ -67,7 +93,6 @@ function render([slug,chapter,subject,previous,next]) {
     contents.push(`<a href="#${id}">${text}</a>`);
     return `<h2 id="${id}">${text}</h2>`;
   });
-  const side=slug==="02-parser" ? '<a class="row-link" href="free-algebra.html">Optional interlude · The universal property of a syntax tree <span>→</span></a>' : "";
   return `<!doctype html>
 <!-- Generated from ${slug}.md by site/render.cjs -->
 <html lang="en">
@@ -101,7 +126,7 @@ ${parser?`<link rel="stylesheet" href="site/parser.css">
 <div class="eyebrow"><a href="part-i.html">Building a language</a> <i></i> ${chapter}</div>
 <h1>${labels[slug]}</h1>
 ${html.trimEnd()}
-${side}
+
 <nav class="turn" aria-label="Continue reading">
 <a href="${previous}.html">← ${labels[previous]}</a>
 <a href="${next}.html">${labels[next]} →</a>

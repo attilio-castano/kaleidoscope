@@ -235,10 +235,131 @@ that supplied its text has gone away. Run them with
 uv run --locked mojo run -I src tests/test_parser.mojo
 ```
 
-One last question. If I give you a number for every leaf and a rule for
-combining two answers, how much freedom do you have left in deciding
-what the whole tree means?
+## What can a tree mean?
 
-[Optional interlude · The universal property of a syntax tree](free-algebra.md)
+Put your finger on the multiplication in `1 + 2 * 3`. What should
+come back from that branch?
+
+Six, perhaps. But if you were counting operations you would say **one**.
+A printer would hand back `(2.0 * 3.0)`. And the parser itself would
+give you a little tree.
+
+Keep the tree still. Change what travels up the branches.
+
+<!-- tree:readings -->
+
+<!-- /tree -->
+
+Try the two trees with `x`. Give `x` the value two. One tree gives five,
+the other gives six. Now count operations. What happened to the difference?
+
+We can even ask for two answers on a single walk. Here's the binary case
+from [a little Mojo client](../examples/interpretations.mojo).
+
+```mojo
+var a = read_tree(p, left)
+var b = read_tree(p, right)
+return Reading(
+    String("(", a.spelling, " ", op, " ", b.spelling, ")"),
+    1 + a.operations + b.operations,
+)
+```
+
+```sh
+uv run --locked mojo run -I src examples/interpretations.mojo 'x * x + 1;'
+uv run --locked mojo run -I src examples/interpretations.mojo 'x * (x + 1);'
+```
+
+Each child returns a spelling and a count. The parent combines the two
+spellings and adds one to the sum of the counts. How much freedom does
+that leave us in deciding the answer at the root?
+
+## The universal property
+
+Imagine cutting the two branches just below the root. We have two
+smaller trees and two ways to finish the calculation.
+
+**Join first.** Put the branches back. Read the whole tree.
+
+**Read first.** Read the two branches separately. Combine their answers
+using the rule for the root.
+
+Press play. Blue takes the first route, orange the second. In the
+picture $T(X)$ is the collection of trees with names from $X$,
+$D$ is the collection of possible answers and $h$ is the way we
+read a tree. The little multiplication sign between two collections
+means “take a pair.”
+
+<!-- tree:square -->
+
+```text
+     two trees  ─────── join ───────▶  one tree
+         │                                │
+     read both                           read
+         │                                │
+         ▼                                ▼
+    two answers ────── combine ─────▶  one answer
+```
+
+<!-- /tree -->
+
+When both routes give the same answer for **every** pair of trees,
+we say the square **commutes**. A single run checks one pair. Try
+changing just the answer at the parent. Which route notices?
+
+For a moment keep only finite trees built from numbers, variables and
+binary operators. Forget byte offsets and expression numbers. Pick an
+answer for every leaf and a rule for each operator that takes two answers
+to one. There is **exactly one** way to read all the trees that respects
+those choices.
+
+We already know how to do it. Start at the leaves and work up. Could
+two such readings ever disagree? Find a smallest tree on which they
+disagree. Its leaves were settled at the outset. Both readings agree
+on the smaller trees hanging from its root. The bottom arrow now forces
+the same answer at the root. There is nowhere for a first disagreement
+to occur.
+
+This is the universal property of the **free algebra** of trees. Here
+is the same claim written in one line.
+
+$$
+\operatorname{Hom}_{\mathrm{Alg}_\Sigma}(T(X),D)
+\cong
+\operatorname{Hom}_{\mathrm{Set}}(X,U(D)).
+$$
+
+Read it from right to left. Give the names in $X$ values in $D$.
+The algebra $D$ already supplies the literals and the operations of
+our signature $\Sigma$. Here $U(D)$ is the set of answers, forgetting
+those operations. Your assignment extends uniquely to an
+interpretation of every tree in $T(X)$. Going back is easy. Read only
+the one-leaf trees bearing names.
+
+<!-- proof -->
+
+[The proof, naturality and recovering a tree](free-algebra.md)
+
+<!-- /proof -->
+
+## What may we forget?
+
+The square compares two routes around **one tree**. Changing the tree
+asks a new question. If we replace `x + (1 + 1)` by `(x + 1) + 1`,
+must our two answers agree? Each tree has its own commuting square.
+Nothing in the proof required addition to be associative.
+
+Keep that question. We'll put it to our interpreter.
+
+First there is a more immediate difficulty. In our little client we
+read both children before we combined their answers. Suppose we did
+the same for all three children of an `if`.
+
+```text
+if 1 then 7 else forever(0)
+```
+
+Suppose `forever` calls itself without stopping. If the last child
+never returns, how will we ever get our seven?
 
 [Next · Writing an interpreter](03-interpreter.md)
