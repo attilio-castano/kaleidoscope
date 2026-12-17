@@ -33,7 +33,7 @@ const Figure = (() => {
   }
   function prepare(view,label) {
     lastView=view;
-    for (const id of ["construction","handles","lens"]) $(id).removeAttribute("opacity");
+    for (const id of ["construction","handles","lens","map","vertices"]) $(id).removeAttribute("opacity");
     art.setAttribute("aria-label",label);
     for (const id of ["construction","map","handles","lens","flights"]) $(id).replaceChildren();
     if (view==="map" || view==="detail" || view==="spacing" || view==="grid") {
@@ -475,52 +475,129 @@ const Figure = (() => {
     });
   }
 
-  function showRounding(index, step, result, ms) {
-    const zoom=lastView==="spacing" && index===0 && step===0 && ms && !reduced();
-    prepare("detail","A number line showing the exact local sum and where it rounds.");
-    const x=result.exact-3n;
-    const s=result.steps[step];
-    const print=n=>small(n,x);
-    const large=s.sum>=x;
-    const base=large?x:0n;
-    const unit=large?2:1;
-    const project=n=>66+Number(n-base)*156/unit;
+  // Leaves stay fixed across the pentagon. Internal nodes sit over the
+  // middle of their leaf interval, with the root nearest the number line.
+  function showRounding(index, step, result) {
+    cancelAnimationFrame(frame);
+    const zoom=lastView==="spacing" && index===0 && step===0 && !reduced();
+    const x=result.exact-3n, print=n=>small(n,x);
+    const s=result.steps[step], large=s.sum>=x, y=337;
+    const base=large?x:0n, unit=large?2:1;
+    const project=n=>48+Number(n-base)*168/unit;
     const loc=project(s.sum), target=project(s.value);
-    const operand=n=>n>x?"("+print(n)+")":print(n);
-    let html=text(300,32,Sums.expression(Sums.trees[index],["x",1,1,1]),"math",30);
-    for (let i=0;i<3;i++) {
-      const op=result.steps[i];
-      html+=group(120+i*180,104,
-        circle(0,0,26,i===step?blue:paper,blue,1.5) +
-        text(0,0,i+1,i===step?"light":"accent",24)+circle(0,0,32,"none","none",1,"focus")+
-        text(0,52,operand(op.a)+" + "+operand(op.b),i===step?"accent":"",22),
-        button("step-"+i,"Addition "+(i+1)));
+    const focus=document.activeElement?.dataset.key;
+    prepare("detail",`Tree ${Sums.names[index]}. Addition ${step+1}. ${print(s.a)} plus ${print(s.b)}. Choose a node to replay it or a vertex to change trees.`);
+    const coords={};
+    const leaf=i=>42+102*i;
+    let tree="", wires="", keys="";
+    for (let i=0;i<4;i++) {
+      const p=coords["l"+i]=[leaf(i),30];
+      tree+=group(...p,circle(0,0,23,i?"#fff0df":"#eeeef1",i?orange:ink,2)+
+        text(0,0,i?"1":"x",i?"rust":"math",28));
     }
-    if (!large) html += path("M28 274H572",ink,1.8);
-    for(let i=0;i<4;i++){
-      const v=base+BigInt(i*unit), px=project(v);
-      html+=(large?"":path(`M${px} 265v18`,ink,1.5) + circle(px,274,4.5,ink)) +
-        text(px,307,print(v),v===s.value?"accent":"",22);
-      if (large) html+=text(px,338,i%2?"odd":"even","label",16);
-    }
-    if (s.tie) html += path(`M${loc} 232v42`,orange,1.6,'stroke-dasharray="4 4"') +
-      circle(loc,274,6,paper,orange,2)+text(loc,213,print(s.sum),"rust",23);
-    html += text(300,385,s.tie?"Tie · round to even":"Exact addition",s.tie?"rust":"accent",23);
-    $("lens").innerHTML=html;
-    animate(zoom?1650:ms, f=>{
-      const z=zoom?clamp(f*2.5):1;
-      const stride=mix(rulerUnit,78,z), origin=mix(300,66,z);
-      if (large) $("branches").innerHTML=scallops(origin,mix(spacingY,274,z),stride,mix(pitch,2,z));
-      $("lens").setAttribute("opacity",clamp(2*z-1));
-      if (z<1) {
-        $("flights").innerHTML=circle(origin+stride*mix(selected,1,z),mix(spacingY,274,z),12,paper,orange,2.6);
-        return;
+    const stored=op=>{
+      const v=print(op.value), w=v.length===1?24:51;
+      const color=op===s?blue:"#e7edfb";
+      const shape=`<rect x="${-w}" y="-23" width="${2*w}" height="46" rx="23" fill="${color}" stroke="${blue}" stroke-width="2"/>`;
+      const ring=op===s?`<rect x="${-w-6}" y="-29" width="${2*w+12}" height="58" rx="29" fill="none" stroke="${blue}" stroke-width="1.5"/>`:"";
+      const delta=op.error?group(op.t.first===0?-w-19:w+19,0,
+        circle(0,0,20,orange,paper,2)+text(0,0,signed(op.error),"light",23)):"";
+      return ring+shape+text(0,0,v,op===s?"light":"accent",26)+delta;
+    };
+    const pulse=[];
+    result.steps.forEach((op,i)=>{
+      const t=op.t;
+      const u=(leaf(t.first)+leaf(t.last))/2;
+      const v=216-62*(4-(t.last-t.first+1));
+      coords[t.id]=[u,v];
+      for (const child of [t.left,t.right]) {
+        const [a,b]=coords[child.id];
+        const d=`M${a} ${b}L${u} ${v}`;
+        wires+=path(d,i<=step?blue:"#8793aa",i===step?3:1.8,i>step?'stroke-dasharray="5 5"':"");
+        if (i===step) pulse.push([a,b]);
       }
-      const t=Math.max(0,(f-.43)/.57);
-      const u=mix(loc,target,t);
-      const y=274-44*Math.sin(t*Math.PI);
-      $("flights").innerHTML=circle(u,y,10,f===1?blue:orange,paper,2)+circle(u,y,15,"none",blue,1);
+      const plus=circle(0,0,23,paper,i===step?blue:"#8793aa",2)+text(0,0,"+","accent",32);
+      const active=`<g id="adding">${circle(0,0,29,"none",blue,1.5)}${plus}</g><g id="returned">${stored(op)}</g>`;
+      tree+=group(u,v,i===step?active:i<step?stored(op):plus);
+      keys+=group(u,v,circle(0,0,31,"none","none",1,"focus"),
+        button("step-"+i,`Replay addition ${i+1}, ${print(op.a)} plus ${print(op.b)}`)+` aria-pressed="${i===step}"`);
     });
+    const [u,v]=coords[s.t.id];
+    // Send the active sum around pending nodes, never through the tally.
+    const bend=u<196?12:352;
+    const route=step===2 ? `M${u} ${v} C${u} 271 ${loc} 255 ${loc} ${y}` :
+      `M${u} ${v} Q${bend} ${v+30} ${bend} 231 C${bend} 277 ${loc} 242 ${loc} ${y}`;
+    $("construction").innerHTML=wires+path(route,s.tie?orange:blue,2,
+      'id="descent" opacity=".65" stroke-dasharray="4 6"');
+    const descent=$("descent"), length=descent.getTotalLength();
+    $("vertices").innerHTML=tree;
+    const pent=positions.map(([a,b])=>[489+(a-300)*.408,103+(b-209)*.422]);
+    let map=path("M"+pent.map(p=>p.join(" ")).join("L")+"Z",blue,2,'style="fill:#244cc209"');
+    pent.forEach(([a,b],i)=>{
+      map+=group(a,b,circle(0,0,25,i===index?blue:paper,blue,2)+text(0,0,Sums.names[i],i===index?"light":"accent",25));
+      keys+=group(a,b,circle(0,0,31,"none","none",1,"focus"),
+        button("shape-"+i,`Tree ${Sums.names[i]}, ${Sums.expression(Sums.trees[i],["x",1,1,1])}`)+` aria-pressed="${i===index}"`);
+    });
+    $("map").innerHTML=map+text(489,102,"TREE","tiny",18)+
+      text(456,223,"Error so far","label",21)+'<g id="runningError"></g>';
+    $("handles").innerHTML=keys;
+    if (focus) $("handles").querySelector(`[data-key="${focus}"]`)?.focus({preventScroll:true});
+
+    let ruler="", integers=path(`M25 ${y}H575`,ink,1.8);
+    for(let i=0;i<4;i++){
+      const value=base+BigInt(i*unit), px=project(value);
+      if (!large) integers+=path(`M${px} ${y-9}v18`,ink,1.5)+circle(px,y,5,ink);
+      ruler+=text(px,y+30,print(value),"",25);
+      if (large) ruler+=text(px,y+57,i%2?"odd":"even","label",18);
+    }
+    if (!large) {
+      $("branches").innerHTML=integers;
+      ruler+=text(300,y+58,"Integer scale","label",18);
+    }
+    const mark=s.tie?circle(loc,y,8,paper,orange,2.5)+text(loc,y+30,print(s.sum),"rust",24):"";
+    $("lens").innerHTML=ruler+`<g id="requested">${mark}</g>`;
+    const opacity=(id,t)=>$(id).setAttribute("opacity",t);
+    const track=`M${loc} ${y}Q${(target+loc)/2} ${y-72} ${target} ${y}`;
+    const error=total=>text(555,223,signed(total),total?"rust":"accent",26);
+    let wasSettled, wasZoom;
+    return f=>{
+      const z=zoom?clamp(f/.26):1;
+      if (large && z!==wasZoom) {
+        $("branches").innerHTML=scallops(mix(300,48,z),mix(spacingY,y,z),mix(rulerUnit,84,z),mix(pitch,2,z));
+        wasZoom=z;
+      }
+      for (const id of ["construction","map","vertices","lens"]) opacity(id,z);
+      const t=zoom?clamp((f-.26)/.74):f;
+      const snap=clamp((t-.58)/.19), settled=t>=.77;
+      if (settled!==wasSettled) {
+        $("runningError").innerHTML=error(s.accumulated-(settled?0n:s.error));
+        wasSettled=settled;
+      }
+      opacity("adding",t<.94?1:0);
+      opacity("returned",t>=.94?1:0);
+      opacity("requested",t>=.37?1:0);
+      let motion="";
+      if (z<1) {
+        motion=circle(mix(300+selected*rulerUnit,loc,z),mix(spacingY,y,z),11,paper,orange,2.5);
+      } else if (t<.16) {
+        for (const p of pulse) motion+=circle(...lerp(p,[u,v],t/.16),7,blue,paper,2);
+      } else if (t<.37) {
+        const p=descent.getPointAtLength(length*(t-.16)/.21);
+        motion=circle(p.x,p.y,9,s.tie?orange:blue,paper,2);
+      } else {
+        if (s.tie && snap>0) motion+=path(track,orange,2,'stroke-dasharray="3 4"');
+        const px=mix(loc,target,snap), py=s.tie?y-144*snap*(1-snap):y;
+        motion+=circle(px,py,11,settled?blue:s.tie?orange:blue,paper,2)+
+          circle(px,py,16,"none",settled||!s.tie?blue:orange,1.5);
+        if (settled && t<.94) {
+          const back=(t-.77)/.17;
+          const p=descent.getPointAtLength(length*(1-back));
+          motion+=circle(p.x+(target-loc)*(1-back)**3,p.y,9,blue,paper,2);
+        }
+      }
+      $("flights").innerHTML=motion;
+      return {arrived:t>=.37,settled};
+    };
   }
 
   function showLedger(index,result, ms) {

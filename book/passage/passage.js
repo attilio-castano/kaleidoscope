@@ -2,7 +2,7 @@
   const $ = id => document.getElementById(id);
   const all = query => [...document.querySelectorAll(query)];
   const sections = all("section");
-  const titles = ["Call tree","From calls to sums","Rotation","The associahedron","Multiplicative symmetry","Rounding","Two paths","Local errors"];
+  const titles = ["Call tree","From calls to sums","Rotation","The associahedron","Multiplicative symmetry","Tree and number line","Two paths","Local errors"];
   const {evaluate,trees,names,sample,expression,events,start} = Sums;
   const action = {
     play:'<path d="M7 4 20 12 7 20Z" fill="currentColor"/>',
@@ -19,6 +19,7 @@
   let event=0, phase=1, bits=4, ledger=2, route="", stops=[0];
   let exponent=53, probe=1;
   let ruler=false, point=3, stretch=0, drawGrid;
+  let tracing=false, progress=1, drawStep, trace;
   const fraction = el => el.style.setProperty("--frac",100*(+el.value - +el.min)/(el.max-el.min)+"%");
   const press = (id,value) => all("#"+id+" button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.value===String(value)));
   let lastCaption="";
@@ -29,23 +30,26 @@
   };
   const setPlaying = () => {
     if (!$("play")) return;
-    const label=timer?"Pause":"Play";
-    $("play").innerHTML=icon(timer?"pause":"play");
+    const label=timer||tracing?"Pause":"Play";
+    $("play").innerHTML=icon(timer||tracing?"pause":"play");
     $("play").setAttribute("aria-label",label);
     $("play").title=label;
   };
   function stop() {
-    clearInterval(timer); timer=0;
+    clearInterval(timer); timer=0;tracing=false;
     cancelAnimationFrame(morph);
     setPlaying();
   }
 
-  function player(max, label, get, update, delay) {
+  function transport(max,label) {
     $("tools").innerHTML=`<div class="controls">
       ${btn("play","play","Play")}${btn("back","prev","Previous step")}
       <label><input type="range" aria-label="${label}" id="time" min="0" max="${max}">
       <span class="count" id="timeValue"></span></label>
       ${btn("forward","next","Next step")}</div>`;
+  }
+  function player(max, label, get, update, delay) {
+    transport(max,label);
     $("time").oninput=e=>{stop(); update(+e.target.value,0)};
     $("back").onclick=()=>{stop();update(Math.max(0,get()-1),0)};
     $("forward").onclick=()=>{stop();update(Math.min(max,get()+1),450)};
@@ -239,18 +243,76 @@
       setPlaying();
     };
   }
-  function showRounding(i,ms=0) {
-    const result=resultsFor("lost")[side];
+  function selectStep(i) {
     step=i;
-    const s=result.steps[i], x=sample("lost")[0];
-    const print=v=>Figure.small(v,x);
+    trace=evaluate(side,sample("lost"));
     press("compare",side);
-    Figure.showRounding(side,i,result,ms);
-    caption(s.error ? `${print(s.sum)} rounds to <b>${print(s.value)}</b>` :
-      `${s.a} + ${s.b} = <b>${s.value}</b> exactly`,
-      i===2?"Final answer for "+names[side]+" · "+print(s.value):
-        `Addition ${i+1} of 3 · ${s.tie?"A one disappears.":"The small integers still fit."}`);
-    position(i,`${i+1} / 3`);
+    drawStep=Figure.showRounding(side,i,trace);
+    $("figTitle").textContent="Tree "+names[side]+" · "+expression(trees[side],["x",1,1,1]);
+  }
+  function paintStep(f) {
+    progress=f;
+    const {arrived,settled}=drawStep(f);
+    const s=trace.steps[step], x=trace.exact-3n;
+    const print=v=>Figure.small(v,x);
+    const operand=v=>v>x?"("+print(v)+")":print(v);
+    const sum=print(s.sum), value=print(s.value);
+    const add=operand(s.a)+" + "+operand(s.b);
+    const equation=add===sum?sum:`${add} = ${sum}`;
+    let line=add, note="The two inputs meet at the blue ring.";
+    if (settled) {
+      line=s.error?`${sum} rounds to <b>${value}</b>`:
+        add===sum?`<b>${value}</b> fits exactly`:`${add} = <b>${value}</b> exactly`;
+      note=step===2?`Tree ${names[side]} · exact sum ${print(s.exact)} · total error ${Figure.signed(trace.error)}`:
+        s.error?`One lost here. The next node receives ${value}.`:`No rounding error. This node returns ${value}.`;
+    } else if (arrived) {
+      line=equation;
+      note=s.tie?"Halfway between two Float64 values.":"This sum fits exactly.";
+    }
+    caption(line,note);
+    const bar=$("time");
+    bar.value=step*100+Math.floor(f*100);
+    fraction(bar);
+    $("timeValue").textContent=`${step+1} / 3`;
+    bar.setAttribute("aria-valuetext",`Addition ${step+1} of 3. ${settled?"Returned "+value:arrived?"Sum "+sum:add}`);
+    $("back").disabled=step===0;
+    $("forward").disabled=step===2;
+  }
+  function runStep(allSteps,from=0) {
+    tracing=true;
+    setPlaying();
+    const still=Figure.reduced(), epoch=performance.now();
+    function tick(now) {
+      const f=still?1:Math.min(1,from+Math.max(0,now-epoch)/2850);
+      paintStep(f);
+      if (f<1) morph=requestAnimationFrame(tick);
+      else if (allSteps && step<2) {
+        timer=setTimeout(()=>{
+          timer=0;selectStep(step+1);runStep(true);
+        },still?1750:850);
+      } else stop();
+    }
+    tick(epoch);
+  }
+  function replay(i) {
+    stop();selectStep(i);runStep(false);
+  }
+  function roundingTools() {
+    transport(300,"Follow each addition");
+    $("play").onclick=()=>{
+      if (tracing) return stop();
+      if (progress===1) {selectStep(step===2?0:step+1);runStep(true)}
+      else runStep(true,progress);
+    };
+    $("back").onclick=()=>replay(Math.max(0,step-1));
+    $("forward").onclick=()=>replay(Math.min(2,step+1));
+    $("time").oninput=e=>{
+      stop();
+      const n=+e.target.value;
+      const i=Math.max(0,Math.ceil(n/100)-1);
+      if (i!==step) selectStep(i);
+      paintStep(n/100-i);
+    };
   }
   function showPaths(ms=0) {
     const data=resultsFor("exact",bits), i=stops.at(-1);
@@ -331,8 +393,11 @@
         spacingTools();showSpacing(exponent,0);break;
       case 5:
         if (reset) side=0;
-        player(2,"Addition",()=>step,showRounding,1650);
-        showRounding(reset?0:step,1000);break;
+        roundingTools();
+        selectStep(reset?0:step);
+        if (reset || former===5 || Figure.reduced()) paintStep(1);
+        else runStep(false);
+        break;
       case 6:
         if (reset) {route="";stops=[0];bits=4;}
         pair("","",delta=>movePath((stops.at(-1)+delta+5)%5));showPaths();break;
@@ -355,7 +420,8 @@
       showGrid(stretch);
     }
     else if (what==="probe") {stop();probe=which-4;showSpacing(exponent,0)}
-    else if (what==="step") {stop();showRounding(which,920)}
+    else if (what==="step") replay(which);
+    else if (what==="shape") {side=which;replay(step)}
     else if (what==="vertex") {
       if (scene===3) {trail=[which];showPentagon(which,0)}
       else {stop();route="";stops=[which];showPaths()}
@@ -432,7 +498,7 @@
     kind=b.dataset.value;trail=[map];showPentagon(map,0);
   });
   all("#compare button").forEach(b=>b.onclick=()=>{
-    ensure(5);stop();side=+b.dataset.value;showRounding(0,900);
+    ensure(5);stop();side=+b.dataset.value;selectStep(0);runStep(true);
   });
   all("#routes button").forEach(b=>b.onclick=()=>{ensure(6);takeRoute(b.dataset.path)});
   function setBits(n) { ensure(6);bits=n;showPaths(); }

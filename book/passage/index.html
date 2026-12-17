@@ -126,16 +126,19 @@
       </div>
     </section>
     <section id="rounding">
-      <div class="kicker">06 <span></span> Binary64</div>
-      <h2>Halfway<br><em>between.</em></h2>
-      <p>Back at <i>x</i> = 2<sup>53</sup>, look just to the right. In tree A the very first addition asks for the missing number, <i>x</i> + 1.</p>
-      <p>We have to return a <code>Float64</code>. Both neighbours are equally close. We choose the one whose last <em>stored</em> binary digit is zero, marked <em>even</em>. Here that’s <i>x</i> itself. Add one again. And again.</p>
-      <p>Now try D, the tree we got from Fibonacci. Three ones arrive together. The tie breaks the other way.</p>
+      <div class="kicker">06 <span></span> Two geometries</div>
+      <h2>Where did the<br><em>ones go?</em></h2>
+      <p>The tree decides <em>when</em> to add. The number line decides <em>which answer</em> can travel on.</p>
+      <p>Keep <i>x</i> = 2<sup>53</sup>. Play tree A. The first two leaves meet at the blue ring. Their sum, <i>x</i>&nbsp;+&nbsp;1, falls in the gap.</p>
+      <p>In a tie we choose the neighbour whose last stored bit is zero, marked <em>even</em>. The node returns <i>x</i>. The orange −1 records the loss. It happens three times.</p>
       <div class="choice" id="compare" aria-label="Compare groupings">
         <button data-value="0">A · One at a time</button>
+        <button data-value="4">E · Two first</button>
         <button data-value="3">D · Together</button>
       </div>
-      <p class="hint">The exact answer, <i>x</i> + 3, lies between two machine numbers. Could two trees agree exactly and still be separated?</p>
+      <p>Move one edge from A to E. Now two ones meet each other first. Together they span the gap, and the second node returns <i>x</i>&nbsp;+&nbsp;2.</p>
+      <p>In D, our Fibonacci tree, all three ones survive until the last addition. Which way does the tie break now?</p>
+      <p class="hint">Drag the slider to pause before rounding. Tap a node to replay it, or a letter to compare the same step in another tree.</p>
       <a href="#paths" class="next">Take two paths</a>
     </section>
     <section id="paths">
